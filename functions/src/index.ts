@@ -16,7 +16,7 @@ const db = getFirestore();
 const anthropicKey = defineSecret("ANTHROPIC_API_KEY");
 
 /** 새 사용자에게 주는 무료 해설 횟수 */
-const FREE_CREDITS = 3;
+const FREE_CREDITS = 20; // 테스트 기간: 넉넉하게. 출시 전 3회로 되돌리기
 
 interface AnalyzeRequest {
   imageBase64: string; // 잘라낸 문제 사진 (JPEG)
