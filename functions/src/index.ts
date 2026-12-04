@@ -18,44 +18,44 @@ const anthropicKey = defineSecret("ANTHROPIC_API_KEY");
 /** 새 사용자에게 주는 무료 해설 횟수 */
 const FREE_CREDITS = 3;
 
-type Profile =
-  | { kind: "student"; grade: string } // 예: "중2", "고1"
-  | { kind: "exam"; examName: string }; // 예: "정보처리기사", "공인중개사"
-
 interface AnalyzeRequest {
   imageBase64: string; // 잘라낸 문제 사진 (JPEG)
-  profile: Profile;
   ocrText?: string; // 기기에서 미리 인식한 글자 (참고용)
 }
 
 const RESULT_SCHEMA = {
   type: "object",
   additionalProperties: false,
-  required: ["subject", "unit", "problemText", "answer", "explanation", "confident"],
+  required: [
+    "levelKind", "level", "subject", "unit",
+    "stem", "choices", "hasFigure", "answer", "explanation", "confident",
+  ],
   properties: {
-    subject: { type: "string", description: "과목. 학생이면 교과(수학, 영어 등), 자격증이면 시험 과목명" },
+    levelKind: { type: "string", enum: ["student", "exam"], description: "학교 문제면 student, 자격증·시험 문제면 exam" },
+    level: { type: "string", description: "학생이면 '중2', '고1'처럼 학년(초3~고3). 자격증이면 시험 이름(예: 정보처리기사)" },
+    subject: { type: "string", description: "과목. 학교 교과명(수학, 영어, 과학 등) 또는 자격증 시험 과목명" },
     unit: { type: "string", description: "단원 또는 세부 주제" },
-    problemText: { type: "string", description: "사진 속 문제를 그대로 옮긴 글. 수식은 LaTeX($...$)" },
-    answer: { type: "string", description: "최종 정답 (객관식이면 번호와 내용)" },
-    explanation: { type: "string", description: "단계별 해설. 수식은 LaTeX($...$)" },
+    stem: { type: "string", description: "문제 본문(보기 제외)을 사진과 똑같이 옮긴 글. 줄바꿈 유지, 수식은 $...$, 밑줄·괄호·빈칸도 그대로" },
+    choices: { type: "array", items: { type: "string" }, description: "객관식 보기 내용만 순서대로(번호 기호 제외). 주관식이면 빈 배열" },
+    hasFigure: { type: "boolean", description: "그림·그래프·표처럼 글로 옮길 수 없는 부분이 있으면 true" },
+    answer: { type: "string", description: "최종 정답 (객관식이면 '③ 내용' 형식)" },
+    explanation: { type: "string", description: "단계별 해설. 수식은 $...$" },
     confident: { type: "boolean", description: "사진이 흐리거나 문제가 잘려 확신이 없으면 false" },
   },
 } as const;
 
 export interface AnalyzeResult {
+  levelKind: "student" | "exam";
+  level: string;
   subject: string;
   unit: string;
-  problemText: string;
+  stem: string;
+  choices: string[];
+  hasFigure: boolean;
   answer: string;
   explanation: string;
   confident: boolean;
   creditsLeft: number;
-}
-
-function profileText(p: Profile): string {
-  return p.kind === "student"
-    ? `사용자는 한국 ${p.grade} 학생이에요. 과목과 단원은 현행 한국 교육과정의 ${p.grade} 교과서 단원 이름으로 분류하세요.`
-    : `사용자는 "${p.examName}" 자격증 시험을 준비하는 일반인이에요. 과목과 단원은 이 시험의 공식 출제 과목·세부 항목 이름으로 분류하세요.`;
 }
 
 /** 이용권을 1회 차감해요. 처음 쓰는 사용자는 무료 횟수로 시작해요. */
@@ -83,8 +83,8 @@ export const analyzeProblem = onCall(
     if (!uid) throw new HttpsError("unauthenticated", "로그인이 필요해요.");
 
     const data = request.data as AnalyzeRequest;
-    if (!data?.imageBase64 || !data.profile) {
-      throw new HttpsError("invalid-argument", "사진과 프로필이 필요해요.");
+    if (!data?.imageBase64) {
+      throw new HttpsError("invalid-argument", "사진이 필요해요.");
     }
     // 5MB 이상 사진은 거절 (base64 길이 기준)
     if (data.imageBase64.length > 7_000_000) {
@@ -108,7 +108,10 @@ export const analyzeProblem = onCall(
         fallbacks: "default",
         system:
           "당신은 한국 학생과 자격증 수험생의 오답노트를 돕는 친절한 선생님이에요. " +
-          "사진 속 문제 하나를 읽고, 과목·단원을 분류하고, 정답과 단계별 해설을 한국어로 써요. " +
+          "사진 속 문제 하나를 읽고 (1) 이 문제가 어느 학년(초3~고3, 현행 한국 교육과정 기준) 또는 어떤 자격증 시험의 문제인지, " +
+          "그 학년·시험의 과목과 단원(교과서 단원명 또는 시험 출제 과목명)을 판단하고, " +
+          "(2) 문제를 사진과 똑같이 글로 옮겨 적고(오탈자 수정 없이, 보기는 choices에 따로), " +
+          "(3) 정답과 단계별 해설을 한국어로 써요. " +
           "해설은 왜 그 답이 되는지 핵심 개념을 먼저 짚고, 자주 하는 실수를 한 줄 덧붙여요. " +
           "사진이 흐리거나 문제가 잘렸으면 추측한 부분을 해설에 밝히고 confident를 false로 하세요.",
         messages: [
@@ -122,7 +125,7 @@ export const analyzeProblem = onCall(
               {
                 type: "text",
                 text:
-                  profileText(data.profile) +
+                  "이 문제를 분석해 주세요." +
                   (data.ocrText ? `\n\n기기에서 인식한 글자(틀릴 수 있음):\n${data.ocrText}` : ""),
               },
             ],

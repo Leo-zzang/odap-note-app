@@ -10,12 +10,6 @@ class Note {
     required this.imagePath,
     required this.ocrText,
     required this.createdAt,
-    this.subject,
-    this.unit,
-    this.problemText,
-    this.answer,
-    this.explanation,
-    this.confident,
   });
 
   final String id;
@@ -27,24 +21,35 @@ class Note {
   final String ocrText;
   final DateTime createdAt;
 
-  // AI가 채워주는 값 (해설을 받기 전에는 비어 있어요)
+  // AI가 채워주는 값 (정리 전에는 비어 있어요)
+  String? levelKind; // student | exam
+  String? level; // 예: 고1, 정보처리기사
   String? subject;
   String? unit;
-  String? problemText;
+  String? stem; // 깔끔하게 옮겨 적은 문제 본문 ($수식$ 포함)
+  List<String> choices = [];
+  bool hasFigure = false;
   String? answer;
   String? explanation;
   bool? confident;
 
-  bool get hasExplanation => explanation != null;
+  bool get isOrganized => subject != null;
+
+  /// 폴더 이름: "고1 › 수학" / 정리 전이면 null
+  String? get folder => isOrganized ? '${level ?? ''} › $subject' : null;
 
   Map<String, dynamic> toJson() => {
         'id': id,
         'imagePath': imagePath,
         'ocrText': ocrText,
         'createdAt': createdAt.toIso8601String(),
+        'levelKind': levelKind,
+        'level': level,
         'subject': subject,
         'unit': unit,
-        'problemText': problemText,
+        'stem': stem,
+        'choices': choices,
+        'hasFigure': hasFigure,
         'answer': answer,
         'explanation': explanation,
         'confident': confident,
@@ -55,13 +60,21 @@ class Note {
         imagePath: json['imagePath'] as String,
         ocrText: json['ocrText'] as String? ?? '',
         createdAt: DateTime.parse(json['createdAt'] as String),
-        subject: json['subject'] as String?,
-        unit: json['unit'] as String?,
-        problemText: json['problemText'] as String?,
-        answer: json['answer'] as String?,
-        explanation: json['explanation'] as String?,
-        confident: json['confident'] as bool?,
-      );
+      )..apply(json);
+
+  /// 저장된 값이나 AI 결과(같은 이름의 키)를 채워 넣어요.
+  void apply(Map<String, dynamic> d) {
+    levelKind = d['levelKind'] as String?;
+    level = d['level'] as String?;
+    subject = d['subject'] as String?;
+    unit = d['unit'] as String?;
+    stem = d['stem'] as String?;
+    choices = ((d['choices'] as List?) ?? const []).cast<String>();
+    hasFigure = d['hasFigure'] as bool? ?? false;
+    answer = d['answer'] as String?;
+    explanation = d['explanation'] as String?;
+    confident = d['confident'] as bool?;
+  }
 }
 
 /// 기기 안에 JSON 파일로 저장하는 간단한 저장소.

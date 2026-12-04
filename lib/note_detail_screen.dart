@@ -3,22 +3,13 @@ import 'dart:io';
 import 'package:material_ui/material_ui.dart';
 
 import 'ai_service.dart';
+import 'math_text.dart';
 import 'note_store.dart';
-import 'profile.dart';
 
-/// 문제 상세: 사진, 과목·단원, 정답(가려짐), 해설.
-/// [autoAnalyze]가 true면 들어오자마자 AI 해설을 요청해요.
+/// 문제 한 개: AI가 깔끔하게 옮겨 적은 문제 카드 + 정답·해설(눌러야 보임).
 class NoteDetailScreen extends StatefulWidget {
-  const NoteDetailScreen({
-    super.key,
-    required this.note,
-    required this.profile,
-    this.autoAnalyze = false,
-  });
-
+  const NoteDetailScreen({super.key, required this.note});
   final Note note;
-  final Profile profile;
-  final bool autoAnalyze;
 
   @override
   State<NoteDetailScreen> createState() => _NoteDetailScreenState();
@@ -29,23 +20,18 @@ class _NoteDetailScreenState extends State<NoteDetailScreen> {
   final _ai = AiService.instance;
   bool _loading = false;
   bool _showAnswer = false;
+  bool _showPhoto = false;
   String? _error;
 
   Note get note => widget.note;
 
-  @override
-  void initState() {
-    super.initState();
-    if (widget.autoAnalyze && !note.hasExplanation) _analyze();
-  }
-
-  Future<void> _analyze() async {
+  Future<void> _organize() async {
     setState(() {
       _loading = true;
       _error = null;
     });
     try {
-      await _ai.analyze(note, widget.profile, _store);
+      await _ai.analyze(note, _store);
     } catch (e) {
       _error = e.toString();
     }
@@ -56,70 +42,62 @@ class _NoteDetailScreenState extends State<NoteDetailScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(note.unit ?? '문제')),
+      appBar: AppBar(
+        title: Text(note.unit ?? '문제'),
+        backgroundColor: Colors.transparent,
+      ),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
         children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(12),
-            child: Image.file(File(note.imagePath)),
-          ),
-          const SizedBox(height: 12),
-          if (note.subject != null)
+          if (note.isOrganized) ...[
             Wrap(spacing: 8, children: [
-              Chip(label: Text(note.subject!)),
-              if (note.unit != null) Chip(label: Text(note.unit!)),
+              _Tag(note.level ?? ''),
+              _Tag(note.subject!),
+              if (note.unit != null) _Tag(note.unit!),
             ]),
-          const SizedBox(height: 8),
-          if (_loading)
-            const _Waiting()
-          else if (_error != null)
-            _ErrorBox(message: _error!, onRetry: _analyze)
-          else if (!note.hasExplanation)
-            FilledButton.icon(
-              onPressed: _ai.available ? _analyze : null,
-              icon: const Icon(Icons.auto_awesome),
-              label: Text(_ai.available
-                  ? 'AI 정답·해설 받기 (이용권 1회)'
-                  : 'AI 해설은 서버 연결 후 사용할 수 있어요'),
-            )
-          else ...[
-            if (note.confident == false)
-              Card(
-                color: theme.colorScheme.tertiaryContainer,
-                child: const Padding(
-                  padding: EdgeInsets.all(12),
-                  child: Text('사진이 흐리거나 잘려서 AI가 확신하지 못했어요. '
-                      '해설을 확인하고, 필요하면 다시 찍어 주세요.'),
-                ),
-              ),
+            const SizedBox(height: 12),
+            _ProblemCard(note: note),
             const SizedBox(height: 8),
-            Text('정답', style: theme.textTheme.titleMedium),
-            const SizedBox(height: 4),
-            // 다시 풀기를 위해 정답은 눌러야 보여요.
-            InkWell(
-              onTap: () => setState(() => _showAnswer = !_showAnswer),
-              child: Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.surfaceContainerHighest,
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Text(_showAnswer ? note.answer! : '눌러서 정답 보기'),
-              ),
+            TextButton.icon(
+              onPressed: () => setState(() => _showPhoto = !_showPhoto),
+              icon: Icon(_showPhoto ? Icons.expand_less : Icons.photo_outlined),
+              label: Text(_showPhoto ? '원본 사진 접기' : '원본 사진 보기'),
             ),
+            if (_showPhoto) _Photo(note.imagePath),
+            const SizedBox(height: 12),
+            _AnswerSection(
+              note: note,
+              open: _showAnswer,
+              onToggle: () => setState(() => _showAnswer = !_showAnswer),
+            ),
+          ] else ...[
+            _Photo(note.imagePath),
             const SizedBox(height: 16),
-            Text('해설', style: theme.textTheme.titleMedium),
-            const SizedBox(height: 4),
-            if (_showAnswer)
-              SelectableText(note.explanation!)
-            else
-              const Text('정답을 열면 해설도 보여요. 먼저 스스로 풀어 보세요.'),
-          ],
-          if (_ai.creditsLeft != null) ...[
-            const SizedBox(height: 16),
-            Text('남은 이용권 ${_ai.creditsLeft}회',
-                style: theme.textTheme.labelMedium),
+            if (_loading)
+              const Center(
+                child: Padding(
+                  padding: EdgeInsets.all(24),
+                  child: Column(children: [
+                    CircularProgressIndicator(),
+                    SizedBox(height: 12),
+                    Text('학년·과목을 찾고 문제를 깔끔하게 옮기는 중이에요…'),
+                  ]),
+                ),
+              )
+            else ...[
+              if (_error != null)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Text(_error!, style: TextStyle(color: theme.colorScheme.error)),
+                ),
+              FilledButton.icon(
+                onPressed: _ai.available ? _organize : null,
+                icon: const Icon(Icons.auto_awesome),
+                label: Text(_ai.available
+                    ? 'AI로 정리하기'
+                    : 'AI 서버 연결 후 정리할 수 있어요'),
+              ),
+            ],
           ],
         ],
       ),
@@ -127,32 +105,127 @@ class _NoteDetailScreenState extends State<NoteDetailScreen> {
   }
 }
 
-class _Waiting extends StatelessWidget {
-  const _Waiting();
+/// 시험지처럼 깔끔한 문제 카드.
+class _ProblemCard extends StatelessWidget {
+  const _ProblemCard({required this.note});
+  final Note note;
+
+  static const _marks = ['①', '②', '③', '④', '⑤', '⑥', '⑦', '⑧'];
 
   @override
   Widget build(BuildContext context) {
-    return const Padding(
-      padding: EdgeInsets.symmetric(vertical: 24),
-      child: Column(children: [
-        CircularProgressIndicator(),
-        SizedBox(height: 12),
-        Text('과목·단원을 정리하고 해설을 쓰는 중이에요…'),
-      ]),
+    const body = TextStyle(fontSize: 17, color: Color(0xFF1B1B1F));
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: const [
+          BoxShadow(color: Color(0x14000000), blurRadius: 12, offset: Offset(0, 4)),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          MathText(note.stem ?? '', style: body),
+          if (note.hasFigure) ...[
+            const SizedBox(height: 12),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: Image.file(File(note.imagePath)),
+            ),
+            const SizedBox(height: 4),
+            const Text('그림이 있는 문제라 원본을 함께 보여줘요.',
+                style: TextStyle(fontSize: 12, color: Colors.grey)),
+          ],
+          if (note.choices.isNotEmpty) ...[
+            const SizedBox(height: 16),
+            for (var i = 0; i < note.choices.length; i++)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SizedBox(
+                      width: 28,
+                      child: Text(i < _marks.length ? _marks[i] : '${i + 1}.',
+                          style: body),
+                    ),
+                    Expanded(child: MathText(note.choices[i], style: body)),
+                  ],
+                ),
+              ),
+          ],
+        ],
+      ),
     );
   }
 }
 
-class _ErrorBox extends StatelessWidget {
-  const _ErrorBox({required this.message, required this.onRetry});
-  final String message;
-  final VoidCallback onRetry;
+class _AnswerSection extends StatelessWidget {
+  const _AnswerSection({required this.note, required this.open, required this.onToggle});
+  final Note note;
+  final bool open;
+  final VoidCallback onToggle;
 
   @override
   Widget build(BuildContext context) {
-    return Column(children: [
-      Text(message, style: TextStyle(color: Theme.of(context).colorScheme.error)),
-      TextButton(onPressed: onRetry, child: const Text('다시 시도')),
-    ]);
+    final scheme = Theme.of(context).colorScheme;
+    if (!open) {
+      return FilledButton.tonal(
+        style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
+        onPressed: onToggle,
+        child: const Text('먼저 풀어 보고, 정답·해설 보기'),
+      );
+    }
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: scheme.primaryContainer.withValues(alpha: 0.4),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (note.confident == false)
+            const Padding(
+              padding: EdgeInsets.only(bottom: 8),
+              child: Text('사진이 흐리거나 잘려서 AI가 확신하지 못했어요.',
+                  style: TextStyle(color: Colors.deepOrange)),
+            ),
+          Text('정답', style: TextStyle(color: scheme.primary, fontWeight: FontWeight.w700)),
+          const SizedBox(height: 4),
+          MathText(note.answer ?? '', style: const TextStyle(fontSize: 17)),
+          const SizedBox(height: 16),
+          Text('해설', style: TextStyle(color: scheme.primary, fontWeight: FontWeight.w700)),
+          const SizedBox(height: 4),
+          MathText(note.explanation ?? '', style: const TextStyle(fontSize: 16)),
+        ],
+      ),
+    );
   }
+}
+
+class _Tag extends StatelessWidget {
+  const _Tag(this.text);
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Chip(
+        label: Text(text),
+        visualDensity: VisualDensity.compact,
+        side: BorderSide.none,
+        backgroundColor: Theme.of(context).colorScheme.secondaryContainer,
+      );
+}
+
+class _Photo extends StatelessWidget {
+  const _Photo(this.path);
+  final String path;
+
+  @override
+  Widget build(BuildContext context) => ClipRRect(
+        borderRadius: BorderRadius.circular(12),
+        child: Image.file(File(path)),
+      );
 }

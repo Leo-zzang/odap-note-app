@@ -21,11 +21,8 @@ class CaptureScreen extends StatefulWidget {
 sealed class CaptureResult {}
 
 class Saved extends CaptureResult {
-  Saved(this.note, {required this.withAi});
+  Saved(this.note);
   final Note note;
-
-  /// "저장 + AI 해설"을 눌렀으면 true: 바로 해설 화면으로 이어져요.
-  final bool withAi;
 }
 
 class Retake extends CaptureResult {}
@@ -72,8 +69,8 @@ class _CaptureScreenState extends State<CaptureScreen> {
       barrierDismissible: false,
       builder: (context) => AlertDialog(
         title: const Text('오답노트에 저장할까요?'),
-        content: const Text('사각형 안의 문제를 잘라서 저장해요.\n'
-            'AI 해설을 함께 받으면 과목·단원도 자동으로 정리돼요.\n'
+        content: const Text('사각형 안의 문제를 저장하면 AI가 학년·과목 폴더에 '
+            '깔끔하게 정리해 줘요.\n'
             '범위가 맞지 않으면 "범위 조정"을 눌러 모서리를 움직여 주세요.'),
         actionsOverflowDirection: VerticalDirection.up,
         actions: [
@@ -85,13 +82,9 @@ class _CaptureScreenState extends State<CaptureScreen> {
             onPressed: () => Navigator.pop(context, 'adjust'),
             child: const Text('범위 조정'),
           ),
-          OutlinedButton(
-            onPressed: () => Navigator.pop(context, 'save'),
-            child: const Text('저장만'),
-          ),
           FilledButton(
-            onPressed: () => Navigator.pop(context, 'save_ai'),
-            child: const Text('저장 + AI 해설'),
+            onPressed: () => Navigator.pop(context, 'save'),
+            child: const Text('저장'),
           ),
         ],
       ),
@@ -99,9 +92,7 @@ class _CaptureScreenState extends State<CaptureScreen> {
     if (!mounted) return;
     switch (choice) {
       case 'save':
-        await _save(withAi: false);
-      case 'save_ai':
-        await _save(withAi: true);
+        await _save();
       case 'retake':
         Navigator.pop<CaptureResult>(context, Retake());
       default:
@@ -109,7 +100,7 @@ class _CaptureScreenState extends State<CaptureScreen> {
     }
   }
 
-  Future<void> _save({required bool withAi}) async {
+  Future<void> _save() async {
     final photo = _photo!;
     final r = _rect!;
     setState(() => _saving = true);
@@ -131,7 +122,7 @@ class _CaptureScreenState extends State<CaptureScreen> {
 
       final note = await _store.add(jpegBytes: bytes, ocrText: text);
       if (mounted) {
-        Navigator.pop<CaptureResult>(context, Saved(note, withAi: withAi));
+        Navigator.pop<CaptureResult>(context, Saved(note));
       }
     } catch (e) {
       if (!mounted) return;
