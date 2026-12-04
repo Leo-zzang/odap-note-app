@@ -69,9 +69,11 @@ class _CaptureScreenState extends State<CaptureScreen> {
       barrierDismissible: false,
       builder: (context) => AlertDialog(
         title: const Text('오답노트에 저장할까요?'),
-        content: const Text('사각형 안의 문제를 저장하면 AI가 학년·과목 폴더에 '
-            '깔끔하게 정리해 줘요.\n'
-            '범위가 맞지 않으면 "범위 조정"을 눌러 모서리를 움직여 주세요.'),
+        content: const Text(
+          '사각형 안의 문제를 저장하면 AI가 학년·과목 폴더에 '
+          '깔끔하게 정리해 줘요.\n'
+          '범위가 맞지 않으면 "범위 조정"을 눌러 모서리를 움직여 주세요.',
+        ),
         actionsOverflowDirection: VerticalDirection.up,
         actions: [
           TextButton(
@@ -115,8 +117,10 @@ class _CaptureScreenState extends State<CaptureScreen> {
       final bytes = img.encodeJpg(cropped, quality: 90);
 
       // 잘라낸 부분만 다시 인식해서 문제 글자로 저장해요.
-      final tmp = File('${photo.file.parent.path}/crop_'
-          '${DateTime.now().millisecondsSinceEpoch}.jpg');
+      final tmp = File(
+        '${photo.file.parent.path}/crop_'
+        '${DateTime.now().millisecondsSinceEpoch}.jpg',
+      );
       await tmp.writeAsBytes(bytes, flush: true);
       final text = await _detector.readText(tmp);
 
@@ -152,11 +156,14 @@ class _CaptureScreenState extends State<CaptureScreen> {
                     Expanded(
                       child: OutlinedButton(
                         style: OutlinedButton.styleFrom(
-                            foregroundColor: Colors.white),
+                          foregroundColor: Colors.white,
+                        ),
                         onPressed: _saving
                             ? null
                             : () => Navigator.pop<CaptureResult>(
-                                context, Retake()),
+                                context,
+                                Retake(),
+                              ),
                         child: const Text('다시 찍기'),
                       ),
                     ),
@@ -197,43 +204,45 @@ class _CaptureScreenState extends State<CaptureScreen> {
       );
     }
 
-    return LayoutBuilder(builder: (context, box) {
-      // 사진을 화면에 맞추고, 사진 좌표 ↔ 화면 좌표 변환 비율을 구해요.
-      final scale = math.min(
-        box.maxWidth / photo.size.width,
-        box.maxHeight / photo.size.height,
-      );
-      final shown = photo.size * scale;
-      final offset = Offset(
-        (box.maxWidth - shown.width) / 2,
-        (box.maxHeight - shown.height) / 2,
-      );
-      final screenRect = Rect.fromLTRB(
-        offset.dx + _rect!.left * scale,
-        offset.dy + _rect!.top * scale,
-        offset.dx + _rect!.right * scale,
-        offset.dy + _rect!.bottom * scale,
-      );
+    return LayoutBuilder(
+      builder: (context, box) {
+        // 사진을 화면에 맞추고, 사진 좌표 ↔ 화면 좌표 변환 비율을 구해요.
+        final scale = math.min(
+          box.maxWidth / photo.size.width,
+          box.maxHeight / photo.size.height,
+        );
+        final shown = photo.size * scale;
+        final offset = Offset(
+          (box.maxWidth - shown.width) / 2,
+          (box.maxHeight - shown.height) / 2,
+        );
+        final screenRect = Rect.fromLTRB(
+          offset.dx + _rect!.left * scale,
+          offset.dy + _rect!.top * scale,
+          offset.dx + _rect!.right * scale,
+          offset.dy + _rect!.bottom * scale,
+        );
 
-      return Stack(
-        children: [
-          Positioned(
-            left: offset.dx,
-            top: offset.dy,
-            width: shown.width,
-            height: shown.height,
-            child: Image.file(photo.file, fit: BoxFit.fill),
-          ),
-          Positioned.fill(
-            child: IgnorePointer(
-              child: CustomPaint(painter: _RectPainter(screenRect)),
+        return Stack(
+          children: [
+            Positioned(
+              left: offset.dx,
+              top: offset.dy,
+              width: shown.width,
+              height: shown.height,
+              child: Image.file(photo.file, fit: BoxFit.fill),
             ),
-          ),
-          for (final corner in _Corner.values)
-            _handle(corner, screenRect, scale, photo.size),
-        ],
-      );
-    });
+            Positioned.fill(
+              child: IgnorePointer(
+                child: CustomPaint(painter: _RectPainter(screenRect)),
+              ),
+            ),
+            for (final corner in _Corner.values)
+              _handle(corner, screenRect, scale, photo.size),
+          ],
+        );
+      },
+    );
   }
 
   /// 모서리 손잡이: 끌면 사각형 범위가 바뀌어요.
@@ -290,7 +299,8 @@ enum _Corner {
   final bool isLeft;
   final bool isTop;
 
-  Offset of(Rect r) => Offset(isLeft ? r.left : r.right, isTop ? r.top : r.bottom);
+  Offset of(Rect r) =>
+      Offset(isLeft ? r.left : r.right, isTop ? r.top : r.bottom);
 }
 
 /// 사각형 바깥을 어둡게 하고 인식 영역에 초록 테두리를 그려요.

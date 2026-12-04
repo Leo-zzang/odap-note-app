@@ -7,7 +7,11 @@ import 'note_store.dart';
 
 /// 폴더 안 문제 목록. [folder]가 null이면 "정리 전" 문제들이에요.
 class FolderScreen extends StatefulWidget {
-  const FolderScreen({super.key, required this.folder, required this.onOrganize});
+  const FolderScreen({
+    super.key,
+    required this.folder,
+    required this.onOrganize,
+  });
 
   final String? folder;
   final Future<void> Function(Note) onOrganize;
@@ -29,7 +33,9 @@ class _FolderScreenState extends State<FolderScreen> {
   Future<void> _reload() async {
     final all = await _store.load();
     if (!mounted) return;
-    setState(() => _notes = all.where((n) => n.folder == widget.folder).toList());
+    setState(
+      () => _notes = all.where((n) => n.folder == widget.folder).toList(),
+    );
   }
 
   @override
@@ -64,9 +70,11 @@ class _FolderScreenState extends State<FolderScreen> {
             if (widget.folder != null)
               Padding(
                 padding: const EdgeInsets.fromLTRB(4, 16, 4, 8),
-                child: Text(unit,
-                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                        color: Theme.of(context).colorScheme.primary)),
+                child: Text(
+                  unit,
+                  style: Theme.of(context).textTheme.titleSmall
+                      ?.copyWith(color: Theme.of(context).colorScheme.primary),
+                ),
               ),
             for (final n in byUnit[unit]!)
               Padding(
@@ -76,7 +84,9 @@ class _FolderScreenState extends State<FolderScreen> {
                   onTap: () async {
                     await Navigator.push(
                       context,
-                      MaterialPageRoute(builder: (_) => NoteDetailScreen(note: n)),
+                      MaterialPageRoute(
+                        builder: (_) => NoteDetailScreen(note: n),
+                      ),
                     );
                     await _reload();
                   },
@@ -109,8 +119,10 @@ class _ProblemPreview extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('${d.month}월 ${d.day}일',
-                  style: TextStyle(color: Theme.of(context).colorScheme.outline)),
+              Text(
+                '${d.month}월 ${d.day}일',
+                style: TextStyle(color: Theme.of(context).colorScheme.outline),
+              ),
               const SizedBox(height: 6),
               if (note.stem != null)
                 ConstrainedBox(
@@ -118,8 +130,11 @@ class _ProblemPreview extends StatelessWidget {
                   child: ClipRect(child: MathText(note.stem!)),
                 )
               else
-                Text(note.ocrText.isEmpty ? '(정리 전 문제)' : note.ocrText,
-                    maxLines: 3, overflow: TextOverflow.ellipsis),
+                Text(
+                  note.ocrText.isEmpty ? '(정리 전 문제)' : note.ocrText,
+                  maxLines: 3,
+                  overflow: TextOverflow.ellipsis,
+                ),
             ],
           ),
         ),

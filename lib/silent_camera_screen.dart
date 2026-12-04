@@ -69,7 +69,9 @@ class _SilentCameraScreenState extends State<SilentCameraScreen> {
       final data = _FrameData.from(frame, _camera!.sensorOrientation);
       final jpeg = await compute(_frameToJpeg, data);
       final dir = await getTemporaryDirectory();
-      final file = File('${dir.path}/shot_${DateTime.now().millisecondsSinceEpoch}.jpg');
+      final file = File(
+        '${dir.path}/shot_${DateTime.now().millisecondsSinceEpoch}.jpg',
+      );
       await file.writeAsBytes(jpeg, flush: true);
       if (mounted) Navigator.pop(context, file.path);
     } catch (e) {
@@ -97,7 +99,12 @@ class _SilentCameraScreenState extends State<SilentCameraScreen> {
         child: Stack(
           children: [
             if (_error != null)
-              Center(child: Text(_error!, style: const TextStyle(color: Colors.white)))
+              Center(
+                child: Text(
+                  _error!,
+                  style: const TextStyle(color: Colors.white),
+                ),
+              )
             else if (c == null)
               const Center(child: CircularProgressIndicator())
             else
@@ -131,17 +138,22 @@ class _SilentCameraScreenState extends State<SilentCameraScreen> {
               right: 8,
               child: IconButton(
                 onPressed: _toggleTorch,
-                icon: Icon(_torch ? Icons.flash_on : Icons.flash_off,
-                    color: Colors.white, size: 28),
+                icon: Icon(
+                  _torch ? Icons.flash_on : Icons.flash_off,
+                  color: Colors.white,
+                  size: 28,
+                ),
               ),
             ),
             const Positioned(
               top: 20,
               left: 0,
               right: 0,
-              child: Text('문제를 테두리 안에 맞춰 주세요 · 무음 촬영',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(color: Colors.white70)),
+              child: Text(
+                '문제를 테두리 안에 맞춰 주세요 · 무음 촬영',
+                textAlign: TextAlign.center,
+                style: TextStyle(color: Colors.white70),
+              ),
             ),
             Positioned(
               bottom: 32,
@@ -177,8 +189,14 @@ class _SilentCameraScreenState extends State<SilentCameraScreen> {
 
 /// 다른 isolate로 넘기기 위해 카메라 프레임을 복사해 둔 것.
 class _FrameData {
-  _FrameData(this.width, this.height, this.planes, this.rowStrides,
-      this.pixelStrides, this.rotation);
+  _FrameData(
+    this.width,
+    this.height,
+    this.planes,
+    this.rowStrides,
+    this.pixelStrides,
+    this.rotation,
+  );
 
   final int width, height, rotation;
   final List<Uint8List> planes;
@@ -186,13 +204,13 @@ class _FrameData {
   final List<int> pixelStrides;
 
   factory _FrameData.from(CameraImage f, int rotation) => _FrameData(
-        f.width,
-        f.height,
-        [for (final p in f.planes) Uint8List.fromList(p.bytes)],
-        [for (final p in f.planes) p.bytesPerRow],
-        [for (final p in f.planes) p.bytesPerPixel ?? 1],
-        rotation,
-      );
+    f.width,
+    f.height,
+    [for (final p in f.planes) Uint8List.fromList(p.bytes)],
+    [for (final p in f.planes) p.bytesPerRow],
+    [for (final p in f.planes) p.bytesPerPixel ?? 1],
+    rotation,
+  );
 }
 
 /// YUV420 프레임 → 세운 JPEG.
@@ -215,6 +233,8 @@ Uint8List _frameToJpeg(_FrameData f) {
       out.setPixelRgb(col, row, r, g, b);
     }
   }
-  final upright = f.rotation == 0 ? out : img.copyRotate(out, angle: f.rotation);
+  final upright = f.rotation == 0
+      ? out
+      : img.copyRotate(out, angle: f.rotation);
   return img.encodeJpg(upright, quality: 92);
 }

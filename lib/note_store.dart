@@ -39,28 +39,28 @@ class Note {
   String? get folder => isOrganized ? '${level ?? ''} › $subject' : null;
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'imagePath': imagePath,
-        'ocrText': ocrText,
-        'createdAt': createdAt.toIso8601String(),
-        'levelKind': levelKind,
-        'level': level,
-        'subject': subject,
-        'unit': unit,
-        'stem': stem,
-        'choices': choices,
-        'hasFigure': hasFigure,
-        'answer': answer,
-        'explanation': explanation,
-        'confident': confident,
-      };
+    'id': id,
+    'imagePath': imagePath,
+    'ocrText': ocrText,
+    'createdAt': createdAt.toIso8601String(),
+    'levelKind': levelKind,
+    'level': level,
+    'subject': subject,
+    'unit': unit,
+    'stem': stem,
+    'choices': choices,
+    'hasFigure': hasFigure,
+    'answer': answer,
+    'explanation': explanation,
+    'confident': confident,
+  };
 
   factory Note.fromJson(Map<String, dynamic> json) => Note(
-        id: json['id'] as String,
-        imagePath: json['imagePath'] as String,
-        ocrText: json['ocrText'] as String? ?? '',
-        createdAt: DateTime.parse(json['createdAt'] as String),
-      )..apply(json);
+    id: json['id'] as String,
+    imagePath: json['imagePath'] as String,
+    ocrText: json['ocrText'] as String? ?? '',
+    createdAt: DateTime.parse(json['createdAt'] as String),
+  )..apply(json);
 
   /// 저장된 값이나 AI 결과(같은 이름의 키)를 채워 넣어요.
   void apply(Map<String, dynamic> d) {
@@ -93,19 +93,21 @@ class NoteStore {
     final file = await _indexFile();
     if (!await file.exists()) return [];
     final list = jsonDecode(await file.readAsString()) as List<dynamic>;
-    return list
-        .map((e) => Note.fromJson(e as Map<String, dynamic>))
-        .toList()
+    return list.map((e) => Note.fromJson(e as Map<String, dynamic>)).toList()
       ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
   }
 
   Future<void> _write(List<Note> notes) async {
-    await (await _indexFile())
-        .writeAsString(jsonEncode(notes.map((n) => n.toJson()).toList()));
+    await (await _indexFile()).writeAsString(
+      jsonEncode(notes.map((n) => n.toJson()).toList()),
+    );
   }
 
   /// 잘라낸 사진 바이트와 인식 글자를 저장하고 새 Note를 돌려줘요.
-  Future<Note> add({required List<int> jpegBytes, required String ocrText}) async {
+  Future<Note> add({
+    required List<int> jpegBytes,
+    required String ocrText,
+  }) async {
     final dir = await _dir();
     final id = DateTime.now().millisecondsSinceEpoch.toString();
     final image = File('${dir.path}/$id.jpg');
@@ -119,6 +121,16 @@ class NoteStore {
     );
     await _write((await load())..insert(0, note));
     return note;
+  }
+
+  /// 내가 가진 폴더 목록 (학년, 과목) — 이름순.
+  Future<List<(String level, String subject)>> folders() async {
+    final set = <String, (String, String)>{};
+    for (final n in await load()) {
+      if (n.isOrganized) set[n.folder!] = (n.level ?? '', n.subject!);
+    }
+    final keys = set.keys.toList()..sort();
+    return [for (final k in keys) set[k]!];
   }
 
   /// AI 결과 등으로 바뀐 Note를 다시 저장해요.

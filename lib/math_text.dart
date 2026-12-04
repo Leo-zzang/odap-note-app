@@ -21,19 +21,26 @@ class MathText extends StatelessWidget {
       if (m.start > last) {
         blocks.add(_inlineBlock(text.substring(last, m.start), base));
       }
-      blocks.add(Padding(
-        padding: const EdgeInsets.symmetric(vertical: 6),
-        child: Center(
-          child: SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: _math(m.group(1)!, base, MathStyle.display),
+      blocks.add(
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 6),
+          child: Center(
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: _math(m.group(1)!, base, MathStyle.display),
+            ),
           ),
         ),
-      ));
+      );
       last = m.end;
     }
-    if (last < text.length) blocks.add(_inlineBlock(text.substring(last), base));
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: blocks);
+    if (last < text.length) {
+      blocks.add(_inlineBlock(text.substring(last), base));
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: blocks,
+    );
   }
 
   Widget _inlineBlock(String s, TextStyle base) {
@@ -41,21 +48,25 @@ class MathText extends StatelessWidget {
     var last = 0;
     for (final m in _inline.allMatches(s)) {
       if (m.start > last) spans.add(TextSpan(text: s.substring(last, m.start)));
-      spans.add(WidgetSpan(
-        alignment: PlaceholderAlignment.middle,
-        child: _math(m.group(1)!, base, MathStyle.text),
-      ));
+      spans.add(
+        WidgetSpan(
+          alignment: PlaceholderAlignment.middle,
+          child: _math(m.group(1)!, base, MathStyle.text),
+        ),
+      );
       last = m.end;
     }
     if (last < s.length) spans.add(TextSpan(text: s.substring(last)));
-    return Text.rich(TextSpan(style: base.copyWith(height: 1.7), children: spans));
+    return Text.rich(
+      TextSpan(style: base.copyWith(height: 1.7), children: spans),
+    );
   }
 
   Widget _math(String tex, TextStyle base, MathStyle mathStyle) => Math.tex(
-        tex,
-        mathStyle: mathStyle,
-        textStyle: base,
-        // 수식을 못 읽으면 원래 글자를 그대로 보여줘요.
-        onErrorFallback: (_) => Text(tex, style: base),
-      );
+    tex,
+    mathStyle: mathStyle,
+    textStyle: base,
+    // 수식을 못 읽으면 원래 글자를 그대로 보여줘요.
+    onErrorFallback: (_) => Text(tex, style: base),
+  );
 }

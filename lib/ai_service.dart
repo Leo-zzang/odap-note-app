@@ -41,11 +41,21 @@ class AiService {
     try {
       final bytes = await File(note.imagePath).readAsBytes();
       final callable = FirebaseFunctions.instanceFor(region: 'asia-northeast3')
-          .httpsCallable('analyzeProblem',
-              options: HttpsCallableOptions(timeout: const Duration(minutes: 5)));
+          .httpsCallable(
+            'analyzeProblem',
+            options: HttpsCallableOptions(timeout: const Duration(minutes: 5)),
+          );
+      // 이미 있는 폴더 이름을 알려줘서 같은 과목은 같은 폴더에 쌓이게 해요.
+      final folders = <String, Map<String, String>>{};
+      for (final n in await store.load()) {
+        if (n.isOrganized) {
+          folders[n.folder!] = {'level': n.level ?? '', 'subject': n.subject!};
+        }
+      }
       final res = await callable.call<Map<String, dynamic>>({
         'imageBase64': base64Encode(bytes),
         'ocrText': note.ocrText,
+        'existingFolders': folders.values.toList(),
       });
       note.apply(Map<String, dynamic>.from(res.data));
       creditsLeft = (res.data['creditsLeft'] as num?)?.toInt();

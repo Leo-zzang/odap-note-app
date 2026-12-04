@@ -82,20 +82,20 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<void> _organize(Note note) async {
     final messenger = ScaffoldMessenger.of(context);
     if (!_ai.available) {
-      messenger.showSnackBar(const SnackBar(
-        content: Text('저장했어요. AI 서버가 연결되면 학년·과목 폴더로 정리돼요.'),
-      ));
+      messenger.showSnackBar(
+        const SnackBar(content: Text('저장했어요. AI 서버가 연결되면 학년·과목 폴더로 정리돼요.')),
+      );
       return;
     }
-    messenger.showSnackBar(const SnackBar(
-      content: Text('저장했어요. AI가 학년·과목을 찾아 정리하는 중이에요…'),
-    ));
+    messenger.showSnackBar(
+      const SnackBar(content: Text('저장했어요. AI가 학년·과목을 찾아 정리하는 중이에요…')),
+    );
     setState(() {});
     try {
       await _ai.analyze(note, _store);
-      messenger.showSnackBar(SnackBar(
-        content: Text('"${note.folder}" 폴더에 정리했어요.'),
-      ));
+      messenger.showSnackBar(
+        SnackBar(content: Text('"${note.folder}" 폴더에 정리했어요.')),
+      );
     } catch (e) {
       messenger.showSnackBar(SnackBar(content: Text('정리하지 못했어요: $e')));
     }
@@ -129,7 +129,10 @@ class _HomeScreenState extends State<HomeScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('오답노트', style: TextStyle(fontWeight: FontWeight.w700)),
+        title: const Text(
+          '오답노트',
+          style: TextStyle(fontWeight: FontWeight.w700),
+        ),
         backgroundColor: Colors.transparent,
       ),
       body: _notes.isEmpty
@@ -193,8 +196,7 @@ class _EmptyHome extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 24),
-          Text('틀린 문제를 찍어 보세요',
-              style: Theme.of(context).textTheme.titleLarge),
+          Text('틀린 문제를 찍어 보세요', style: Theme.of(context).textTheme.titleLarge),
           const SizedBox(height: 8),
           const Text('학년과 과목은 AI가 알아서 정리해요.'),
         ],
@@ -233,17 +235,27 @@ class _FolderTile extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(Icons.folder_rounded,
-                  color: muted ? scheme.outline : scheme.primary, size: 32),
+              Icon(
+                Icons.folder_rounded,
+                color: muted ? scheme.outline : scheme.primary,
+                size: 32,
+              ),
               const Spacer(),
-              Text(title,
-                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis),
-              Text('$subtitle · $count문제',
-                  style: TextStyle(color: scheme.outline),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis),
+              Text(
+                title,
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+              Text(
+                '$subtitle · $count문제',
+                style: TextStyle(color: scheme.outline),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
             ],
           ),
         ),

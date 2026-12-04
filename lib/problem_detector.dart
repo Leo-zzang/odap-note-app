@@ -40,13 +40,16 @@ class ProblemDetector {
           ? img.copyResize(upright, width: 2000)
           : img.copyResize(upright, height: 2000);
     }
-    final file = File('${File(path).parent.path}/upright_'
-        '${DateTime.now().millisecondsSinceEpoch}.jpg');
+    final file = File(
+      '${File(path).parent.path}/upright_'
+      '${DateTime.now().millisecondsSinceEpoch}.jpg',
+    );
     await file.writeAsBytes(img.encodeJpg(upright, quality: 90), flush: true);
 
     // 2) 기기 안에서 글자 영역 인식.
-    final result =
-        await _recognizer.processImage(InputImage.fromFilePath(file.path));
+    final result = await _recognizer.processImage(
+      InputImage.fromFilePath(file.path),
+    );
     final size = Size(upright.width.toDouble(), upright.height.toDouble());
     final rect = _pickProblem(result.blocks.map((b) => b.boundingBox), size);
 
@@ -55,8 +58,9 @@ class ProblemDetector {
 
   /// 사각형 안쪽의 글자를 다시 인식해서 문제 글자로 저장해요.
   Future<String> readText(File croppedFile) async {
-    final result =
-        await _recognizer.processImage(InputImage.fromFilePath(croppedFile.path));
+    final result = await _recognizer.processImage(
+      InputImage.fromFilePath(croppedFile.path),
+    );
     return result.text.trim();
   }
 
@@ -74,9 +78,10 @@ class ProblemDetector {
     }
 
     final center = size.center(Offset.zero);
-    list.sort((a, b) => (a.center - center)
-        .distance
-        .compareTo((b.center - center).distance));
+    list.sort(
+      (a, b) =>
+          (a.center - center).distance.compareTo((b.center - center).distance),
+    );
 
     var rect = list.first;
     final rest = list.skip(1).toList();

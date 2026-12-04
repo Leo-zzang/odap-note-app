@@ -21,6 +21,7 @@ const FREE_CREDITS = 20; // 테스트 기간: 넉넉하게. 출시 전 3회로 �
 interface AnalyzeRequest {
   imageBase64: string; // 잘라낸 문제 사진 (JPEG)
   ocrText?: string; // 기기에서 미리 인식한 글자 (참고용)
+  existingFolders?: { level: string; subject: string }[]; // 사용자가 이미 가진 폴더
 }
 
 const RESULT_SCHEMA = {
@@ -56,6 +57,20 @@ export interface AnalyzeResult {
   explanation: string;
   confident: boolean;
   creditsLeft: number;
+}
+
+/** 이미 있는 폴더와 같은 학년·과목이면 이름을 똑같이 쓰게 해서 같은 폴더에 쌓이게 해요. */
+function folderHint(folders?: { level: string; subject: string }[]): string {
+  const list = (folders ?? [])
+    .filter((f) => typeof f?.level === "string" && typeof f?.subject === "string")
+    .slice(0, 50)
+    .map((f) => `- level: ${f.level.slice(0, 40)}, subject: ${f.subject.slice(0, 40)}`);
+  if (list.length === 0) return "";
+  return (
+    "\n\n사용자가 이미 가진 폴더 목록이에요. 이 문제의 학년·과목이 이 중 하나와 같으면 " +
+    "level과 subject를 목록의 글자 그대로 쓰세요. 맞는 폴더가 없을 때만 새 이름을 쓰세요.\n" +
+    list.join("\n")
+  );
 }
 
 /** 이용권을 1회 차감해요. 처음 쓰는 사용자는 무료 횟수로 시작해요. */
@@ -126,6 +141,7 @@ export const analyzeProblem = onCall(
                 type: "text",
                 text:
                   "이 문제를 분석해 주세요." +
+                  folderHint(data.existingFolders) +
                   (data.ocrText ? `\n\n기기에서 인식한 글자(틀릴 수 있음):\n${data.ocrText}` : ""),
               },
             ],
