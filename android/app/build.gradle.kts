@@ -34,7 +34,16 @@ android {
             // TODO: Add your own signing config for the release build.
             // Signing with the debug keys for now, so `flutter run --release` works.
             signingConfig = signingConfigs.getByName("debug")
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+            )
         }
+    }
+
+    // 플러그인 안의 lint 도구 오류로 릴리스 빌드가 멈추지 않게 해요.
+    lint {
+        checkReleaseBuilds = false
     }
 }
 
