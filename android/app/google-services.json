@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1091689206687",
+    "project_id": "odap-note-889a2",
+    "storage_bucket": "odap-note-889a2.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1091689206687:android:1244483f2d62b73f01e3aa",
+        "android_client_info": {
+          "package_name": "com.odapnote.odap_note"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC2V_3S_cW9EWrqMKSwRW3-ihsPaM9mNJY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
