@@ -1,0 +1,59 @@
+name: AI 서버 배포
+
+# 저장소 설정 > Secrets에 FIREBASE_SERVICE_ACCOUNT, ANTHROPIC_API_KEY가 있고
+# android/app/google-services.json이 올라와 있으면 서버 함수를 배포해요.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "functions/**"
+      - "firestore.rules"
+      - "firebase.json"
+      - "android/app/google-services.json"
+      - ".github/workflows/deploy-server.yml"
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 준비물 확인
+        id: check
+        env:
+          SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          if [ -z "$SA" ] || [ -z "$KEY" ] || [ ! -f android/app/google-services.json ]; then
+            echo "아직 준비물이 다 없어서 배포를 건너뛰어요."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+            echo "project=$(jq -r .project_info.project_id android/app/google-services.json)" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/setup-node@v4
+        if: steps.check.outputs.ready == 'true'
+        with:
+          node-version: "22"
+
+      - name: 서버 코드 설치
+        if: steps.check.outputs.ready == 'true'
+        run: npm ci --prefix functions
+
+      - name: 배포
+        if: steps.check.outputs.ready == 'true'
+        env:
+          SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          PROJECT: ${{ steps.check.outputs.project }}
+        run: |
+          echo "$SA" > "$RUNNER_TEMP/sa.json"
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
+          printf '%s' "$KEY" > "$RUNNER_TEMP/key.txt"
+          npx --yes firebase-tools@latest functions:secrets:set ANTHROPIC_API_KEY \
+            --data-file "$RUNNER_TEMP/key.txt" --project "$PROJECT" --force
+          npx --yes firebase-tools@latest deploy --only functions,firestore:rules \
+            --project "$PROJECT" --force --non-interactive
+          rm -f "$RUNNER_TEMP/sa.json" "$RUNNER_TEMP/key.txt"

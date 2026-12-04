@@ -57,6 +57,11 @@ flutter {
     source = "../.."
 }
 
+// Firebase 설정 파일이 있을 때만 AI 서버 연결을 켜요. 없으면 AI 없이 빌드돼요.
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
+}
+
 dependencies {
     // 한글 문제 인식 (ML Kit 기기 내 글자 인식)
     implementation("com.google.mlkit:text-recognition-korean:16.0.1")
