@@ -1,8 +1,14 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
+
+val keyProps = Properties()
+val keyFile: File = rootProject.file("key.properties")
+if (keyFile.exists()) keyFile.inputStream().use { stream -> keyProps.load(stream) }
 
 android {
     namespace = "com.odapnote.odap_note"
@@ -31,9 +37,6 @@ android {
 
     // 고정 서명 키: GitHub Secrets에서 받은 키로 서명해서, 폰에서 지우지 않고 업데이트돼요.
     // 키가 없으면(내 컴퓨터 빌드 등) 디버그 키로 서명해요.
-    val keyProps = java.util.Properties()
-    val keyFile = rootProject.file("key.properties")
-    if (keyFile.exists()) keyFile.inputStream().use { keyProps.load(it) }
 
     signingConfigs {
         create("fixed") {

@@ -71,7 +71,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final messenger = ScaffoldMessenger.of(context);
     if (!_ai.available) {
       messenger.showSnackBar(
-        const SnackBar(content: Text('저장했어요. AI 서버가 연결되면 학년·과목 폴더로 정리돼요.')),
+        const SnackBar(content: Text('저장했어요. 지금은 "정리 전"에 있어요.')),
       );
       return;
     }
@@ -243,9 +243,14 @@ class _FolderListScreenState extends State<FolderListScreen> {
                     ),
                 ],
                 if (unsorted > 0) ...[
-                  const Padding(
-                    padding: EdgeInsets.fromLTRB(6, 6, 6, 10),
-                    child: Text('분류 기다리는 문제', style: heading),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(6, 6, 6, 10),
+                    child: Text(
+                      AiService.instance.available
+                          ? 'AI가 분류할 문제'
+                          : '저장 완료 · AI 연결 후 자동 분류',
+                      style: heading,
+                    ),
                   ),
                   GoldFolderRow(
                     title: AiService.instance.working.isNotEmpty
