@@ -34,6 +34,7 @@ class _FolderScreenState extends State<FolderScreen> {
   final _openAnswer = <String>{};
   final _openExplain = <String>{};
   final _openPhoto = <String>{};
+  final _explaining = <String>{};
 
   @override
   void initState() {
@@ -60,6 +61,33 @@ class _FolderScreenState extends State<FolderScreen> {
   void _toggle(Set<String> set, String id) => setState(() {
     if (!set.remove(id)) set.add(id);
   });
+
+  /// [정답]/[해설]을 누르면: 해설이 아직 없으면 그때 AI에게 받아요 (이용권 1회).
+  Future<void> _reveal(Set<String> set, Note n) async {
+    if (n.answer != null || set.contains(n.id)) {
+      _toggle(set, n.id);
+      return;
+    }
+    final ai = AiService.instance;
+    if (!ai.available) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('AI 서버가 연결되면 정답·해설을 볼 수 있어요.')),
+      );
+      return;
+    }
+    if (_explaining.contains(n.id)) return;
+    setState(() => _explaining.add(n.id));
+    try {
+      await ai.explain(n, _store);
+      if (!mounted) return;
+      setState(() => set.add(n.id));
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$e')));
+    } finally {
+      if (mounted) setState(() => _explaining.remove(n.id));
+    }
+  }
 
   Future<void> _organize(Note n) async {
     setState(() {}); // "정리 중" 표시
@@ -196,8 +224,9 @@ class _FolderScreenState extends State<FolderScreen> {
                       showPhoto: _openPhoto.contains(_notes[i].id),
                       working: ai.working.contains(_notes[i].id),
                       aiAvailable: ai.available,
-                      onAnswer: () => _toggle(_openAnswer, _notes[i].id),
-                      onExplain: () => _toggle(_openExplain, _notes[i].id),
+                      explaining: _explaining.contains(_notes[i].id),
+                      onAnswer: () => _reveal(_openAnswer, _notes[i]),
+                      onExplain: () => _reveal(_openExplain, _notes[i]),
                       onMore: () => _more(_notes[i]),
                       onOrganize: () => _organize(_notes[i]),
                     ),
@@ -220,6 +249,7 @@ class _ProblemSection extends StatelessWidget {
     required this.showExplain,
     required this.showPhoto,
     required this.working,
+    required this.explaining,
     required this.aiAvailable,
     required this.onAnswer,
     required this.onExplain,
@@ -229,7 +259,7 @@ class _ProblemSection extends StatelessWidget {
 
   final int no;
   final Note note;
-  final bool showAnswer, showExplain, showPhoto, working, aiAvailable;
+  final bool showAnswer, showExplain, showPhoto, working, explaining, aiAvailable;
   final VoidCallback onAnswer, onExplain, onMore, onOrganize;
 
   static const _body = TextStyle(fontSize: 17, height: 1.8, color: _ink);
@@ -318,6 +348,21 @@ class _ProblemSection extends StatelessWidget {
                         selected: showExplain,
                         onTap: onExplain,
                       ),
+                      if (explaining) ...[
+                        const SizedBox(width: 8),
+                        const SizedBox(
+                          width: 16,
+                          height: 16,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        ),
+                        const SizedBox(width: 6),
+                        const Flexible(
+                          child: Text(
+                            '풀이 쓰는 중…',
+                            style: TextStyle(fontSize: 13, color: _muted),
+                          ),
+                        ),
+                      ],
                       const Spacer(),
                       IconButton(
                         onPressed: onMore,

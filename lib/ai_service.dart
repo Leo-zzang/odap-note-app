@@ -62,13 +62,45 @@ class AiService {
         'existingFolders': folders.values.toList(),
       });
       note.apply(Map<String, dynamic>.from(res.data));
-      creditsLeft = (res.data['creditsLeft'] as num?)?.toInt();
       await store.update(note);
       return note;
     } on FirebaseFunctionsException catch (e) {
       throw e.message ?? '정리하지 못했어요.';
     } finally {
       working.remove(note.id);
+    }
+  }
+
+  /// [정답]/[해설]을 처음 누를 때만 불러요. 같은 문제는 서버에 저장된 해설을 다시 써요.
+  Future<Note> explain(Note note, NoteStore store) async {
+    if (!available) throw '아직 AI 서버가 연결되지 않았어요.';
+    try {
+      final callable = FirebaseFunctions.instanceFor(region: 'asia-northeast3')
+          .httpsCallable(
+            'explainProblem',
+            options: HttpsCallableOptions(timeout: const Duration(minutes: 5)),
+          );
+      // 그림이 있는 문제만 사진을 보내요. 나머지는 글자만 (더 싸요).
+      final img = note.hasFigure
+          ? base64Encode(await File(note.imagePath).readAsBytes())
+          : null;
+      final res = await callable.call<Map<String, dynamic>>({
+        'stem': note.stem ?? note.ocrText,
+        'choices': note.choices,
+        'level': note.level,
+        'subject': note.subject,
+        'unit': note.unit,
+        'difficulty': note.difficulty,
+        'imageBase64': ?img,
+      });
+      final data = Map<String, dynamic>.from(res.data);
+      note.applyExplain(data);
+      final left = (data['creditsLeft'] as num?)?.toInt();
+      if (left != null) creditsLeft = left;
+      await store.update(note);
+      return note;
+    } on FirebaseFunctionsException catch (e) {
+      throw e.message ?? '해설을 만들지 못했어요.';
     }
   }
 }

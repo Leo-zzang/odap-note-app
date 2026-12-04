@@ -34,6 +34,7 @@ class Note {
   String? level; // 예: 고1, 정보처리기사
   String? subject;
   String? unit;
+  String? difficulty; // easy | normal | hard (해설 모델 고를 때 써요)
   String? stem; // 깔끔하게 옮겨 적은 문제 본문 ($수식$ 포함)
   List<String> choices = [];
   bool hasFigure = false;
@@ -42,6 +43,13 @@ class Note {
   bool? confident;
 
   bool get isOrganized => subject != null;
+
+  /// 정답·해설 결과만 채워요.
+  void applyExplain(Map<String, dynamic> d) {
+    answer = d['answer'] as String?;
+    explanation = d['explanation'] as String?;
+    confident = d['confident'] as bool?;
+  }
 
   /// AI가 학년을 못 정했을 때 "알 수 없음" 같은 말 대신 "기타"로 모아요.
   static String? _cleanLevel(String? v) {
@@ -64,6 +72,7 @@ class Note {
     'level': level,
     'subject': subject,
     'unit': unit,
+    'difficulty': difficulty,
     'stem': stem,
     'choices': choices,
     'hasFigure': hasFigure,
@@ -86,6 +95,7 @@ class Note {
     level = _cleanLevel(d['level'] as String?);
     subject = d['subject'] as String?;
     unit = d['unit'] as String?;
+    difficulty = d['difficulty'] as String?;
     stem = d['stem'] as String?;
     choices = ((d['choices'] as List?) ?? const []).cast<String>();
     hasFigure = d['hasFigure'] as bool? ?? false;

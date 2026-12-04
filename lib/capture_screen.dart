@@ -107,14 +107,20 @@ class _CaptureScreenState extends State<CaptureScreen> {
     final r = _rect!;
     setState(() => _saving = true);
     try {
-      final cropped = img.copyCrop(
+      var cropped = img.copyCrop(
         photo.image,
         x: r.left.round(),
         y: r.top.round(),
         width: r.width.round(),
         height: r.height.round(),
       );
-      final bytes = img.encodeJpg(cropped, quality: 90);
+      // AI 비용을 줄이려고 글자가 읽히는 만큼만 줄여서 보내요 (긴 변 1400px).
+      if (math.max(cropped.width, cropped.height) > 1400) {
+        cropped = cropped.width >= cropped.height
+            ? img.copyResize(cropped, width: 1400)
+            : img.copyResize(cropped, height: 1400);
+      }
+      final bytes = img.encodeJpg(cropped, quality: 85);
 
       // 잘라낸 부분만 다시 인식해서 문제 글자로 저장해요.
       final tmp = File(
@@ -127,9 +133,9 @@ class _CaptureScreenState extends State<CaptureScreen> {
       // 찍은 사진 전체도 작게 같이 저장해요. 사각형이 문제 일부만 잡아도
       // AI가 전체 사진에서 나머지(문제 본문, 보기)를 찾아 채워요.
       final full = photo.image.width >= photo.image.height
-          ? img.copyResize(photo.image, width: math.min(1600, photo.image.width))
-          : img.copyResize(photo.image, height: math.min(1600, photo.image.height));
-      final fullBytes = img.encodeJpg(full, quality: 85);
+          ? img.copyResize(photo.image, width: math.min(1100, photo.image.width))
+          : img.copyResize(photo.image, height: math.min(1100, photo.image.height));
+      final fullBytes = img.encodeJpg(full, quality: 75);
 
       final note = await _store.add(
         jpegBytes: bytes,
