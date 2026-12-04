@@ -124,7 +124,18 @@ class _CaptureScreenState extends State<CaptureScreen> {
       await tmp.writeAsBytes(bytes, flush: true);
       final text = await _detector.readText(tmp);
 
-      final note = await _store.add(jpegBytes: bytes, ocrText: text);
+      // 찍은 사진 전체도 작게 같이 저장해요. 사각형이 문제 일부만 잡아도
+      // AI가 전체 사진에서 나머지(문제 본문, 보기)를 찾아 채워요.
+      final full = photo.image.width >= photo.image.height
+          ? img.copyResize(photo.image, width: math.min(1600, photo.image.width))
+          : img.copyResize(photo.image, height: math.min(1600, photo.image.height));
+      final fullBytes = img.encodeJpg(full, quality: 85);
+
+      final note = await _store.add(
+        jpegBytes: bytes,
+        ocrText: text,
+        contextBytes: fullBytes,
+      );
       if (mounted) {
         Navigator.pop<CaptureResult>(context, Saved(note));
       }

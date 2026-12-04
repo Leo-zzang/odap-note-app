@@ -85,13 +85,22 @@ class ProblemDetector {
 
     var rect = list.first;
     final rest = list.skip(1).toList();
-    // 문제 안의 줄 간격 정도만 이어 붙여요 (사진 짧은 변의 3%).
+    // 문제 본문과 보기 사이는 줄 간격보다 넓을 때가 많아서, 위아래로는 넉넉히(7%),
+    // 옆으로는 좁게(4%) 이어 붙여요. 옆 단(2단 시험지)의 문제는 섞이지 않게요.
     final gap = math.min(size.width, size.height) * 0.03;
+    final dx = size.width * 0.04;
+    final dy = size.height * 0.07;
     var grew = true;
     while (grew) {
       grew = false;
       for (final b in List.of(rest)) {
-        if (rect.inflate(gap).overlaps(b)) {
+        final grown = Rect.fromLTRB(
+          rect.left - dx,
+          rect.top - dy,
+          rect.right + dx,
+          rect.bottom + dy,
+        );
+        if (grown.overlaps(b)) {
           rect = rect.expandToInclude(b);
           rest.remove(b);
           grew = true;

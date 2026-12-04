@@ -20,6 +20,7 @@ const FREE_CREDITS = 20; // 테스트 기간: 넉넉하게. 출시 전 3회로 �
 
 interface AnalyzeRequest {
   imageBase64: string; // 잘라낸 문제 사진 (JPEG)
+  contextImageBase64?: string; // 찍은 사진 전체 (사각형이 문제 일부만 잡았을 때 참고)
   ocrText?: string; // 기기에서 미리 인식한 글자 (참고용)
   existingFolders?: { level: string; subject: string }[]; // 사용자가 이미 가진 폴더
 }
@@ -33,7 +34,7 @@ const RESULT_SCHEMA = {
   ],
   properties: {
     levelKind: { type: "string", enum: ["student", "exam"], description: "학교 문제면 student, 자격증·시험 문제면 exam" },
-    level: { type: "string", description: "학생이면 '중2', '고1'처럼 학년(초3~고3). 자격증이면 시험 이름(예: 정보처리기사)" },
+    level: { type: "string", description: "학생이면 '중2', '고1'처럼 학년(초3~고3). 자격증이면 시험 이름(예: 정보처리기사). '알 수 없음'은 쓰지 말고, 단원·난이도로 가장 가능성 높은 학년을 하나 고르기" },
     subject: { type: "string", description: "과목. 학교 교과명(수학, 영어, 과학 등) 또는 자격증 시험 과목명" },
     unit: { type: "string", description: "단원 또는 세부 주제" },
     stem: { type: "string", description: "문제 본문(보기 제외)을 사진과 똑같이 옮긴 글. 줄바꿈 유지, 수식은 $...$, 밑줄·괄호·빈칸도 그대로" },
@@ -102,7 +103,7 @@ export const analyzeProblem = onCall(
       throw new HttpsError("invalid-argument", "사진이 필요해요.");
     }
     // 5MB 이상 사진은 거절 (base64 길이 기준)
-    if (data.imageBase64.length > 7_000_000) {
+    if (data.imageBase64.length > 7_000_000 || (data.contextImageBase64?.length ?? 0) > 7_000_000) {
       throw new HttpsError("invalid-argument", "사진이 너무 커요.");
     }
 
@@ -128,7 +129,11 @@ export const analyzeProblem = onCall(
           "(2) 문제를 사진과 똑같이 글로 옮겨 적고(오탈자 수정 없이, 보기는 choices에 따로), " +
           "(3) 정답과 단계별 해설을 한국어로 써요. " +
           "해설은 왜 그 답이 되는지 핵심 개념을 먼저 짚고, 자주 하는 실수를 한 줄 덧붙여요. " +
-          "사진이 흐리거나 문제가 잘렸으면 추측한 부분을 해설에 밝히고 confident를 false로 하세요.",
+          "사진은 두 장일 수 있어요: 첫 장은 사용자가 사각형으로 고른 부분, 둘째 장은 찍은 사진 전체예요. " +
+          "첫 장이 문제의 일부(예: 보기만)만 담고 있으면, 둘째 장에서 같은 문제를 찾아 문제 번호·본문·보기를 빠짐없이 옮겨요. " +
+          "둘째 장에 문제가 여러 개면 첫 장과 겹치는 문제 하나만 다뤄요. " +
+          "학년은 '알 수 없음'이라고 하지 말고, 단원과 난이도로 가장 가능성 높은 학년(예: 중1)을 하나 고르세요. " +
+          "정말로 문제가 사진에 없을 때만 stem에 그렇게 적고, 사진이 흐리거나 문제가 잘렸으면 추측한 부분을 해설에 밝히고 confident를 false로 하세요.",
         messages: [
           {
             role: "user",
@@ -137,6 +142,19 @@ export const analyzeProblem = onCall(
                 type: "image",
                 source: { type: "base64", media_type: "image/jpeg", data: data.imageBase64 },
               },
+              ...(data.contextImageBase64
+                ? [
+                    { type: "text" as const, text: "↓ 찍은 사진 전체 (참고용)" },
+                    {
+                      type: "image" as const,
+                      source: {
+                        type: "base64" as const,
+                        media_type: "image/jpeg" as const,
+                        data: data.contextImageBase64,
+                      },
+                    },
+                  ]
+                : []),
               {
                 type: "text",
                 text:

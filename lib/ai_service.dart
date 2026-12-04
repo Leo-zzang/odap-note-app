@@ -40,6 +40,9 @@ class AiService {
     working.add(note.id);
     try {
       final bytes = await File(note.imagePath).readAsBytes();
+      final ctx = note.contextPath == null ? null : File(note.contextPath!);
+      final ctxBytes =
+          ctx != null && await ctx.exists() ? await ctx.readAsBytes() : null;
       final callable = FirebaseFunctions.instanceFor(region: 'asia-northeast3')
           .httpsCallable(
             'analyzeProblem',
@@ -54,6 +57,7 @@ class AiService {
       }
       final res = await callable.call<Map<String, dynamic>>({
         'imageBase64': base64Encode(bytes),
+        if (ctxBytes != null) 'contextImageBase64': base64Encode(ctxBytes),
         'ocrText': note.ocrText,
         'existingFolders': folders.values.toList(),
       });

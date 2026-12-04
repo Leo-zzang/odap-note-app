@@ -14,12 +14,16 @@ class Note {
     required this.imagePath,
     required this.ocrText,
     required this.createdAt,
+    this.contextPath,
   });
 
   final String id;
 
   /// 사각형 범위로 잘라낸 문제 사진 경로.
   final String imagePath;
+
+  /// 찍은 사진 전체 (사각형이 문제 일부만 잡았을 때 AI가 나머지를 찾아요).
+  final String? contextPath;
 
   /// 기기 안에서 인식한 문제 글자.
   final String ocrText;
@@ -39,12 +43,21 @@ class Note {
 
   bool get isOrganized => subject != null;
 
+  /// AI가 학년을 못 정했을 때 "알 수 없음" 같은 말 대신 "기타"로 모아요.
+  static String? _cleanLevel(String? v) {
+    final t = v?.trim() ?? '';
+    if (t.isEmpty) return '기타';
+    const unknown = ['알 수 없음', '알수없음', '미상', '불명', '모름', 'unknown', '판단 불가'];
+    return unknown.any((u) => t.toLowerCase().contains(u)) ? '기타' : t;
+  }
+
   /// 폴더 이름: "고1 › 수학" / 정리 전이면 null
   String? get folder => isOrganized ? '${level ?? ''} › $subject' : null;
 
   Map<String, dynamic> toJson() => {
     'id': id,
     'imagePath': imagePath,
+    'contextPath': contextPath,
     'ocrText': ocrText,
     'createdAt': createdAt.toIso8601String(),
     'levelKind': levelKind,
@@ -62,6 +75,7 @@ class Note {
   factory Note.fromJson(Map<String, dynamic> json) => Note(
     id: json['id'] as String,
     imagePath: json['imagePath'] as String,
+    contextPath: json['contextPath'] as String?,
     ocrText: json['ocrText'] as String? ?? '',
     createdAt: DateTime.parse(json['createdAt'] as String),
   )..apply(json);
@@ -69,7 +83,7 @@ class Note {
   /// 저장된 값이나 AI 결과(같은 이름의 키)를 채워 넣어요.
   void apply(Map<String, dynamic> d) {
     levelKind = d['levelKind'] as String?;
-    level = d['level'] as String?;
+    level = _cleanLevel(d['level'] as String?);
     subject = d['subject'] as String?;
     unit = d['unit'] as String?;
     stem = d['stem'] as String?;
@@ -112,15 +126,22 @@ class NoteStore {
   Future<Note> add({
     required List<int> jpegBytes,
     required String ocrText,
+    List<int>? contextBytes,
   }) async {
     final dir = await _dir();
     final id = DateTime.now().millisecondsSinceEpoch.toString();
     final image = File('${dir.path}/$id.jpg');
     await image.writeAsBytes(jpegBytes, flush: true);
+    File? full;
+    if (contextBytes != null) {
+      full = File('${dir.path}/${id}_full.jpg');
+      await full.writeAsBytes(contextBytes, flush: true);
+    }
 
     final note = Note(
       id: id,
       imagePath: image.path,
+      contextPath: full?.path,
       ocrText: ocrText,
       createdAt: DateTime.now(),
     );

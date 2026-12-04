@@ -101,6 +101,13 @@ class _FolderScreenState extends State<FolderScreen> {
               title: Text(_openPhoto.contains(n.id) ? '원본 사진 접기' : '원본 사진 보기'),
               onTap: () => Navigator.pop(context, 'photo'),
             ),
+            if (n.isOrganized && AiService.instance.available)
+              ListTile(
+                leading: const Icon(Icons.refresh),
+                title: const Text('AI로 다시 정리하기'),
+                subtitle: const Text('이용권 1회를 써요'),
+                onTap: () => Navigator.pop(context, 'redo'),
+              ),
             if (n.isOrganized)
               ListTile(
                 leading: const Icon(Icons.drive_file_move_outline),
@@ -113,6 +120,7 @@ class _FolderScreenState extends State<FolderScreen> {
     );
     if (choice == 'photo') _toggle(_openPhoto, n.id);
     if (choice == 'move') await _move(n);
+    if (choice == 'redo') await _organize(n);
   }
 
   @override
@@ -271,7 +279,7 @@ class _ProblemSection extends StatelessWidget {
               child: LayoutBuilder(
                 builder: (context, c) {
                   // 보기가 짧으면 한 줄에 3개, 길면 한 줄에 1개.
-                  final long = note.choices.any((x) => x.length > 12);
+                  final long = note.choices.any((x) => x.length > 7);
                   final w = long ? c.maxWidth : (c.maxWidth / 3).floorToDouble();
                   return Wrap(
                     runSpacing: 4,
