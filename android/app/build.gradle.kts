@@ -29,11 +29,28 @@ android {
         versionName = flutter.versionName
     }
 
+    // 고정 서명 키: GitHub Secrets에서 받은 키로 서명해서, 폰에서 지우지 않고 업데이트돼요.
+    // 키가 없으면(내 컴퓨터 빌드 등) 디버그 키로 서명해요.
+    val keyProps = java.util.Properties()
+    val keyFile = rootProject.file("key.properties")
+    if (keyFile.exists()) keyFile.inputStream().use { keyProps.load(it) }
+
+    signingConfigs {
+        create("fixed") {
+            if (keyFile.exists()) {
+                storeFile = file(keyProps.getProperty("storeFile"))
+                storePassword = keyProps.getProperty("storePassword")
+                keyAlias = keyProps.getProperty("keyAlias")
+                keyPassword = keyProps.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig =
+                if (keyFile.exists()) signingConfigs.getByName("fixed")
+                else signingConfigs.getByName("debug")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
