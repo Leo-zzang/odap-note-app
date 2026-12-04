@@ -1,11 +1,19 @@
+import 'dart:io';
+
 import 'package:material_ui/material_ui.dart';
 
 import 'ai_service.dart';
+import 'gold.dart';
 import 'math_text.dart';
-import 'note_detail_screen.dart';
+import 'move_folder_sheet.dart';
 import 'note_store.dart';
 
-/// 폴더 안 문제 목록. [folder]가 null이면 "정리 전" 문제들이에요.
+const _ink = Color(0xFF1A1F26);
+const _muted = Color(0xFF5A6370);
+const _line = Color(0xFFEEF0F2);
+
+/// 폴더 안 문제들 (시안 D): 흰 바탕에 문제를 세로로 쭉, 문제마다 정답·해설 버튼.
+/// [folder]가 null이면 "정리 전" 문제들이에요.
 class FolderScreen extends StatefulWidget {
   const FolderScreen({
     super.key,
@@ -23,122 +31,389 @@ class FolderScreen extends StatefulWidget {
 class _FolderScreenState extends State<FolderScreen> {
   final _store = NoteStore();
   List<Note> _notes = [];
+  final _openAnswer = <String>{};
+  final _openExplain = <String>{};
+  final _openPhoto = <String>{};
 
   @override
   void initState() {
     super.initState();
+    notesChanged.addListener(_reload);
     _reload();
+  }
+
+  @override
+  void dispose() {
+    notesChanged.removeListener(_reload);
+    super.dispose();
   }
 
   Future<void> _reload() async {
     final all = await _store.load();
     if (!mounted) return;
-    setState(
-      () => _notes = all.where((n) => n.folder == widget.folder).toList(),
+    setState(() {
+      _notes = all.where((n) => n.folder == widget.folder).toList()
+        ..sort((a, b) => a.createdAt.compareTo(b.createdAt));
+    });
+  }
+
+  void _toggle(Set<String> set, String id) => setState(() {
+    if (!set.remove(id)) set.add(id);
+  });
+
+  Future<void> _organize(Note n) async {
+    setState(() {}); // "정리 중" 표시
+    await widget.onOrganize(n);
+    await _reload();
+  }
+
+  Future<void> _move(Note note) async {
+    final folders = await _store.folders();
+    if (!mounted) return;
+    final picked = await pickFolder(
+      context,
+      folders: folders,
+      currentLevel: note.level,
+      currentSubject: note.subject,
     );
+    if (picked == null) return;
+    final (level, subject) = picked;
+    note
+      ..level = level
+      ..subject = subject;
+    await _store.update(note);
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('"$level › $subject" 폴더로 옮겼어요.')),
+    );
+  }
+
+  Future<void> _more(Note n) async {
+    final choice = await showModalBottomSheet<String>(
+      context: context,
+      showDragHandle: true,
+      builder: (context) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.photo_outlined),
+              title: Text(_openPhoto.contains(n.id) ? '원본 사진 접기' : '원본 사진 보기'),
+              onTap: () => Navigator.pop(context, 'photo'),
+            ),
+            if (n.isOrganized)
+              ListTile(
+                leading: const Icon(Icons.drive_file_move_outline),
+                title: const Text('다른 폴더로 옮기기'),
+                onTap: () => Navigator.pop(context, 'move'),
+              ),
+          ],
+        ),
+      ),
+    );
+    if (choice == 'photo') _toggle(_openPhoto, n.id);
+    if (choice == 'move') await _move(n);
   }
 
   @override
   Widget build(BuildContext context) {
     final title = widget.folder ?? '정리 전';
-    // 단원별로 묶어서 보여줘요.
-    final byUnit = <String, List<Note>>{};
-    for (final n in _notes) {
-      byUnit.putIfAbsent(n.unit ?? '기타', () => []).add(n);
-    }
-
+    final ai = AiService.instance;
     return Scaffold(
-      appBar: AppBar(title: Text(title), backgroundColor: Colors.transparent),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
-        children: [
-          if (widget.folder == null && AiService.instance.available)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 12),
-              child: OutlinedButton.icon(
-                onPressed: () async {
-                  for (final n in List.of(_notes)) {
-                    await widget.onOrganize(n);
-                  }
-                  await _reload();
-                },
-                icon: const Icon(Icons.auto_awesome),
-                label: const Text('모두 AI로 정리하기'),
+      backgroundColor: Colors.white,
+      body: SafeArea(
+        child: Column(
+          children: [
+            Container(
+              padding: const EdgeInsets.fromLTRB(22, 12, 22, 12),
+              decoration: const BoxDecoration(
+                border: Border(bottom: BorderSide(color: _line)),
+              ),
+              child: Row(
+                children: [
+                  GoldOutlineButton(
+                    circle: true,
+                    icon: Icons.chevron_left,
+                    onTap: () => Navigator.pop(context),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w500,
+                        color: _muted,
+                      ),
+                    ),
+                  ),
+                  Text(
+                    '${_notes.length}문제',
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                      color: _muted,
+                    ),
+                  ),
+                ],
               ),
             ),
-          for (final unit in byUnit.keys) ...[
-            if (widget.folder != null)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(4, 16, 4, 8),
-                child: Text(
-                  unit,
-                  style: Theme.of(context).textTheme.titleSmall
-                      ?.copyWith(color: Theme.of(context).colorScheme.primary),
-                ),
-              ),
-            for (final n in byUnit[unit]!)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 12),
-                child: _ProblemPreview(
-                  note: n,
-                  onTap: () async {
-                    await Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => NoteDetailScreen(note: n),
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(22, 0, 22, 40),
+                children: [
+                  if (widget.folder == null && ai.available && _notes.isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 18),
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: GoldOutlineButton(
+                          label: '모두 AI로 정리하기',
+                          onTap: () async {
+                            for (final n in List.of(_notes)) {
+                              await _organize(n);
+                            }
+                          },
+                        ),
                       ),
-                    );
-                    await _reload();
-                  },
-                ),
+                    ),
+                  for (var i = 0; i < _notes.length; i++)
+                    _ProblemSection(
+                      no: i + 1,
+                      note: _notes[i],
+                      showAnswer: _openAnswer.contains(_notes[i].id),
+                      showExplain: _openExplain.contains(_notes[i].id),
+                      showPhoto: _openPhoto.contains(_notes[i].id),
+                      working: ai.working.contains(_notes[i].id),
+                      aiAvailable: ai.available,
+                      onAnswer: () => _toggle(_openAnswer, _notes[i].id),
+                      onExplain: () => _toggle(_openExplain, _notes[i].id),
+                      onMore: () => _more(_notes[i]),
+                      onOrganize: () => _organize(_notes[i]),
+                    ),
+                ],
               ),
+            ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// 문제 한 개: 번호. 문제 / 보기 / [정답][해설] / 펼친 정답·해설.
+class _ProblemSection extends StatelessWidget {
+  const _ProblemSection({
+    required this.no,
+    required this.note,
+    required this.showAnswer,
+    required this.showExplain,
+    required this.showPhoto,
+    required this.working,
+    required this.aiAvailable,
+    required this.onAnswer,
+    required this.onExplain,
+    required this.onMore,
+    required this.onOrganize,
+  });
+
+  final int no;
+  final Note note;
+  final bool showAnswer, showExplain, showPhoto, working, aiAvailable;
+  final VoidCallback onAnswer, onExplain, onMore, onOrganize;
+
+  static const _body = TextStyle(fontSize: 17, height: 1.8, color: _ink);
+  static const _choice = TextStyle(fontSize: 15, height: 1.6, color: _ink);
+  static const _marks = ['①', '②', '③', '④', '⑤', '⑥', '⑦', '⑧'];
+
+  String _mark(int i, String c) {
+    // AI가 이미 ①을 붙였으면 그대로, 아니면 붙여요.
+    if (_marks.any(c.trimLeft().startsWith)) return c;
+    return '${i < _marks.length ? _marks[i] : '${i + 1}.'} $c';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final organized = note.isOrganized && note.stem != null;
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 26),
+      decoration: const BoxDecoration(
+        border: Border(bottom: BorderSide(color: _line)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('$no.', style: _body.copyWith(fontWeight: FontWeight.w500)),
+              const SizedBox(width: 8),
+              Expanded(
+                child: organized
+                    ? MathText(note.stem!, style: _body)
+                    : _Photo(note.imagePath),
+              ),
+            ],
+          ),
+          if (organized && note.hasFigure) ...[
+            const SizedBox(height: 12),
+            Padding(
+              padding: const EdgeInsets.only(left: 22),
+              child: _Photo(note.imagePath),
+            ),
+          ],
+          if (organized && note.choices.isNotEmpty) ...[
+            const SizedBox(height: 10),
+            Padding(
+              padding: const EdgeInsets.only(left: 22),
+              child: LayoutBuilder(
+                builder: (context, c) {
+                  // 보기가 짧으면 한 줄에 3개, 길면 한 줄에 1개.
+                  final long = note.choices.any((x) => x.length > 12);
+                  final w = long ? c.maxWidth : (c.maxWidth / 3).floorToDouble();
+                  return Wrap(
+                    runSpacing: 4,
+                    children: [
+                      for (var i = 0; i < note.choices.length; i++)
+                        SizedBox(
+                          width: w,
+                          child: MathText(_mark(i, note.choices[i]), style: _choice),
+                        ),
+                    ],
+                  );
+                },
+              ),
+            ),
+          ],
+          if (showPhoto && organized) ...[
+            const SizedBox(height: 12),
+            Padding(
+              padding: const EdgeInsets.only(left: 22),
+              child: _Photo(note.imagePath),
+            ),
+          ],
+          const SizedBox(height: 10),
+          Padding(
+            padding: const EdgeInsets.only(left: 18),
+            child: organized
+                ? Row(
+                    children: [
+                      GoldOutlineButton(
+                        label: '정답',
+                        selected: showAnswer,
+                        onTap: onAnswer,
+                      ),
+                      GoldOutlineButton(
+                        label: '해설',
+                        selected: showExplain,
+                        onTap: onExplain,
+                      ),
+                      const Spacer(),
+                      IconButton(
+                        onPressed: onMore,
+                        tooltip: '더 보기',
+                        icon: const Icon(Icons.more_horiz, color: _muted),
+                      ),
+                    ],
+                  )
+                : working
+                ? const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 8),
+                    child: Row(
+                      children: [
+                        SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        ),
+                        SizedBox(width: 10),
+                        Text('AI가 문제를 깔끔하게 옮기는 중이에요…',
+                            style: TextStyle(color: _muted)),
+                      ],
+                    ),
+                  )
+                : aiAvailable
+                ? GoldOutlineButton(label: 'AI로 정리하기', onTap: onOrganize)
+                : const Text(
+                    'AI 서버가 연결되면 깔끔하게 정리돼요.',
+                    style: TextStyle(color: _muted),
+                  ),
+          ),
+          if (showAnswer && organized)
+            Container(
+              margin: const EdgeInsets.only(left: 22, top: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              width: double.infinity,
+              decoration: BoxDecoration(
+                color: const Color(0xFFFBF6E6),
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Row(
+                children: [
+                  const Text(
+                    '정답',
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: Color(0xFF7A5612),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: MathText(
+                      note.answer ?? '-',
+                      style: const TextStyle(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w900,
+                        color: _ink,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          if (showExplain && organized)
+            Container(
+              margin: const EdgeInsets.only(left: 22, top: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              width: double.infinity,
+              decoration: BoxDecoration(
+                color: const Color(0xFFF3F6F8),
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (note.confident == false)
+                    const Padding(
+                      padding: EdgeInsets.only(bottom: 6),
+                      child: Text(
+                        '사진이 흐리거나 잘려서 AI가 확신하지 못했어요.',
+                        style: TextStyle(fontSize: 13, color: Colors.deepOrange),
+                      ),
+                    ),
+                  MathText(
+                    note.explanation ?? '해설이 아직 없어요.',
+                    style: const TextStyle(fontSize: 14, height: 1.7, color: _ink),
+                  ),
+                ],
+              ),
+            ),
         ],
       ),
     );
   }
 }
 
-class _ProblemPreview extends StatelessWidget {
-  const _ProblemPreview({required this.note, required this.onTap});
-  final Note note;
-  final VoidCallback onTap;
+class _Photo extends StatelessWidget {
+  const _Photo(this.path);
+  final String path;
 
   @override
-  Widget build(BuildContext context) {
-    final d = note.createdAt;
-    return Material(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(16),
-      elevation: 1,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(16),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                '${d.month}월 ${d.day}일',
-                style: TextStyle(color: Theme.of(context).colorScheme.outline),
-              ),
-              const SizedBox(height: 6),
-              if (note.stem != null)
-                ConstrainedBox(
-                  constraints: const BoxConstraints(maxHeight: 96),
-                  child: ClipRect(child: MathText(note.stem!)),
-                )
-              else
-                Text(
-                  note.ocrText.isEmpty ? '(정리 전 문제)' : note.ocrText,
-                  maxLines: 3,
-                  overflow: TextOverflow.ellipsis,
-                ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => ClipRRect(
+    borderRadius: BorderRadius.circular(10),
+    child: Image.file(File(path)),
+  );
 }

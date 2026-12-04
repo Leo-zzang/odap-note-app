@@ -1,7 +1,11 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
+
+/// 저장된 문제가 바뀔 때마다 숫자가 올라가요. 화면들이 듣고 새로 불러와요.
+final notesChanged = ValueNotifier<int>(0);
 
 /// 오답노트에 저장된 문제 하나.
 class Note {
@@ -101,6 +105,7 @@ class NoteStore {
     await (await _indexFile()).writeAsString(
       jsonEncode(notes.map((n) => n.toJson()).toList()),
     );
+    notesChanged.value++;
   }
 
   /// 잘라낸 사진 바이트와 인식 글자를 저장하고 새 Note를 돌려줘요.

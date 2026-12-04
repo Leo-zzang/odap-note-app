@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'ai_service.dart';
 import 'capture_screen.dart';
 import 'folder_screen.dart';
+import 'gold.dart';
 import 'note_store.dart';
 import 'silent_camera_screen.dart';
 
@@ -21,16 +22,16 @@ class OdapNoteApp extends StatelessWidget {
       title: '오답노트',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
-        colorSchemeSeed: const Color(0xFF3F51B5),
+        colorSchemeSeed: const Color(0xFFC9A13B),
         useMaterial3: true,
-        scaffoldBackgroundColor: const Color(0xFFF6F7FB),
+        scaffoldBackgroundColor: Colors.white,
       ),
       home: const HomeScreen(),
     );
   }
 }
 
-/// 첫 화면: 카메라 버튼 + 내가 저장한 "학년 › 과목" 폴더만.
+/// 첫 화면: 바다 배경 + 폴더 버튼 + 카메라 버튼.
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
@@ -41,18 +42,6 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   final _store = NoteStore();
   final _ai = AiService.instance;
-  List<Note> _notes = [];
-
-  @override
-  void initState() {
-    super.initState();
-    _reload();
-  }
-
-  Future<void> _reload() async {
-    final notes = await _store.load();
-    if (mounted) setState(() => _notes = notes);
-  }
 
   /// 카메라 → 사각형 → 저장 → AI가 뒤에서 학년·과목 폴더로 정리.
   Future<void> _takePhoto() async {
@@ -70,7 +59,6 @@ class _HomeScreenState extends State<HomeScreen> {
         MaterialPageRoute(builder: (_) => CaptureScreen(photoPath: shot)),
       );
       if (result is Saved) {
-        await _reload();
         _organize(result.note);
         return;
       }
@@ -90,7 +78,6 @@ class _HomeScreenState extends State<HomeScreen> {
     messenger.showSnackBar(
       const SnackBar(content: Text('저장했어요. AI가 학년·과목을 찾아 정리하는 중이에요…')),
     );
-    setState(() {});
     try {
       await _ai.analyze(note, _store);
       messenger.showSnackBar(
@@ -99,14 +86,100 @@ class _HomeScreenState extends State<HomeScreen> {
     } catch (e) {
       messenger.showSnackBar(SnackBar(content: Text('정리하지 못했어요: $e')));
     }
-    await _reload();
   }
 
-  Future<void> _openFolder(String? folder) async {
+  Future<void> _openFolders() async {
     await Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) => FolderScreen(folder: folder, onOrganize: _organize),
+        builder: (_) => FolderListScreen(
+          onCamera: _takePhoto,
+          onOrganize: _organize,
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    // 시안 D: 바다 배경 + 아래쪽 금테 버튼 두 개 (폴더, 카메라). 글자 없음.
+    return Scaffold(
+      body: OceanBackground(
+        child: SafeArea(
+          child: Align(
+            alignment: Alignment.bottomCenter,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(24, 0, 24, 36),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: GoldIconButton(
+                      icon: Icons.folder_outlined,
+                      label: '내 오답 폴더',
+                      onTap: _openFolders,
+                    ),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: GoldIconButton(
+                      icon: Icons.photo_camera_outlined,
+                      label: '문제 찍기',
+                      onTap: _takePhoto,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// 내 폴더: 학년(시험)별 제목 아래 과목 폴더 줄 + 카메라 버튼.
+class FolderListScreen extends StatefulWidget {
+  const FolderListScreen({
+    super.key,
+    required this.onCamera,
+    required this.onOrganize,
+  });
+
+  final Future<void> Function() onCamera;
+  final Future<void> Function(Note) onOrganize;
+
+  @override
+  State<FolderListScreen> createState() => _FolderListScreenState();
+}
+
+class _FolderListScreenState extends State<FolderListScreen> {
+  final _store = NoteStore();
+  List<Note> _notes = [];
+
+  @override
+  void initState() {
+    super.initState();
+    notesChanged.addListener(_reload);
+    _reload();
+  }
+
+  @override
+  void dispose() {
+    notesChanged.removeListener(_reload);
+    super.dispose();
+  }
+
+  Future<void> _reload() async {
+    final notes = await _store.load();
+    if (mounted) setState(() => _notes = notes);
+  }
+
+  Future<void> _open(String? folder) async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) =>
+            FolderScreen(folder: folder, onOrganize: widget.onOrganize),
       ),
     );
     await _reload();
@@ -114,150 +187,92 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    // 폴더별로 묶기: "고1 › 수학" → 문제 수
-    final folders = <String, List<Note>>{};
-    final unsorted = <Note>[];
+    // 학년 → 과목 → 문제 수
+    final levels = <String, Map<String, int>>{};
+    var unsorted = 0;
     for (final n in _notes) {
-      final f = n.folder;
-      if (f == null) {
-        unsorted.add(n);
-      } else {
-        folders.putIfAbsent(f, () => []).add(n);
+      if (!n.isOrganized) {
+        unsorted++;
+        continue;
       }
+      final subjects = levels.putIfAbsent(n.level ?? '기타', () => {});
+      subjects[n.subject!] = (subjects[n.subject!] ?? 0) + 1;
     }
-    final names = folders.keys.toList()..sort();
+    final levelNames = levels.keys.toList()..sort();
+    final top = MediaQuery.of(context).size.height * 0.30;
+    const heading = TextStyle(
+      color: Colors.white,
+      fontSize: 14,
+      fontWeight: FontWeight.w700,
+      shadows: textShadow,
+    );
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text(
-          '오답노트',
-          style: TextStyle(fontWeight: FontWeight.w700),
-        ),
-        backgroundColor: Colors.transparent,
-      ),
-      body: _notes.isEmpty
-          ? _EmptyHome(onCamera: _takePhoto)
-          : GridView.count(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 120),
-              crossAxisCount: 2,
-              mainAxisSpacing: 12,
-              crossAxisSpacing: 12,
-              childAspectRatio: 1.3,
+      body: OceanBackground(
+        child: Stack(
+          children: [
+            ListView(
+              padding: EdgeInsets.fromLTRB(20, top, 20, 150),
               children: [
-                for (final name in names)
-                  _FolderTile(
-                    title: name.split(' › ').last,
-                    subtitle: name.split(' › ').first,
-                    count: folders[name]!.length,
-                    onTap: () => _openFolder(name),
+                if (_notes.isEmpty)
+                  const Padding(
+                    padding: EdgeInsets.all(8),
+                    child: Text(
+                      '아직 저장한 문제가 없어요.\n아래 카메라로 틀린 문제를 찍어 보세요.',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 16,
+                        height: 1.6,
+                        shadows: textShadow,
+                      ),
+                    ),
                   ),
-                if (unsorted.isNotEmpty)
-                  _FolderTile(
-                    title: _ai.working.isNotEmpty ? '정리 중' : '정리 전',
-                    subtitle: '분류를 기다리는 문제',
-                    count: unsorted.length,
-                    muted: true,
-                    onTap: () => _openFolder(null),
+                for (final level in levelNames) ...[
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(6, 6, 6, 10),
+                    child: Text(level, style: heading),
                   ),
+                  for (final subject in (levels[level]!.keys.toList()..sort()))
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: GoldFolderRow(
+                        title: subject,
+                        count: levels[level]![subject]!,
+                        onTap: () => _open('$level › $subject'),
+                      ),
+                    ),
+                ],
+                if (unsorted > 0) ...[
+                  const Padding(
+                    padding: EdgeInsets.fromLTRB(6, 6, 6, 10),
+                    child: Text('분류 기다리는 문제', style: heading),
+                  ),
+                  GoldFolderRow(
+                    title: AiService.instance.working.isNotEmpty
+                        ? '정리 중'
+                        : '정리 전',
+                    icon: Icons.hourglass_empty,
+                    count: unsorted,
+                    onTap: () => _open(null),
+                  ),
+                ],
               ],
             ),
-      floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
-      floatingActionButton: _notes.isEmpty
-          ? null
-          : SizedBox(
-              height: 64,
-              child: FloatingActionButton.extended(
-                onPressed: _takePhoto,
-                icon: const Icon(Icons.photo_camera, size: 28),
-                label: const Text('문제 찍기', style: TextStyle(fontSize: 18)),
-              ),
-            ),
-    );
-  }
-}
-
-class _EmptyHome extends StatelessWidget {
-  const _EmptyHome({required this.onCamera});
-  final VoidCallback onCamera;
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          SizedBox(
-            width: 160,
-            height: 160,
-            child: FilledButton(
-              style: FilledButton.styleFrom(shape: const CircleBorder()),
-              onPressed: onCamera,
-              child: const Icon(Icons.photo_camera, size: 64),
-            ),
-          ),
-          const SizedBox(height: 24),
-          Text('틀린 문제를 찍어 보세요', style: Theme.of(context).textTheme.titleLarge),
-          const SizedBox(height: 8),
-          const Text('학년과 과목은 AI가 알아서 정리해요.'),
-        ],
-      ),
-    );
-  }
-}
-
-class _FolderTile extends StatelessWidget {
-  const _FolderTile({
-    required this.title,
-    required this.subtitle,
-    required this.count,
-    required this.onTap,
-    this.muted = false,
-  });
-
-  final String title;
-  final String subtitle;
-  final int count;
-  final VoidCallback onTap;
-  final bool muted;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Material(
-      color: muted ? scheme.surfaceContainerHighest : Colors.white,
-      borderRadius: BorderRadius.circular(16),
-      elevation: muted ? 0 : 1,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(16),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Icon(
-                Icons.folder_rounded,
-                color: muted ? scheme.outline : scheme.primary,
-                size: 32,
-              ),
-              const Spacer(),
-              Text(
-                title,
-                style: const TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w700,
+            Align(
+              alignment: Alignment.bottomCenter,
+              child: SafeArea(
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: 36),
+                  child: GoldIconButton(
+                    icon: Icons.photo_camera_outlined,
+                    label: '문제 찍기',
+                    width: 164,
+                    onTap: widget.onCamera,
+                  ),
                 ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
               ),
-              Text(
-                '$subtitle · $count문제',
-                style: TextStyle(color: scheme.outline),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
