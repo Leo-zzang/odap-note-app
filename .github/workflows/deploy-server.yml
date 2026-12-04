@@ -1,4 +1,5 @@
 name: AI 서버 배포
+# 비밀값이 모두 준비되면 main에 올릴 때 자동으로 배포돼요.
 
 # 저장소 설정 > Secrets에 FIREBASE_SERVICE_ACCOUNT, ANTHROPIC_API_KEY가 있고
 # android/app/google-services.json이 올라와 있으면 서버 함수를 배포해요.
