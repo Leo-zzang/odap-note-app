@@ -26,13 +26,13 @@ jobs:
 
       - run: flutter pub get
       - run: flutter analyze
-      - run: flutter build apk --debug
+      - run: flutter build apk --release --target-platform android-arm64
 
       - name: 빌드한 APK 올리기
         uses: actions/upload-artifact@v4
         with:
-          name: odap-note-debug-apk
-          path: build/app/outputs/flutter-apk/app-debug.apk
+          name: odap-note-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
 
       - name: 최신 테스트 버전으로 게시
         uses: softprops/action-gh-release@v2
@@ -40,4 +40,4 @@ jobs:
           tag_name: test-build
           name: 테스트 빌드 (최신)
           prerelease: true
-          files: build/app/outputs/flutter-apk/app-debug.apk
+          files: build/app/outputs/flutter-apk/app-release.apk
