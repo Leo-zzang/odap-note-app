@@ -1,0 +1,220 @@
+import 'dart:io';
+
+import 'package:camera/camera.dart';
+import 'package:flutter/foundation.dart';
+import 'package:image/image.dart' as img;
+import 'package:material_ui/material_ui.dart';
+import 'package:path_provider/path_provider.dart';
+
+/// 무음 카메라: 셔터(takePicture)를 쓰지 않고 미리보기 화면의 한 장면을 저장해서
+/// 촬영음이 나지 않아요. 찍은 사진 파일 경로를 돌려줘요(취소하면 null).
+class SilentCameraScreen extends StatefulWidget {
+  const SilentCameraScreen({super.key});
+
+  @override
+  State<SilentCameraScreen> createState() => _SilentCameraScreenState();
+}
+
+class _SilentCameraScreenState extends State<SilentCameraScreen> {
+  CameraController? _controller;
+  CameraDescription? _camera;
+  String? _error;
+  bool _capturing = false;
+  bool _torch = false;
+  CameraImage? _latest;
+
+  @override
+  void initState() {
+    super.initState();
+    _start();
+  }
+
+  Future<void> _start() async {
+    try {
+      final cams = await availableCameras();
+      _camera = cams.firstWhere(
+        (c) => c.lensDirection == CameraLensDirection.back,
+        orElse: () => cams.first,
+      );
+      final c = CameraController(
+        _camera!,
+        ResolutionPreset.veryHigh, // 1080p: 문제 글자를 읽기에 충분해요
+        enableAudio: false,
+        imageFormatGroup: ImageFormatGroup.yuv420,
+      );
+      await c.initialize();
+      await c.startImageStream((frame) => _latest = frame);
+      if (!mounted) return;
+      setState(() => _controller = c);
+    } catch (e) {
+      if (mounted) setState(() => _error = '카메라를 열 수 없어요: $e');
+    }
+  }
+
+  @override
+  void dispose() {
+    final c = _controller;
+    if (c != null) {
+      if (c.value.isStreamingImages) c.stopImageStream();
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  Future<void> _capture() async {
+    final frame = _latest;
+    if (frame == null || _capturing) return;
+    setState(() => _capturing = true);
+    try {
+      final data = _FrameData.from(frame, _camera!.sensorOrientation);
+      final jpeg = await compute(_frameToJpeg, data);
+      final dir = await getTemporaryDirectory();
+      final file = File('${dir.path}/shot_${DateTime.now().millisecondsSinceEpoch}.jpg');
+      await file.writeAsBytes(jpeg, flush: true);
+      if (mounted) Navigator.pop(context, file.path);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _capturing = false);
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('찍지 못했어요: $e')));
+    }
+  }
+
+  Future<void> _toggleTorch() async {
+    final c = _controller;
+    if (c == null) return;
+    _torch = !_torch;
+    await c.setFlashMode(_torch ? FlashMode.torch : FlashMode.off);
+    setState(() {});
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = _controller;
+    return Scaffold(
+      backgroundColor: Colors.black,
+      body: SafeArea(
+        child: Stack(
+          children: [
+            if (_error != null)
+              Center(child: Text(_error!, style: const TextStyle(color: Colors.white)))
+            else if (c == null)
+              const Center(child: CircularProgressIndicator())
+            else
+              Center(child: CameraPreview(c)),
+            // 문제를 맞출 안내 테두리
+            if (c != null)
+              IgnorePointer(
+                child: Center(
+                  child: FractionallySizedBox(
+                    widthFactor: 0.9,
+                    heightFactor: 0.55,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        border: Border.all(color: Colors.white70, width: 2),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            Positioned(
+              top: 8,
+              left: 8,
+              child: IconButton(
+                onPressed: () => Navigator.pop(context),
+                icon: const Icon(Icons.close, color: Colors.white, size: 28),
+              ),
+            ),
+            Positioned(
+              top: 8,
+              right: 8,
+              child: IconButton(
+                onPressed: _toggleTorch,
+                icon: Icon(_torch ? Icons.flash_on : Icons.flash_off,
+                    color: Colors.white, size: 28),
+              ),
+            ),
+            const Positioned(
+              top: 20,
+              left: 0,
+              right: 0,
+              child: Text('문제를 테두리 안에 맞춰 주세요 · 무음 촬영',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: Colors.white70)),
+            ),
+            Positioned(
+              bottom: 32,
+              left: 0,
+              right: 0,
+              child: Center(
+                child: GestureDetector(
+                  onTap: _capture,
+                  child: Container(
+                    width: 78,
+                    height: 78,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: _capturing ? Colors.white38 : Colors.white,
+                      border: Border.all(color: Colors.white54, width: 6),
+                    ),
+                    child: _capturing
+                        ? const Padding(
+                            padding: EdgeInsets.all(20),
+                            child: CircularProgressIndicator(strokeWidth: 3),
+                          )
+                        : null,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// 다른 isolate로 넘기기 위해 카메라 프레임을 복사해 둔 것.
+class _FrameData {
+  _FrameData(this.width, this.height, this.planes, this.rowStrides,
+      this.pixelStrides, this.rotation);
+
+  final int width, height, rotation;
+  final List<Uint8List> planes;
+  final List<int> rowStrides;
+  final List<int> pixelStrides;
+
+  factory _FrameData.from(CameraImage f, int rotation) => _FrameData(
+        f.width,
+        f.height,
+        [for (final p in f.planes) Uint8List.fromList(p.bytes)],
+        [for (final p in f.planes) p.bytesPerRow],
+        [for (final p in f.planes) p.bytesPerPixel ?? 1],
+        rotation,
+      );
+}
+
+/// YUV420 프레임 → 세운 JPEG.
+Uint8List _frameToJpeg(_FrameData f) {
+  final out = img.Image(width: f.width, height: f.height);
+  final y = f.planes[0], u = f.planes[1], v = f.planes[2];
+  final yStride = f.rowStrides[0];
+  final uvStride = f.rowStrides[1];
+  final uvPixel = f.pixelStrides[1];
+  for (var row = 0; row < f.height; row++) {
+    final uvRow = (row >> 1) * uvStride;
+    for (var col = 0; col < f.width; col++) {
+      final yy = y[row * yStride + col];
+      final uvIndex = uvRow + (col >> 1) * uvPixel;
+      final uu = u[uvIndex] - 128;
+      final vv = v[uvIndex] - 128;
+      final r = (yy + 1.402 * vv).round().clamp(0, 255);
+      final g = (yy - 0.344136 * uu - 0.714136 * vv).round().clamp(0, 255);
+      final b = (yy + 1.772 * uu).round().clamp(0, 255);
+      out.setPixelRgb(col, row, r, g, b);
+    }
+  }
+  final upright = f.rotation == 0 ? out : img.copyRotate(out, angle: f.rotation);
+  return img.encodeJpg(upright, quality: 92);
+}

@@ -1,10 +1,10 @@
-import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'ai_service.dart';
 import 'capture_screen.dart';
 import 'folder_screen.dart';
 import 'note_store.dart';
+import 'silent_camera_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -40,7 +40,6 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   final _store = NoteStore();
-  final _picker = ImagePicker();
   final _ai = AiService.instance;
   List<Note> _notes = [];
 
@@ -57,13 +56,18 @@ class _HomeScreenState extends State<HomeScreen> {
 
   /// 카메라 → 사각형 → 저장 → AI가 뒤에서 학년·과목 폴더로 정리.
   Future<void> _takePhoto() async {
-    while (mounted) {
-      final shot = await _picker.pickImage(source: ImageSource.camera);
+    while (true) {
+      if (!mounted) return;
+      // 앱 안의 무음 카메라로 찍어요 (공부 중에도 소리 없이).
+      final shot = await Navigator.push<String>(
+        context,
+        MaterialPageRoute(builder: (_) => const SilentCameraScreen()),
+      );
       if (shot == null || !mounted) return; // 촬영 취소
 
       final result = await Navigator.push<CaptureResult>(
         context,
-        MaterialPageRoute(builder: (_) => CaptureScreen(photoPath: shot.path)),
+        MaterialPageRoute(builder: (_) => CaptureScreen(photoPath: shot)),
       );
       if (result is Saved) {
         await _reload();
