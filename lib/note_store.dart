@@ -42,6 +42,10 @@ class Note {
   String? explanation;
   bool? confident;
 
+  // 무료 버전: 학생이 직접 찍어 붙인 정답·해설 사진
+  String? answerImagePath;
+  String? explainImagePath;
+
   bool get isOrganized => subject != null;
 
   /// 정답·해설 결과만 채워요.
@@ -79,6 +83,8 @@ class Note {
     'answer': answer,
     'explanation': explanation,
     'confident': confident,
+    'answerImagePath': answerImagePath,
+    'explainImagePath': explainImagePath,
   };
 
   factory Note.fromJson(Map<String, dynamic> json) => Note(
@@ -87,7 +93,10 @@ class Note {
     contextPath: json['contextPath'] as String?,
     ocrText: json['ocrText'] as String? ?? '',
     createdAt: DateTime.parse(json['createdAt'] as String),
-  )..apply(json);
+  )
+    ..apply(json)
+    ..answerImagePath = json['answerImagePath'] as String?
+    ..explainImagePath = json['explainImagePath'] as String?;
 
   /// 저장된 값이나 AI 결과(같은 이름의 키)를 채워 넣어요.
   void apply(Map<String, dynamic> d) {
@@ -177,11 +186,37 @@ class NoteStore {
     await _write(notes);
   }
 
+  /// 정답 또는 해설 사진을 저장해요. [kind]는 'answer' 또는 'explain'.
+  Future<void> attachImage(Note note, String kind, List<int> jpegBytes) async {
+    final dir = await _dir();
+    final file = File(
+      '${dir.path}/${note.id}_${kind}_${DateTime.now().millisecondsSinceEpoch}.jpg',
+    );
+    await file.writeAsBytes(jpegBytes, flush: true);
+    final old = kind == 'answer' ? note.answerImagePath : note.explainImagePath;
+    if (kind == 'answer') {
+      note.answerImagePath = file.path;
+    } else {
+      note.explainImagePath = file.path;
+    }
+    await update(note);
+    if (old != null) {
+      try {
+        await File(old).delete();
+      } catch (_) {}
+    }
+  }
+
   /// 문제를 지우고 사진 파일도 함께 지워요.
   Future<void> delete(Note note) async {
     final notes = await load()..removeWhere((n) => n.id == note.id);
     await _write(notes);
-    for (final path in [note.imagePath, note.contextPath]) {
+    for (final path in [
+      note.imagePath,
+      note.contextPath,
+      note.answerImagePath,
+      note.explainImagePath,
+    ]) {
       if (path == null) continue;
       try {
         await File(path).delete();

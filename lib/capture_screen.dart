@@ -9,9 +9,12 @@ import 'problem_detector.dart';
 
 /// 촬영 직후 화면: 문제 위치에 사각형을 띄우고 "저장할까요?"를 물어봐요.
 class CaptureScreen extends StatefulWidget {
-  const CaptureScreen({super.key, required this.photoPath});
+  const CaptureScreen({super.key, required this.photoPath, this.attachLabel});
 
   final String photoPath;
+
+  /// '정답'이나 '해설'이면: 새 문제로 저장하지 않고, 자른 사진만 돌려줘요.
+  final String? attachLabel;
 
   @override
   State<CaptureScreen> createState() => _CaptureScreenState();
@@ -26,6 +29,12 @@ class Saved extends CaptureResult {
 }
 
 class Retake extends CaptureResult {}
+
+/// 정답·해설 사진 붙이기: 사각형으로 자른 사진.
+class Cropped extends CaptureResult {
+  Cropped(this.jpegBytes);
+  final List<int> jpegBytes;
+}
 
 class _CaptureScreenState extends State<CaptureScreen> {
   final _detector = ProblemDetector();
@@ -68,11 +77,17 @@ class _CaptureScreenState extends State<CaptureScreen> {
       context: context,
       barrierDismissible: false,
       builder: (context) => AlertDialog(
-        title: const Text('오답노트에 저장할까요?'),
-        content: const Text(
-          '사각형 안의 문제를 저장하면 AI가 학년·과목 폴더에 '
-          '깔끔하게 정리해 줘요.\n'
-          '범위가 맞지 않으면 "범위 조정"을 눌러 모서리를 움직여 주세요.',
+        title: Text(
+          widget.attachLabel == null
+              ? '오답노트에 저장할까요?'
+              : '이 부분을 ${widget.attachLabel}(으)로 저장할까요?',
+        ),
+        content: Text(
+          widget.attachLabel == null
+              ? '사각형 안의 문제를 오답노트에 저장해요.\n'
+                    '범위가 맞지 않으면 "범위 조정"을 눌러 모서리를 움직여 주세요.'
+              : '사각형 안의 ${widget.attachLabel}을(를) 이 문제에 붙여요.\n'
+                    '범위가 맞지 않으면 "범위 조정"을 눌러 모서리를 움직여 주세요.',
         ),
         actionsOverflowDirection: VerticalDirection.up,
         actions: [
@@ -121,6 +136,10 @@ class _CaptureScreenState extends State<CaptureScreen> {
             : img.copyResize(cropped, height: 1400);
       }
       final bytes = img.encodeJpg(cropped, quality: 85);
+      if (widget.attachLabel != null) {
+        if (mounted) Navigator.pop<CaptureResult>(context, Cropped(bytes));
+        return;
+      }
 
       // 잘라낸 부분만 다시 인식해서 문제 글자로 저장해요.
       final tmp = File(

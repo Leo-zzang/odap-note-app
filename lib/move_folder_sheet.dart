@@ -6,6 +6,7 @@ Future<(String, String)?> pickFolder(
   required List<(String, String)> folders,
   String? currentLevel,
   String? currentSubject,
+  String title = '어느 폴더로 옮길까요?',
 }) {
   return showModalBottomSheet<(String, String)>(
     context: context,
@@ -19,11 +20,11 @@ Future<(String, String)?> pickFolder(
         child: ListView(
           shrinkWrap: true,
           children: [
-            const Padding(
-              padding: EdgeInsets.fromLTRB(20, 0, 20, 8),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
               child: Text(
-                '어느 폴더로 옮길까요?',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+                title,
+                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
               ),
             ),
             for (final (level, subject) in folders)

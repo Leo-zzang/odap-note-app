@@ -4,11 +4,15 @@ import 'ai_service.dart';
 import 'capture_screen.dart';
 import 'folder_screen.dart';
 import 'gold.dart';
+import 'move_folder_sheet.dart';
 import 'note_store.dart';
+import 'plan.dart';
+import 'plan_sheet.dart';
 import 'silent_camera_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await Plan.instance.load();
   await AiService.instance.init();
   runApp(const OdapNoteApp());
 }
@@ -59,11 +63,42 @@ class _HomeScreenState extends State<HomeScreen> {
         MaterialPageRoute(builder: (_) => CaptureScreen(photoPath: shot)),
       );
       if (result is Saved) {
-        _organize(result.note);
+        if (Plan.instance.premium.value) {
+          _organize(result.note);
+        } else {
+          await _askFolder(result.note);
+        }
         return;
       }
       if (result is! Retake) return;
     }
+  }
+
+  /// 무료 버전: 어느 과목 폴더에 저장할지 물어봐요.
+  Future<void> _askFolder(Note note) async {
+    final folders = await _store.folders();
+    if (!mounted) return;
+    final picked = await pickFolder(
+      context,
+      folders: folders,
+      title: '어느 과목에 저장할까요?',
+    );
+    if (!mounted) return;
+    final messenger = ScaffoldMessenger.of(context);
+    if (picked == null) {
+      messenger.showSnackBar(
+        const SnackBar(content: Text('저장했어요. 과목은 나중에 "정리 전"에서 정할 수 있어요.')),
+      );
+      return;
+    }
+    final (level, subject) = picked;
+    note
+      ..level = level
+      ..subject = subject;
+    await _store.update(note);
+    messenger.showSnackBar(
+      SnackBar(content: Text('"$level › $subject" 폴더에 저장했어요.')),
+    );
   }
 
   /// 저장한 문제를 AI로 정리해요. 기다리지 않고 바로 다음 문제를 찍을 수 있어요.
@@ -106,7 +141,56 @@ class _HomeScreenState extends State<HomeScreen> {
     return Scaffold(
       body: OceanBackground(
         child: SafeArea(
-          child: Align(
+          child: Stack(
+            children: [
+              // 오른쪽 위 작은 금테 버튼: 무료 ↔ 프리미엄 바꾸기
+              Positioned(
+                top: 12,
+                right: 16,
+                child: ValueListenableBuilder<bool>(
+                  valueListenable: Plan.instance.premium,
+                  builder: (context, premium, _) => Semantics(
+                    button: true,
+                    label: premium ? '프리미엄 사용 중' : '무료 버전, 프리미엄으로 바꾸기',
+                    child: Material(
+                      type: MaterialType.transparency,
+                      child: InkWell(
+                        onTap: () => showPlanSheet(context),
+                        borderRadius: BorderRadius.circular(20),
+                        child: Ink(
+                          height: 40,
+                          padding: const EdgeInsets.symmetric(horizontal: 14),
+                          decoration: goldGlass(20),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                premium
+                                    ? Icons.workspace_premium
+                                    : Icons.workspace_premium_outlined,
+                                size: 20,
+                                color: Colors.white,
+                                shadows: textShadow,
+                              ),
+                              const SizedBox(width: 6),
+                              Text(
+                                premium ? '프리미엄' : '무료',
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w700,
+                                  shadows: textShadow,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              Align(
             alignment: Alignment.bottomCenter,
             child: Padding(
               padding: const EdgeInsets.fromLTRB(24, 0, 24, 36),
@@ -130,6 +214,8 @@ class _HomeScreenState extends State<HomeScreen> {
                 ],
               ),
             ),
+          ),
+            ],
           ),
         ),
       ),
@@ -248,7 +334,9 @@ class _FolderListScreenState extends State<FolderListScreen> {
                   Padding(
                     padding: const EdgeInsets.fromLTRB(6, 6, 6, 10),
                     child: Text(
-                      AiService.instance.available
+                      !Plan.instance.premium.value
+                          ? '과목을 정하지 않은 문제'
+                          : AiService.instance.available
                           ? 'AI가 분류할 문제'
                           : '저장 완료 · AI 연결 후 자동 분류',
                       style: heading,
