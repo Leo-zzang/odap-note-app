@@ -327,6 +327,31 @@ class _FolderScreenState extends State<FolderScreen> {
                         ),
                       ),
                     ),
+                  if (_notes.isEmpty && widget.folder != null)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 40),
+                      child: Column(
+                        children: [
+                          const Text(
+                            '아직 문제가 없어요.\n문제를 찍고 이 과목을 고르면 여기에 쌓여요.',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(fontSize: 15, height: 1.6, color: _muted),
+                          ),
+                          const SizedBox(height: 16),
+                          GoldOutlineButton(
+                            label: '빈 폴더 지우기',
+                            onTap: () async {
+                              final parts = widget.folder!.split(' › ');
+                              await _store.removeFolder(
+                                parts.first,
+                                parts.sublist(1).join(' › '),
+                              );
+                              if (context.mounted) Navigator.pop(context);
+                            },
+                          ),
+                        ],
+                      ),
+                    ),
                   for (var i = 0; i < _notes.length; i++)
                     _ProblemSection(
                       no: i + 1,

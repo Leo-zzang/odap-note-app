@@ -241,6 +241,7 @@ class FolderListScreen extends StatefulWidget {
 class _FolderListScreenState extends State<FolderListScreen> {
   final _store = NoteStore();
   List<Note> _notes = [];
+  List<(String, String)> _custom = [];
 
   @override
   void initState() {
@@ -257,7 +258,24 @@ class _FolderListScreenState extends State<FolderListScreen> {
 
   Future<void> _reload() async {
     final notes = await _store.load();
-    if (mounted) setState(() => _notes = notes);
+    final custom = await _store.customFolders();
+    if (mounted) {
+      setState(() {
+        _notes = notes;
+        _custom = custom;
+      });
+    }
+  }
+
+  Future<void> _newFolder() async {
+    final made = await newFolderDialog(context, null);
+    if (made == null) return;
+    final (level, subject) = made;
+    await _store.addFolder(level, subject);
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('"$level › $subject" 폴더를 만들었어요.')),
+    );
   }
 
   Future<void> _open(String? folder) async {
@@ -276,6 +294,9 @@ class _FolderListScreenState extends State<FolderListScreen> {
     // 학년 → 과목 → 문제 수
     final levels = <String, Map<String, int>>{};
     var unsorted = 0;
+    for (final (l, s) in _custom) {
+      levels.putIfAbsent(l, () => {}).putIfAbsent(s, () => 0);
+    }
     for (final n in _notes) {
       if (!n.isOrganized) {
         unsorted++;
@@ -302,7 +323,7 @@ class _FolderListScreenState extends State<FolderListScreen> {
               child: ListView(
               padding: EdgeInsets.fromLTRB(20, top, 20, 12),
               children: [
-                if (_notes.isEmpty)
+                if (_notes.isEmpty && _custom.isEmpty)
                   const Padding(
                     padding: EdgeInsets.all(8),
                     child: Text(
@@ -351,6 +372,27 @@ class _FolderListScreenState extends State<FolderListScreen> {
                     onTap: () => _open(null),
                   ),
                 ],
+                const SizedBox(height: 4),
+                // 과목 폴더 직접 만들기
+                Center(
+                  child: TextButton.icon(
+                    onPressed: _newFolder,
+                    icon: const Icon(
+                      Icons.create_new_folder_outlined,
+                      color: Colors.white,
+                      shadows: textShadow,
+                    ),
+                    label: const Text(
+                      '새 과목 폴더 만들기',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                        shadows: textShadow,
+                      ),
+                    ),
+                  ),
+                ),
               ],
             ),
             ),

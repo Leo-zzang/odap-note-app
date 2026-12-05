@@ -169,8 +169,53 @@ class NoteStore {
   }
 
   /// 내가 가진 폴더 목록 (학년, 과목) — 이름순.
+  Future<File> _foldersFile() async =>
+      File('${(await _dir()).path}/folders.json');
+
+  /// 학생이 직접 만든 폴더 (아직 문제가 없어도 보여요).
+  Future<List<(String, String)>> customFolders() async {
+    try {
+      final f = await _foldersFile();
+      if (!await f.exists()) return [];
+      final list = jsonDecode(await f.readAsString()) as List<dynamic>;
+      return [
+        for (final e in list.cast<Map<String, dynamic>>())
+          (e['level'] as String, e['subject'] as String),
+      ];
+    } catch (_) {
+      return [];
+    }
+  }
+
+  /// 새 폴더를 만들어 둬요.
+  Future<void> addFolder(String level, String subject) async {
+    final list = await customFolders();
+    if (list.contains((level, subject))) return;
+    list.add((level, subject));
+    await (await _foldersFile()).writeAsString(
+      jsonEncode([
+        for (final (l, s) in list) {'level': l, 'subject': s},
+      ]),
+    );
+    notesChanged.value++;
+  }
+
+  /// 직접 만든 빈 폴더를 지워요.
+  Future<void> removeFolder(String level, String subject) async {
+    final list = await customFolders()..remove((level, subject));
+    await (await _foldersFile()).writeAsString(
+      jsonEncode([
+        for (final (l, s) in list) {'level': l, 'subject': s},
+      ]),
+    );
+    notesChanged.value++;
+  }
+
   Future<List<(String level, String subject)>> folders() async {
     final set = <String, (String, String)>{};
+    for (final (l, s) in await customFolders()) {
+      set['$l › $s'] = (l, s);
+    }
     for (final n in await load()) {
       if (n.isOrganized) set[n.folder!] = (n.level ?? '', n.subject!);
     }

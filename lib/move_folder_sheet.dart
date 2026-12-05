@@ -42,7 +42,7 @@ Future<(String, String)?> pickFolder(
               leading: const Icon(Icons.create_new_folder_outlined),
               title: const Text('새 폴더 만들기'),
               onTap: () async {
-                final made = await _newFolderDialog(context, currentLevel);
+                final made = await newFolderDialog(context, currentLevel);
                 if (made != null && context.mounted) {
                   Navigator.pop(context, made);
                 }
@@ -56,7 +56,8 @@ Future<(String, String)?> pickFolder(
   );
 }
 
-Future<(String, String)?> _newFolderDialog(
+/// 새 과목 폴더 만들기. 학년(시험)은 비워도 돼요.
+Future<(String, String)?> newFolderDialog(
   BuildContext context,
   String? level,
 ) {
@@ -72,7 +73,7 @@ Future<(String, String)?> _newFolderDialog(
           TextField(
             controller: levelCtrl,
             decoration: const InputDecoration(
-              labelText: '학년 또는 시험',
+              labelText: '학년 또는 시험 (안 써도 돼요)',
               hintText: '예: 고1, 정보처리기사',
             ),
           ),
@@ -96,8 +97,8 @@ Future<(String, String)?> _newFolderDialog(
           onPressed: () {
             final l = levelCtrl.text.trim();
             final s = subjectCtrl.text.trim();
-            if (l.isEmpty || s.isEmpty) return;
-            Navigator.pop(context, (l, s));
+            if (s.isEmpty) return;
+            Navigator.pop(context, (l.isEmpty ? '내 과목' : l, s));
           },
           child: const Text('만들기'),
         ),
