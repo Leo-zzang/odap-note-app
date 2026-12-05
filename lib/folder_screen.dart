@@ -22,7 +22,6 @@ class FolderScreen extends StatefulWidget {
     super.key,
     required this.folder,
     required this.onOrganize,
-    required this.onPickFolder,
   });
 
   final String? folder;
@@ -119,7 +118,8 @@ class _FolderScreenState extends State<FolderScreen> {
   /// 정답·해설 사진을 무음 카메라로 찍고, 사각형으로 잘라 붙여요.
   Future<bool> _attach(Note n, String kind) async {
     final label = kind == 'answer' ? '정답' : '해설';
-    while (mounted) {
+    while (true) {
+      if (!mounted) return false;
       final shot = await Navigator.push<String>(
         context,
         MaterialPageRoute(builder: (_) => const SilentCameraScreen()),
@@ -137,7 +137,6 @@ class _FolderScreenState extends State<FolderScreen> {
       }
       if (result is! Retake) return false;
     }
-    return false;
   }
 
   Future<void> _organize(Note n) async {
@@ -369,6 +368,7 @@ class _ProblemSection extends StatelessWidget {
     required this.onExplain,
     required this.onMore,
     required this.onOrganize,
+    required this.onPickFolder,
   });
 
   final int no;
