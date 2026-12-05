@@ -199,7 +199,7 @@ class _FolderListScreenState extends State<FolderListScreen> {
       subjects[n.subject!] = (subjects[n.subject!] ?? 0) + 1;
     }
     final levelNames = levels.keys.toList()..sort();
-    final top = MediaQuery.of(context).size.height * 0.30;
+    final top = MediaQuery.of(context).size.height * 0.22;
     const heading = TextStyle(
       color: Colors.white,
       fontSize: 14,
@@ -209,10 +209,12 @@ class _FolderListScreenState extends State<FolderListScreen> {
 
     return Scaffold(
       body: OceanBackground(
-        child: Stack(
+        // 폴더 목록은 카메라 버튼 위쪽에서만 스크롤돼요. 과목이 많아도 버튼을 가리지 않아요.
+        child: Column(
           children: [
-            ListView(
-              padding: EdgeInsets.fromLTRB(20, top, 20, 150),
+            Expanded(
+              child: ListView(
+              padding: EdgeInsets.fromLTRB(20, top, 20, 12),
               children: [
                 if (_notes.isEmpty)
                   const Padding(
@@ -229,12 +231,12 @@ class _FolderListScreenState extends State<FolderListScreen> {
                   ),
                 for (final level in levelNames) ...[
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(6, 6, 6, 10),
+                    padding: const EdgeInsets.fromLTRB(6, 4, 6, 6),
                     child: Text(level, style: heading),
                   ),
                   for (final subject in (levels[level]!.keys.toList()..sort()))
                     Padding(
-                      padding: const EdgeInsets.only(bottom: 10),
+                      padding: const EdgeInsets.only(bottom: 7),
                       child: GoldFolderRow(
                         title: subject,
                         count: levels[level]![subject]!,
@@ -263,11 +265,11 @@ class _FolderListScreenState extends State<FolderListScreen> {
                 ],
               ],
             ),
-            Align(
-              alignment: Alignment.bottomCenter,
-              child: SafeArea(
-                child: Padding(
-                  padding: const EdgeInsets.only(bottom: 36),
+            ),
+            SafeArea(
+              top: false,
+              child: Padding(
+                  padding: const EdgeInsets.only(top: 12, bottom: 36),
                   child: GoldIconButton(
                     icon: Icons.photo_camera_outlined,
                     label: '문제 찍기',
@@ -275,7 +277,6 @@ class _FolderListScreenState extends State<FolderListScreen> {
                     onTap: widget.onCamera,
                   ),
                 ),
-              ),
             ),
           ],
         ),

@@ -176,4 +176,16 @@ class NoteStore {
     if (i >= 0) notes[i] = note;
     await _write(notes);
   }
+
+  /// 문제를 지우고 사진 파일도 함께 지워요.
+  Future<void> delete(Note note) async {
+    final notes = await load()..removeWhere((n) => n.id == note.id);
+    await _write(notes);
+    for (final path in [note.imagePath, note.contextPath]) {
+      if (path == null) continue;
+      try {
+        await File(path).delete();
+      } catch (_) {}
+    }
+  }
 }

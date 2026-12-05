@@ -108,24 +108,24 @@ class GoldFolderRow extends StatelessWidget {
       type: MaterialType.transparency,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(16),
         splashColor: gold.withValues(alpha: 0.25),
         child: Ink(
-          decoration: goldGlass(20),
+          decoration: goldGlass(16),
           child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 60),
+            constraints: const BoxConstraints(minHeight: 46),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Row(
                 children: [
-                  Icon(icon, size: 24, color: Colors.white, shadows: _iconShadow),
+                  Icon(icon, size: 21, color: Colors.white, shadows: _iconShadow),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
                       title,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: white.copyWith(fontSize: 17, fontWeight: FontWeight.w700),
+                      style: white.copyWith(fontSize: 16, fontWeight: FontWeight.w700),
                     ),
                   ),
                   Text(

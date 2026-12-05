@@ -142,6 +142,14 @@ class _FolderScreenState extends State<FolderScreen> {
                 title: const Text('다른 폴더로 옮기기'),
                 onTap: () => Navigator.pop(context, 'move'),
               ),
+            ListTile(
+              leading: const Icon(Icons.delete_outline, color: Colors.redAccent),
+              title: const Text(
+                '이 문제 지우기',
+                style: TextStyle(color: Colors.redAccent),
+              ),
+              onTap: () => Navigator.pop(context, 'delete'),
+            ),
           ],
         ),
       ),
@@ -149,6 +157,38 @@ class _FolderScreenState extends State<FolderScreen> {
     if (choice == 'photo') _toggle(_openPhoto, n.id);
     if (choice == 'move') await _move(n);
     if (choice == 'redo') await _organize(n);
+    if (choice == 'delete') await _delete(n);
+  }
+
+  Future<void> _delete(Note n) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('이 문제를 지울까요?'),
+        content: const Text('지운 문제는 되돌릴 수 없어요.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('취소'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('지우기', style: TextStyle(color: Colors.redAccent)),
+          ),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    await _store.delete(n);
+    _openAnswer.remove(n.id);
+    _openExplain.remove(n.id);
+    await _reload();
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('문제를 지웠어요.')),
+    );
+    // 폴더가 비면 폴더 목록으로 돌아가요.
+    if (_notes.isEmpty) Navigator.pop(context);
   }
 
   @override
