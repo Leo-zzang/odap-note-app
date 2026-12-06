@@ -182,9 +182,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get planFreeLine2 => '正解・解説は本や解答を自分で撮って添付します';
 
   @override
-  String get planFreeLine3 => '写真はすべてスマホの中だけに保存されます';
-
-  @override
   String get planPremiumTitle => 'プレミアム（AI）';
 
   @override
@@ -195,18 +192,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get planPremiumLine3 => '［正解］・［解説］を押すとAIが解き方を書きます';
-
-  @override
-  String get planSwitchedPremium => 'プレミアムに切り替えました。（テスト期間中は無料）';
-
-  @override
-  String get planSwitchedPremiumNoAi => 'プレミアムに切り替えました。AIサーバーに接続されるとAI機能が使えます。';
-
-  @override
-  String get planSwitchToPremium => 'プレミアムに切り替える（テスト期間無料）';
-
-  @override
-  String get planBackToFree => '無料版に戻す';
 
   @override
   String get inUse => '利用中';
@@ -348,5 +333,87 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String problemCount(int count) {
     return '$count問';
+  }
+
+  @override
+  String planFreeLimitLine(int count) {
+    return '1日$count問まで登録';
+  }
+
+  @override
+  String buyMonthly(String price) {
+    return '月額 $price';
+  }
+
+  @override
+  String buyYearly(String price) {
+    return '年額 $price';
+  }
+
+  @override
+  String get yearlySave => 'いちばんお得';
+
+  @override
+  String get priceMonthlyDefault => '₩4,900';
+
+  @override
+  String get priceYearlyDefault => '₩39,000';
+
+  @override
+  String get subscriptionNote =>
+      'Google Play でいつでも解約できます。解約しても、支払い済みの期間が終わるまでプレミアムを使えます。';
+
+  @override
+  String get restorePurchase => '購入済みの方（復元）';
+
+  @override
+  String get manageSubscription => 'サブスクの管理・解約（Google Play）';
+
+  @override
+  String get testPremiumSwitch => 'テスト用：支払いなしでプレミアムをオン';
+
+  @override
+  String get freeLimitTitle => '今日の無料登録を使い切りました';
+
+  @override
+  String freeLimitBody(int count) {
+    return '無料版は1日$count問まで登録できます。明日また登録するか、プレミアムで無制限に登録しましょう。';
+  }
+
+  @override
+  String get seePremium => 'プレミアムを見る';
+
+  @override
+  String get billingNotReady =>
+      '現在お支払いできません。Google Play からインストールしたアプリか、インターネットに接続しているか確認してください。';
+
+  @override
+  String billingFailed(String error) {
+    return 'お支払いできませんでした。$error';
+  }
+
+  @override
+  String get billingPending => 'お支払いを処理中です。完了するとプレミアムになります。';
+
+  @override
+  String get billingThanks => 'プレミアムが始まりました。ありがとうございます！';
+
+  @override
+  String get billingRestored => 'プレミアムを復元しました。';
+
+  @override
+  String get billingNothingToRestore => 'この Google アカウントにはプレミアムの購読がありません。';
+
+  @override
+  String planPremiumMonthlyLine(int count) {
+    return '1か月$count問まで登録';
+  }
+
+  @override
+  String get monthlyLimitTitle => '今月の登録上限に達しました';
+
+  @override
+  String monthlyLimitBody(int count) {
+    return 'プレミアムは1か月$count問まで登録できます。来月1日にリセットされます。';
   }
 }

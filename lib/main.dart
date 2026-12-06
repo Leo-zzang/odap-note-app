@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'ai_service.dart';
+import 'billing.dart';
 import 'capture_screen.dart';
 import 'folder_screen.dart';
 import 'gold.dart';
@@ -16,6 +17,8 @@ Future<void> main() async {
   await Plan.instance.load();
   await AppLang.load();
   await AiService.instance.init();
+  // 구독 확인은 기다리지 않아요 (인터넷이 느려도 앱이 바로 켜지게).
+  Billing.instance.init();
   runApp(const OdapNoteApp());
 }
 
@@ -58,6 +61,25 @@ class _HomeScreenState extends State<HomeScreen> {
 
   /// 카메라 → 사각형 → 저장 → AI가 뒤에서 학년·과목 폴더로 정리.
   Future<void> _takePhoto() async {
+    // 무료는 하루 5장, 프리미엄은 한 달 300장까지 (서버도 같은 값으로 막아요).
+    final now = DateTime.now();
+    final notes = await _store.load();
+    bool sameMonth(Note n) =>
+        n.createdAt.year == now.year && n.createdAt.month == now.month;
+    if (Plan.instance.premium.value) {
+      if (notes.where(sameMonth).length >= Plan.premiumMonthlyLimit) {
+        if (mounted) await showMonthlyLimitDialog(context);
+        return;
+      }
+    } else {
+      final today = notes
+          .where((n) => sameMonth(n) && n.createdAt.day == now.day)
+          .length;
+      if (today >= Plan.freeDailyLimit) {
+        if (mounted) await showFreeLimitDialog(context);
+        return;
+      }
+    }
     while (true) {
       if (!mounted) return;
       // 앱 안의 무음 카메라로 찍어요 (공부 중에도 소리 없이).

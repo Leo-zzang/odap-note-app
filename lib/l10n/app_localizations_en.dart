@@ -187,9 +187,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Snap the answer key yourself to attach answers and explanations';
 
   @override
-  String get planFreeLine3 => 'All photos stay on your phone';
-
-  @override
   String get planPremiumTitle => 'Premium (AI)';
 
   @override
@@ -202,20 +199,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get planPremiumLine3 =>
       'Tap [Answer] or [Explanation] and AI writes the solution';
-
-  @override
-  String get planSwitchedPremium =>
-      'Switched to Premium. (Free during testing)';
-
-  @override
-  String get planSwitchedPremiumNoAi =>
-      'Switched to Premium. AI features turn on once the AI server is connected.';
-
-  @override
-  String get planSwitchToPremium => 'Switch to Premium (free during testing)';
-
-  @override
-  String get planBackToFree => 'Go back to Free';
 
   @override
   String get inUse => 'Current';
@@ -365,5 +348,89 @@ class AppLocalizationsEn extends AppLocalizations {
       one: '1 problem',
     );
     return '$_temp0';
+  }
+
+  @override
+  String planFreeLimitLine(int count) {
+    return 'Save up to $count problems a day';
+  }
+
+  @override
+  String buyMonthly(String price) {
+    return '$price / month';
+  }
+
+  @override
+  String buyYearly(String price) {
+    return '$price / year';
+  }
+
+  @override
+  String get yearlySave => 'Best value';
+
+  @override
+  String get priceMonthlyDefault => '₩4,900';
+
+  @override
+  String get priceYearlyDefault => '₩39,000';
+
+  @override
+  String get subscriptionNote =>
+      'Cancel anytime in Google Play. After you cancel, Premium stays on until the end of the period you paid for.';
+
+  @override
+  String get restorePurchase => 'Already subscribed? Restore';
+
+  @override
+  String get manageSubscription => 'Manage or cancel (Google Play)';
+
+  @override
+  String get testPremiumSwitch => 'Test only: turn on Premium without paying';
+
+  @override
+  String get freeLimitTitle => 'You\'ve used today\'s free saves';
+
+  @override
+  String freeLimitBody(int count) {
+    return 'The free version saves up to $count problems a day. Come back tomorrow, or get Premium for unlimited saves.';
+  }
+
+  @override
+  String get seePremium => 'See Premium';
+
+  @override
+  String get billingNotReady =>
+      'Payment isn\'t available right now. Make sure the app was installed from Google Play and you\'re online.';
+
+  @override
+  String billingFailed(String error) {
+    return 'Payment didn\'t go through. $error';
+  }
+
+  @override
+  String get billingPending =>
+      'Your payment is processing. Premium turns on when it\'s done.';
+
+  @override
+  String get billingThanks => 'Premium is on. Thank you!';
+
+  @override
+  String get billingRestored => 'Your Premium subscription is restored.';
+
+  @override
+  String get billingNothingToRestore =>
+      'No Premium subscription found on this Google account.';
+
+  @override
+  String planPremiumMonthlyLine(int count) {
+    return 'Save up to $count problems a month';
+  }
+
+  @override
+  String get monthlyLimitTitle => 'You\'ve used this month\'s saves';
+
+  @override
+  String monthlyLimitBody(int count) {
+    return 'Premium includes $count saves a month. They reset on the 1st of next month.';
   }
 }

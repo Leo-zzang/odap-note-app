@@ -183,9 +183,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get planFreeLine2 => '정답·해설은 책이나 답지를 직접 찍어서 붙여요';
 
   @override
-  String get planFreeLine3 => '모든 사진은 내 폰에만 저장돼요';
-
-  @override
   String get planPremiumTitle => '프리미엄 (AI)';
 
   @override
@@ -196,18 +193,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get planPremiumLine3 => '[정답]·[해설]을 누르면 AI가 풀이를 써 줘요';
-
-  @override
-  String get planSwitchedPremium => '프리미엄으로 바꿨어요. (테스트 기간이라 무료예요)';
-
-  @override
-  String get planSwitchedPremiumNoAi => '프리미엄으로 바꿨어요. AI 서버에 연결되면 AI 기능이 켜져요.';
-
-  @override
-  String get planSwitchToPremium => '프리미엄으로 바꾸기 (테스트 기간 무료)';
-
-  @override
-  String get planBackToFree => '무료 버전으로 돌아가기';
 
   @override
   String get inUse => '사용 중';
@@ -349,5 +334,87 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String problemCount(int count) {
     return '$count문제';
+  }
+
+  @override
+  String planFreeLimitLine(int count) {
+    return '하루 $count장까지 문제 등록';
+  }
+
+  @override
+  String buyMonthly(String price) {
+    return '1개월 $price';
+  }
+
+  @override
+  String buyYearly(String price) {
+    return '1년 $price';
+  }
+
+  @override
+  String get yearlySave => '가장 알뜰';
+
+  @override
+  String get priceMonthlyDefault => '4,900원';
+
+  @override
+  String get priceYearlyDefault => '39,000원';
+
+  @override
+  String get subscriptionNote =>
+      '구독은 구글 플레이에서 언제든 해지할 수 있어요. 해지해도 결제한 기간이 끝날 때까지 프리미엄을 쓸 수 있어요.';
+
+  @override
+  String get restorePurchase => '이미 구독했어요 (구매 복원)';
+
+  @override
+  String get manageSubscription => '구독 관리·해지 (구글 플레이)';
+
+  @override
+  String get testPremiumSwitch => '테스트용: 결제 없이 프리미엄 켜기';
+
+  @override
+  String get freeLimitTitle => '오늘 무료 등록을 다 썼어요';
+
+  @override
+  String freeLimitBody(int count) {
+    return '무료 버전은 하루 $count장까지 등록할 수 있어요. 내일 다시 등록하거나, 프리미엄으로 무제한 등록해 보세요.';
+  }
+
+  @override
+  String get seePremium => '프리미엄 보기';
+
+  @override
+  String get billingNotReady =>
+      '지금은 결제할 수 없어요. 구글 플레이 스토어에서 받은 앱인지, 인터넷이 연결됐는지 확인해 주세요.';
+
+  @override
+  String billingFailed(String error) {
+    return '결제하지 못했어요. $error';
+  }
+
+  @override
+  String get billingPending => '결제를 처리하고 있어요. 끝나면 프리미엄이 켜져요.';
+
+  @override
+  String get billingThanks => '프리미엄이 시작됐어요. 고마워요!';
+
+  @override
+  String get billingRestored => '프리미엄 구독을 되찾았어요.';
+
+  @override
+  String get billingNothingToRestore => '이 구글 계정에는 프리미엄 구독이 없어요.';
+
+  @override
+  String planPremiumMonthlyLine(int count) {
+    return '한 달 $count장까지 문제 등록';
+  }
+
+  @override
+  String get monthlyLimitTitle => '이번 달 등록을 다 썼어요';
+
+  @override
+  String monthlyLimitBody(int count) {
+    return '프리미엄은 한 달 $count장까지 등록할 수 있어요. 다음 달 1일에 다시 채워져요.';
   }
 }
