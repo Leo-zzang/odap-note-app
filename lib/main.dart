@@ -278,38 +278,44 @@ Future<void> _pickLanguage(BuildContext context) async {
   final picked = await showModalBottomSheet<String>(
     context: context,
     showDragHandle: true,
+    isScrollControlled: true,
     builder: (context) => SafeArea(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: Text(
-                context.l10n.language,
-                style: const TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w700,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.of(context).size.height * 0.7,
+        ),
+        child: ListView(
+          shrinkWrap: true,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  context.l10n.language,
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
             ),
-          ),
-          ListTile(
-            leading: const Icon(Icons.smartphone),
-            title: Text(context.l10n.systemLanguage),
-            trailing: current == null ? const Icon(Icons.check) : null,
-            onTap: () => Navigator.pop(context, ''),
-          ),
-          for (final e in AppLang.names.entries)
             ListTile(
-              leading: const Icon(Icons.translate),
-              title: Text(e.value),
-              trailing: current == e.key ? const Icon(Icons.check) : null,
-              onTap: () => Navigator.pop(context, e.key),
+              leading: const Icon(Icons.smartphone),
+              title: Text(context.l10n.systemLanguage),
+              trailing: current == null ? const Icon(Icons.check) : null,
+              onTap: () => Navigator.pop(context, ''),
             ),
-          const SizedBox(height: 8),
-        ],
+            for (final e in AppLang.names.entries)
+              ListTile(
+                leading: const Icon(Icons.translate),
+                title: Text(e.value),
+                trailing: current == e.key ? const Icon(Icons.check) : null,
+                onTap: () => Navigator.pop(context, e.key),
+              ),
+            const SizedBox(height: 8),
+          ],
+        ),
       ),
     ),
   );
