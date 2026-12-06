@@ -1,0 +1,218 @@
+{
+  "@@locale": "ko",
+  "appTitle": "오답노트",
+  "askSubjectTitle": "어느 과목에 저장할까요?",
+  "savedPickSubjectLater": "저장했어요. 과목은 나중에 \"정리 전\"에서 정할 수 있어요.",
+  "savedToFolder": "\"{folder}\" 폴더에 저장했어요.",
+  "@savedToFolder": {
+    "placeholders": {
+      "folder": {
+        "type": "String"
+      }
+    }
+  },
+  "savedUnsorted": "저장했어요. 지금은 \"정리 전\"에 있어요.",
+  "savedAiOrganizing": "저장했어요. AI가 학년·과목을 찾아 정리하는 중이에요…",
+  "organizedToFolder": "\"{folder}\" 폴더에 정리했어요.",
+  "@organizedToFolder": {
+    "placeholders": {
+      "folder": {
+        "type": "String"
+      }
+    }
+  },
+  "organizeFailed": "정리하지 못했어요: {error}",
+  "@organizeFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "planPremiumInUse": "프리미엄 사용 중",
+  "planFreeSwitch": "무료 버전, 프리미엄으로 바꾸기",
+  "planPremium": "프리미엄",
+  "planFree": "무료",
+  "myFolders": "내 오답 폴더",
+  "takePhoto": "문제 찍기",
+  "folderCreated": "\"{folder}\" 폴더를 만들었어요.",
+  "@folderCreated": {
+    "placeholders": {
+      "folder": {
+        "type": "String"
+      }
+    }
+  },
+  "levelOther": "기타",
+  "emptyHome": "아직 저장한 문제가 없어요.\n아래 카메라로 틀린 문제를 찍어 보세요.",
+  "unsortedNoSubject": "과목을 정하지 않은 문제",
+  "unsortedForAi": "AI가 분류할 문제",
+  "unsortedAiPending": "저장 완료 · AI 연결 후 자동 분류",
+  "organizing": "정리 중",
+  "unsorted": "정리 전",
+  "newSubjectFolder": "새 과목 폴더 만들기",
+  "language": "언어",
+  "systemLanguage": "기기 설정 따르기",
+  "aiNotConnected": "아직 AI 서버가 연결되지 않았어요.",
+  "organizeError": "정리하지 못했어요.",
+  "explainError": "해설을 만들지 못했어요.",
+  "cannotOpenPhoto": "사진을 열 수 없어요.",
+  "saveToNoteTitle": "오답노트에 저장할까요?",
+  "saveAttachTitle": "이 부분을 {label}(으)로 저장할까요?",
+  "@saveAttachTitle": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "saveToNoteBody": "사각형 안의 문제를 오답노트에 저장해요.\n범위가 맞지 않으면 \"범위 조정\"을 눌러 모서리를 움직여 주세요.",
+  "saveAttachBody": "사각형 안의 {label}을(를) 이 문제에 붙여요.\n범위가 맞지 않으면 \"범위 조정\"을 눌러 모서리를 움직여 주세요.",
+  "@saveAttachBody": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "retake": "다시 찍기",
+  "adjustRange": "범위 조정",
+  "save": "저장",
+  "saveFailed": "저장하지 못했어요: {error}",
+  "@saveFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "detectFailed": "문제를 찾지 못했어요: {error}",
+  "@detectFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "recognizeTitle": "문제 인식",
+  "saving": "저장하는 중…",
+  "detecting": "문제를 찾는 중…",
+  "cameraOpenFailed": "카메라를 열 수 없어요: {error}",
+  "@cameraOpenFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "captureFailed": "찍지 못했어요: {error}",
+  "@captureFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "cameraHint": "문제를 테두리 안에 맞춰 주세요 · 무음 촬영",
+  "pickFromGallery": "앨범에서 고르기",
+  "closeCamera": "닫기",
+  "flash": "플래시",
+  "planCurrent": "지금은 {plan} 버전이에요",
+  "@planCurrent": {
+    "placeholders": {
+      "plan": {
+        "type": "String"
+      }
+    }
+  },
+  "planFreeLine1": "문제를 찍으면 어느 과목에 저장할지 물어봐요",
+  "planFreeLine2": "정답·해설은 책이나 답지를 직접 찍어서 붙여요",
+  "planFreeLine3": "모든 사진은 내 폰에만 저장돼요",
+  "planPremiumTitle": "프리미엄 (AI)",
+  "planPremiumLine1": "AI가 학년·과목 폴더를 알아서 정리해요",
+  "planPremiumLine2": "문제를 깔끔한 글씨로 다시 써 줘요",
+  "planPremiumLine3": "[정답]·[해설]을 누르면 AI가 풀이를 써 줘요",
+  "planSwitchedPremium": "프리미엄으로 바꿨어요. (테스트 기간이라 무료예요)",
+  "planSwitchedPremiumNoAi": "프리미엄으로 바꿨어요. AI 서버에 연결되면 AI 기능이 켜져요.",
+  "planSwitchToPremium": "프리미엄으로 바꾸기 (테스트 기간 무료)",
+  "planBackToFree": "무료 버전으로 돌아가기",
+  "inUse": "사용 중",
+  "moveToWhichFolder": "어느 폴더로 옮길까요?",
+  "currentFolder": "지금 폴더",
+  "newFolder": "새 폴더 만들기",
+  "newFolderTitle": "새 폴더",
+  "levelFieldLabel": "학년 또는 시험 (안 써도 돼요)",
+  "levelFieldHint": "예: 고1, 정보처리기사",
+  "subjectFieldLabel": "과목",
+  "subjectFieldHint": "예: 영어",
+  "cancel": "취소",
+  "create": "만들기",
+  "myLevelDefault": "내 과목",
+  "answer": "정답",
+  "explanation": "해설",
+  "noPhotoYetTitle": "{label} 사진이 아직 없어요",
+  "@noPhotoYetTitle": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "noPhotoYetBody": "책이나 답지의 {label}을(를) 찍어서 이 문제에 붙일까요?",
+  "@noPhotoYetBody": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "later": "나중에",
+  "shootLabel": "{label} 찍기",
+  "@shootLabel": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "movedToFolder": "\"{folder}\" 폴더로 옮겼어요.",
+  "@movedToFolder": {
+    "placeholders": {
+      "folder": {
+        "type": "String"
+      }
+    }
+  },
+  "hideOriginal": "원본 사진 접기",
+  "showOriginal": "원본 사진 보기",
+  "shootAnswerPhoto": "정답 사진 찍기",
+  "reshootAnswerPhoto": "정답 사진 다시 찍기",
+  "shootExplainPhoto": "해설 사진 찍기",
+  "reshootExplainPhoto": "해설 사진 다시 찍기",
+  "reorganizeAi": "AI로 다시 정리하기",
+  "usesOneCredit": "이용권 1회를 써요",
+  "moveToOtherFolder": "다른 폴더로 옮기기",
+  "deleteProblem": "이 문제 지우기",
+  "deleteConfirmTitle": "이 문제를 지울까요?",
+  "deleteConfirmBody": "지운 문제는 되돌릴 수 없어요.",
+  "delete": "지우기",
+  "deleted": "문제를 지웠어요.",
+  "organizeAllAi": "모두 AI로 정리하기",
+  "emptyFolder": "아직 문제가 없어요.\n문제를 찍고 이 과목을 고르면 여기에 쌓여요.",
+  "deleteEmptyFolder": "빈 폴더 지우기",
+  "writingSolution": "풀이 쓰는 중…",
+  "more": "더 보기",
+  "aiTranscribing": "AI가 문제를 깔끔하게 옮기는 중이에요…",
+  "organizeWithAi": "AI로 정리하기",
+  "pickSubject": "과목 정하기",
+  "notConfident": "사진이 흐리거나 잘려서 AI가 확신하지 못했어요.",
+  "noExplanationYet": "해설이 아직 없어요.",
+  "problemCount": "{count}문제",
+  "@problemCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
+}
