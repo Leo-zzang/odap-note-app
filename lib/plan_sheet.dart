@@ -17,6 +17,24 @@ Future<void> showPlanSheet(BuildContext context) {
   );
 }
 
+/// 프리미엄 한 달 등록 수를 다 썼을 때.
+Future<void> showMonthlyLimitDialog(BuildContext context) {
+  final t = context.l10n;
+  return showDialog<void>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: Text(t.monthlyLimitTitle),
+      content: Text(t.monthlyLimitBody(Plan.premiumMonthlyLimit)),
+      actions: [
+        FilledButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(MaterialLocalizations.of(context).okButtonLabel),
+        ),
+      ],
+    ),
+  );
+}
+
 /// 무료 하루 등록 수를 다 썼을 때: 안내하고 요금제 창을 열어요.
 Future<void> showFreeLimitDialog(BuildContext context) async {
   final t = context.l10n;
@@ -109,7 +127,7 @@ class _PlanSheetState extends State<_PlanSheet> {
                 title: t.planPremiumTitle,
                 selected: premium,
                 lines: [
-                  t.planPremiumUnlimitedLine,
+                  t.planPremiumMonthlyLine(Plan.premiumMonthlyLimit),
                   t.planPremiumLine1,
                   t.planPremiumLine2,
                   t.planPremiumLine3,

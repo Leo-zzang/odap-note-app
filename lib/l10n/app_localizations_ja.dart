@@ -341,9 +341,6 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get planPremiumUnlimitedLine => '問題の写真を無制限に登録';
-
-  @override
   String buyMonthly(String price) {
     return '月額 $price';
   }
@@ -406,4 +403,17 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get billingNothingToRestore => 'この Google アカウントにはプレミアムの購読がありません。';
+
+  @override
+  String planPremiumMonthlyLine(int count) {
+    return '1か月$count問まで登録（1日約10問）';
+  }
+
+  @override
+  String get monthlyLimitTitle => '今月の登録上限に達しました';
+
+  @override
+  String monthlyLimitBody(int count) {
+    return 'プレミアムは1か月$count問まで登録できます。来月1日にリセットされます。';
+  }
 }

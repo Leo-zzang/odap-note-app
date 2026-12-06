@@ -352,9 +352,6 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get planPremiumUnlimitedLine => 'Foto soal tanpa batas';
-
-  @override
   String buyMonthly(String price) {
     return '$price / bulan';
   }
@@ -420,4 +417,17 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get billingNothingToRestore =>
       'Tidak ada langganan Premium di akun Google ini.';
+
+  @override
+  String planPremiumMonthlyLine(int count) {
+    return 'Simpan hingga $count soal per bulan (sekitar 10 per hari)';
+  }
+
+  @override
+  String get monthlyLimitTitle => 'Jatah simpan bulan ini sudah habis';
+
+  @override
+  String monthlyLimitBody(int count) {
+    return 'Premium mencakup $count simpan per bulan. Akan diisi ulang tanggal 1 bulan depan.';
+  }
 }

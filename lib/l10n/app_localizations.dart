@@ -695,12 +695,6 @@ abstract class AppLocalizations {
   /// **'하루 {count}장까지 문제 등록'**
   String planFreeLimitLine(int count);
 
-  /// No description provided for @planPremiumUnlimitedLine.
-  ///
-  /// In ko, this message translates to:
-  /// **'문제 사진 등록 무제한'**
-  String get planPremiumUnlimitedLine;
-
   /// No description provided for @buyMonthly.
   ///
   /// In ko, this message translates to:
@@ -808,6 +802,24 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'이 구글 계정에는 프리미엄 구독이 없어요.'**
   String get billingNothingToRestore;
+
+  /// No description provided for @planPremiumMonthlyLine.
+  ///
+  /// In ko, this message translates to:
+  /// **'한 달 {count}장까지 문제 등록 (하루 10장꼴)'**
+  String planPremiumMonthlyLine(int count);
+
+  /// No description provided for @monthlyLimitTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'이번 달 등록을 다 썼어요'**
+  String get monthlyLimitTitle;
+
+  /// No description provided for @monthlyLimitBody.
+  ///
+  /// In ko, this message translates to:
+  /// **'프리미엄은 한 달 {count}장까지 등록할 수 있어요. 다음 달 1일에 다시 채워져요.'**
+  String monthlyLimitBody(int count);
 }
 
 class _AppLocalizationsDelegate

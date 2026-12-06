@@ -3,9 +3,12 @@
  *
  * 1) analyzeProblem (저장할 때, 무료): 싼 모델(Haiku)이 사진에서 문제를 옮겨 적고
  *    학년·과목·단원·난이도를 분류해요. 하루 횟수 제한만 있어요.
- * 2) explainProblem (학생이 [정답]/[해설]을 누를 때, 이용권 1회):
+ * 2) explainProblem (학생이 [정답]/[해설]을 누를 때, 이용권 1회 / 프리미엄은 차감 없음):
  *    난이도에 맞는 모델로 정답·해설을 만들어요.
- *      쉬움 → Haiku, 보통 → Sonnet, 어려움 → Opus.
+ *      쉬움·보통 → Haiku, 어려움 → Sonnet (한 사람당 한 달 예산 안에서만).
+ * 3) verifySubscription: 구글 플레이 구독 영수증 확인.
+ *
+ * 한 사람당 한 달 등록 300장, 해설 300회, 실제 AI 비용을 users/{uid}.usage 에 기록해요.
  *    사진은 그림이 있는 문제만 보내고, 나머지는 글자만 보내요.
  *    같은 문제의 해설은 저장해 두었다가 다시 쓰고, 그때는 이용권을 쓰지 않아요.
  *
@@ -28,6 +31,24 @@ const anthropicKey = defineSecret("ANTHROPIC_API_KEY");
 const FREE_CREDITS = 20; // 테스트 기간: 넉넉하게. 출시 전 3회로 되돌리기
 /** 무료 정리(분류)는 하루 이만큼까지 */
 const DAILY_ORGANIZE_LIMIT = 60;
+
+// ───────────── 한 사람이 한 달에 쓰는 AI 비용 상한 (이익 지키기) ─────────────
+// 프리미엄 실수령: 월 4,900원 → 구글 수수료 15% 빼면 약 4,165원,
+//                 연 39,000원 → 한 달 약 2,762원 (더 빡빡한 쪽 기준으로 설계).
+// 한 달 300장을 모두 등록하고 모두 해설을 눌러도 아래 상한 안에서 끝나요.
+/** 한 달 등록(AI 정리) 상한 */
+const MONTHLY_REGISTER_LIMIT = 300;
+/** 한 달 AI 해설 상한 (같은 문제의 저장된 해설은 세지 않아요) */
+const MONTHLY_EXPLAIN_LIMIT = 300;
+/** 어려운 문제에 Sonnet을 쓰는 한 달 예산(달러). 넘으면 그 달은 Haiku로만 해설해요. */
+const MONTHLY_ADVANCED_BUDGET_USD = 0.6;
+
+/** 모델별 가격 (달러 / 100만 토큰) */
+const PRICE: Record<string, { in: number; out: number }> = {
+  "claude-haiku-5-5": { in: 0.1, out: 0.5 },
+  "claude-sonnet-5-5": { in: 2, out: 10 },
+  "claude-opus-5-5": { in: 4, out: 20 },
+};
 
 const HAIKU = "claude-haiku-5-5";
 const SONNET = "claude-sonnet-5-5";
@@ -109,6 +130,20 @@ const MSG = {
     vi: "Bạn đã dùng hết lượt phân loại hôm nay. Vui lòng thử lại vào ngày mai.",
     id: "Batas pengaturan soal hari ini sudah habis. Coba lagi besok.",
   },
+  monthlyRegisters: {
+    ko: "이번 달 등록할 수 있는 300장을 다 썼어요. 다음 달 1일에 다시 채워져요.",
+    en: "You've used this month's 300 saves. They reset on the 1st of next month.",
+    ja: "今月の登録上限300問に達しました。来月1日にリセットされます。",
+    vi: "Bạn đã dùng hết 300 lượt lưu của tháng này. Lượt sẽ được làm mới vào ngày 1 tháng sau.",
+    id: "Jatah 300 simpan bulan ini sudah habis. Akan diisi ulang tanggal 1 bulan depan.",
+  },
+  monthlyExplains: {
+    ko: "이번 달 AI 해설 300회를 다 썼어요. 다음 달 1일에 다시 채워져요.",
+    en: "You've used this month's 300 AI explanations. They reset on the 1st of next month.",
+    ja: "今月のAI解説300回を使い切りました。来月1日にリセットされます。",
+    vi: "Bạn đã dùng hết 300 lượt giải thích AI của tháng này. Lượt sẽ được làm mới vào ngày 1 tháng sau.",
+    id: "Jatah 300 penjelasan AI bulan ini sudah habis. Akan diisi ulang tanggal 1 bulan depan.",
+  },
   noCredits: {
     ko: "무료 AI 해설 횟수를 다 썼어요. 프리미엄을 구독하면 무제한으로 쓸 수 있어요.",
     en: "You've used all free AI explanations. Subscribe to Premium for unlimited use.",
@@ -148,6 +183,8 @@ async function callJson<T>(
     content: Block[];
     maxTokens: number;
     lang: Lang;
+    /** 이 호출의 실제 비용(달러)을 여기에 더해요. */
+    meter?: { usd: number };
   },
 ): Promise<T> {
   const base = {
@@ -170,6 +207,14 @@ async function callJson<T>(
           betas: ["server-side-fallback-2026-07-01"],
           fallbacks: "default",
         });
+  if (opts.meter) {
+    // 대체 모델로 처리됐어도 보수적으로 요청한 모델 가격으로 계산해요.
+    const p = PRICE[opts.model] ?? PRICE[OPUS];
+    const u = response.usage;
+    const input =
+      (u.input_tokens ?? 0) + (u.cache_creation_input_tokens ?? 0) * 1.25 + (u.cache_read_input_tokens ?? 0) * 0.1;
+    opts.meter.usd += (input * p.in + (u.output_tokens ?? 0) * p.out) / 1_000_000;
+  }
   if (response.stop_reason === "refusal") {
     throw new HttpsError("failed-precondition", msg("refusal", opts.lang));
   }
@@ -307,6 +352,62 @@ async function countOrganize(uid: string, lang: Lang): Promise<void> {
   });
 }
 
+/** 한국 시간 기준 이번 달 (예: 2026-12) */
+function thisMonth(): string {
+  return new Date(Date.now() + 9 * 3600_000).toISOString().slice(0, 7);
+}
+
+interface MonthUsage {
+  registers: number;
+  explains: number;
+  costUsd: number;
+  advancedUsd: number;
+}
+
+function monthUsage(snap: FirebaseFirestore.DocumentSnapshot): MonthUsage {
+  const m = snap.exists ? snap.get("usage") : undefined;
+  const num = (v: unknown) => (typeof v === "number" ? v : 0);
+  if (!m || m.month !== thisMonth()) return { registers: 0, explains: 0, costUsd: 0, advancedUsd: 0 };
+  return { registers: num(m.registers), explains: num(m.explains), costUsd: num(m.costUsd), advancedUsd: num(m.advancedUsd) };
+}
+
+/** 이번 달 사용량을 늘려요. limit을 주면 넘을 때 거절해요. */
+async function bumpMonth(
+  uid: string,
+  key: "registers" | "explains",
+  limit: number,
+  lang: Lang,
+): Promise<MonthUsage> {
+  const ref = db.collection("users").doc(uid);
+  return db.runTransaction(async (tx) => {
+    const snap = await tx.get(ref);
+    const u = monthUsage(snap);
+    if (u[key] >= limit) {
+      throw new HttpsError("resource-exhausted", msg(key === "registers" ? "monthlyRegisters" : "monthlyExplains", lang));
+    }
+    u[key] += 1;
+    tx.set(ref, { usage: { month: thisMonth(), ...u } }, { merge: true });
+    return u;
+  });
+}
+
+/** 실제로 쓴 AI 비용을 기록해요 (실패해도 사용자에게는 영향 없어요). */
+async function addCost(uid: string, usd: number, advancedUsd = 0): Promise<void> {
+  if (usd <= 0) return;
+  const ref = db.collection("users").doc(uid);
+  try {
+    await db.runTransaction(async (tx) => {
+      const snap = await tx.get(ref);
+      const u = monthUsage(snap);
+      u.costUsd += usd;
+      u.advancedUsd += advancedUsd;
+      tx.set(ref, { usage: { month: thisMonth(), ...u } }, { merge: true });
+    });
+  } catch (err) {
+    console.warn("cost log failed", err);
+  }
+}
+
 export const analyzeProblem = onCall(
   { secrets: [anthropicKey], region: "asia-northeast3", timeoutSeconds: 180, memory: "512MiB" },
   async (request): Promise<OrganizeResult> => {
@@ -320,6 +421,8 @@ export const analyzeProblem = onCall(
     }
 
     await countOrganize(uid, lang);
+    await bumpMonth(uid, "registers", MONTHLY_REGISTER_LIMIT, lang);
+    const meter = { usd: 0 };
     const client = new Anthropic({ apiKey: anthropicKey.value() });
     const content: Block[] = [
       jpeg(data.imageBase64),
@@ -343,18 +446,21 @@ export const analyzeProblem = onCall(
     ];
 
     try {
-      // 먼저 싼 Haiku로. 옮겨 적기에 자신이 없다고 하면 Sonnet으로 한 번 더.
+      // 싼 Haiku로만 해요 (장당 약 2원). 옮겨 적기에 자신이 없다고 하면
+      // Haiku가 더 꼼꼼하게(effort high) 한 번 더 봐요. 비싼 모델로 넘기지 않아요.
       const schema = organizeSchemaFor(lang);
       const system = organizeSystemFor(lang);
       const first = await callJson<OrganizeResult>(client, {
-        model: HAIKU, effort: "medium", schema, system, content, maxTokens: 8000, lang,
+        model: HAIKU, effort: "medium", schema, system, content, maxTokens: 8000, lang, meter,
       });
       if (first.confident) return first;
       return await callJson<OrganizeResult>(client, {
-        model: SONNET, effort: "medium", schema, system, content, maxTokens: 8000, lang,
+        model: HAIKU, effort: "high", schema, system, content, maxTokens: 8000, lang, meter,
       });
     } catch (err) {
       throw toHttpsError(err, "정리하", lang);
+    } finally {
+      await addCost(uid, meter.usd);
     }
   },
 );
@@ -425,11 +531,15 @@ function explainSystemFor(lang: Lang): string {
   );
 }
 
-/** 난이도에 맞는 모델 고르기 */
-function pickModel(d?: Difficulty): { model: string; effort: "low" | "medium" | "high" } {
-  if (d === "easy") return { model: HAIKU, effort: "high" };
-  if (d === "hard") return { model: OPUS, effort: "high" };
-  return { model: SONNET, effort: "medium" };
+/**
+ * 해설 모델 고르기 (비용 기준).
+ * - 쉬움·보통: Haiku (꼼꼼하게, 해설 1개 약 3원)
+ * - 어려움: 이번 달 Sonnet 예산이 남아 있으면 Sonnet(해설 1개 약 30~60원), 다 쓰면 Haiku
+ * Opus는 쓰지 않아요.
+ */
+function pickModel(d: Difficulty | undefined, advancedUsd: number): { model: string; effort: "low" | "medium" | "high" } {
+  if (d === "hard" && advancedUsd < MONTHLY_ADVANCED_BUDGET_USD) return { model: SONNET, effort: "medium" };
+  return { model: HAIKU, effort: "high" };
 }
 
 /** 프리미엄 구독 중이면 null (이용권을 쓰지 않아요), 아니면 남은 이용권 수 */
@@ -491,7 +601,10 @@ export const explainProblem = onCall(
       }
     }
 
+    const usage = await bumpMonth(uid, "explains", MONTHLY_EXPLAIN_LIMIT, lang);
     const creditsLeft = await useCredit(uid, lang);
+    const meter = { usd: 0 };
+    const { model, effort } = pickModel(data.difficulty, usage.advancedUsd);
     const client = new Anthropic({ apiKey: anthropicKey.value() });
     const marks = ["①", "②", "③", "④", "⑤", "⑥", "⑦", "⑧", "⑨", "⑩"];
     const problemText =
@@ -499,10 +612,9 @@ export const explainProblem = onCall(
       (choices.length ? "\n\n" + choices.map((c, i) => `${marks[i]} ${c}`).join("\n") : "");
 
     try {
-      const { model, effort } = pickModel(data.difficulty);
       const result = await callJson<Explanation>(client, {
         model, effort, schema: explainSchemaFor(lang), system: explainSystemFor(lang),
-        maxTokens: 16000, lang,
+        maxTokens: 16000, lang, meter,
         content: [
           ...(data.imageBase64 ? [jpeg(data.imageBase64)] : []),
           {
@@ -523,6 +635,8 @@ export const explainProblem = onCall(
     } catch (err) {
       if (creditsLeft !== null) await refundCredit(uid);
       throw toHttpsError(err, "해설을 만들", lang);
+    } finally {
+      await addCost(uid, meter.usd, model === SONNET ? meter.usd : 0);
     }
   },
 );

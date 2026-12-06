@@ -218,7 +218,6 @@
       }
     }
   },
-  "planPremiumUnlimitedLine": "문제 사진 등록 무제한",
   "buyMonthly": "1개월 {price}",
   "@buyMonthly": {
     "placeholders": {
@@ -264,5 +263,22 @@
   "billingPending": "결제를 처리하고 있어요. 끝나면 프리미엄이 켜져요.",
   "billingThanks": "프리미엄이 시작됐어요. 고마워요!",
   "billingRestored": "프리미엄 구독을 되찾았어요.",
-  "billingNothingToRestore": "이 구글 계정에는 프리미엄 구독이 없어요."
+  "billingNothingToRestore": "이 구글 계정에는 프리미엄 구독이 없어요.",
+  "planPremiumMonthlyLine": "한 달 {count}장까지 문제 등록 (하루 10장꼴)",
+  "@planPremiumMonthlyLine": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "monthlyLimitTitle": "이번 달 등록을 다 썼어요",
+  "monthlyLimitBody": "프리미엄은 한 달 {count}장까지 등록할 수 있어요. 다음 달 1일에 다시 채워져요.",
+  "@monthlyLimitBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

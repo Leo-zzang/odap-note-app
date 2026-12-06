@@ -99,7 +99,6 @@
   "noExplanationYet": "Chưa có lời giải.",
   "problemCount": "{count} bài",
   "planFreeLimitLine": "Lưu tối đa {count} bài mỗi ngày",
-  "planPremiumUnlimitedLine": "Lưu ảnh bài tập không giới hạn",
   "buyMonthly": "{price} / tháng",
   "buyYearly": "{price} / năm",
   "yearlySave": "Tiết kiệm nhất",
@@ -117,5 +116,8 @@
   "billingPending": "Đang xử lý thanh toán. Premium sẽ bật khi xong.",
   "billingThanks": "Premium đã bật. Cảm ơn bạn!",
   "billingRestored": "Đã khôi phục gói Premium.",
-  "billingNothingToRestore": "Không tìm thấy gói Premium trên tài khoản Google này."
+  "billingNothingToRestore": "Không tìm thấy gói Premium trên tài khoản Google này.",
+  "planPremiumMonthlyLine": "Lưu tối đa {count} bài mỗi tháng (khoảng 10 bài/ngày)",
+  "monthlyLimitTitle": "Bạn đã dùng hết lượt lưu tháng này",
+  "monthlyLimitBody": "Premium cho phép lưu {count} bài mỗi tháng. Lượt sẽ được làm mới vào ngày 1 tháng sau."
 }

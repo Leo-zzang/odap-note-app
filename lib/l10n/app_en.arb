@@ -99,7 +99,6 @@
   "noExplanationYet": "No explanation yet.",
   "problemCount": "{count, plural, =1{1 problem} other{{count} problems}}",
   "planFreeLimitLine": "Save up to {count} problems a day",
-  "planPremiumUnlimitedLine": "Unlimited problem photos",
   "buyMonthly": "{price} / month",
   "buyYearly": "{price} / year",
   "yearlySave": "Best value",
@@ -117,5 +116,8 @@
   "billingPending": "Your payment is processing. Premium turns on when it's done.",
   "billingThanks": "Premium is on. Thank you!",
   "billingRestored": "Your Premium subscription is restored.",
-  "billingNothingToRestore": "No Premium subscription found on this Google account."
+  "billingNothingToRestore": "No Premium subscription found on this Google account.",
+  "planPremiumMonthlyLine": "Save up to {count} problems a month (about 10 a day)",
+  "monthlyLimitTitle": "You've used this month's saves",
+  "monthlyLimitBody": "Premium includes {count} saves a month. They reset on the 1st of next month."
 }

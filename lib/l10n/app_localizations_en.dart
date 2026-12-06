@@ -356,9 +356,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get planPremiumUnlimitedLine => 'Unlimited problem photos';
-
-  @override
   String buyMonthly(String price) {
     return '$price / month';
   }
@@ -423,4 +420,17 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get billingNothingToRestore =>
       'No Premium subscription found on this Google account.';
+
+  @override
+  String planPremiumMonthlyLine(int count) {
+    return 'Save up to $count problems a month (about 10 a day)';
+  }
+
+  @override
+  String get monthlyLimitTitle => 'You\'ve used this month\'s saves';
+
+  @override
+  String monthlyLimitBody(int count) {
+    return 'Premium includes $count saves a month. They reset on the 1st of next month.';
+  }
 }

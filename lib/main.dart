@@ -61,18 +61,21 @@ class _HomeScreenState extends State<HomeScreen> {
 
   /// 카메라 → 사각형 → 저장 → AI가 뒤에서 학년·과목 폴더로 정리.
   Future<void> _takePhoto() async {
-    // 무료 버전은 하루 등록 수에 제한이 있어요.
-    if (!Plan.instance.premium.value) {
-      final today = DateTime.now();
-      final count = (await _store.load())
-          .where(
-            (n) =>
-                n.createdAt.year == today.year &&
-                n.createdAt.month == today.month &&
-                n.createdAt.day == today.day,
-          )
+    // 무료는 하루 5장, 프리미엄은 한 달 300장까지 (서버도 같은 값으로 막아요).
+    final now = DateTime.now();
+    final notes = await _store.load();
+    bool sameMonth(Note n) =>
+        n.createdAt.year == now.year && n.createdAt.month == now.month;
+    if (Plan.instance.premium.value) {
+      if (notes.where(sameMonth).length >= Plan.premiumMonthlyLimit) {
+        if (mounted) await showMonthlyLimitDialog(context);
+        return;
+      }
+    } else {
+      final today = notes
+          .where((n) => sameMonth(n) && n.createdAt.day == now.day)
           .length;
-      if (count >= Plan.freeDailyLimit) {
+      if (today >= Plan.freeDailyLimit) {
         if (mounted) await showFreeLimitDialog(context);
         return;
       }

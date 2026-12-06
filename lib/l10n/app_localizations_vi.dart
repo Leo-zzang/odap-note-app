@@ -346,9 +346,6 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get planPremiumUnlimitedLine => 'Lưu ảnh bài tập không giới hạn';
-
-  @override
   String buyMonthly(String price) {
     return '$price / tháng';
   }
@@ -413,4 +410,17 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get billingNothingToRestore =>
       'Không tìm thấy gói Premium trên tài khoản Google này.';
+
+  @override
+  String planPremiumMonthlyLine(int count) {
+    return 'Lưu tối đa $count bài mỗi tháng (khoảng 10 bài/ngày)';
+  }
+
+  @override
+  String get monthlyLimitTitle => 'Bạn đã dùng hết lượt lưu tháng này';
+
+  @override
+  String monthlyLimitBody(int count) {
+    return 'Premium cho phép lưu $count bài mỗi tháng. Lượt sẽ được làm mới vào ngày 1 tháng sau.';
+  }
 }

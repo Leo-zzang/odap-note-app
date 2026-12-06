@@ -342,9 +342,6 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get planPremiumUnlimitedLine => '문제 사진 등록 무제한';
-
-  @override
   String buyMonthly(String price) {
     return '1개월 $price';
   }
@@ -407,4 +404,17 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get billingNothingToRestore => '이 구글 계정에는 프리미엄 구독이 없어요.';
+
+  @override
+  String planPremiumMonthlyLine(int count) {
+    return '한 달 $count장까지 문제 등록 (하루 10장꼴)';
+  }
+
+  @override
+  String get monthlyLimitTitle => '이번 달 등록을 다 썼어요';
+
+  @override
+  String monthlyLimitBody(int count) {
+    return '프리미엄은 한 달 $count장까지 등록할 수 있어요. 다음 달 1일에 다시 채워져요.';
+  }
 }
