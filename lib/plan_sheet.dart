@@ -131,6 +131,7 @@ class _PlanSheetState extends State<_PlanSheet> {
                   t.planPremiumLine1,
                   t.planPremiumLine2,
                   t.planPremiumLine3,
+                  t.planPremiumLine4,
                 ],
               ),
               const SizedBox(height: 16),

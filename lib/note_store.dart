@@ -48,6 +48,9 @@ class Note {
   String? answerImagePath;
   String? explainImagePath;
 
+  /// 유사문제 (기본 3문제 + 또 틀리면 쉬운 문제 2개, 최대 5문제).
+  List<SimilarProblem> similar = [];
+
   bool get isOrganized => subject != null;
 
   /// 정답·해설 결과만 채워요.
@@ -91,6 +94,7 @@ class Note {
     'confident': confident,
     'answerImagePath': answerImagePath,
     'explainImagePath': explainImagePath,
+    'similar': similar.map((p) => p.toJson()).toList(),
   };
 
   factory Note.fromJson(Map<String, dynamic> json) => Note(
@@ -102,7 +106,11 @@ class Note {
   )
     ..apply(json)
     ..answerImagePath = json['answerImagePath'] as String?
-    ..explainImagePath = json['explainImagePath'] as String?;
+    ..explainImagePath = json['explainImagePath'] as String?
+    ..similar = [
+      for (final p in (json['similar'] as List?) ?? const [])
+        SimilarProblem.fromJson(Map<String, dynamic>.from(p as Map)),
+    ];
 
   /// 저장된 값이나 AI 결과(같은 이름의 키)를 채워 넣어요.
   void apply(Map<String, dynamic> d) {
@@ -274,4 +282,58 @@ class NoteStore {
       } catch (_) {}
     }
   }
+}
+
+/// AI가 만든 유사문제 하나와 학생이 푼 결과.
+class SimilarProblem {
+  SimilarProblem({
+    required this.kind,
+    required this.stem,
+    required this.choices,
+    required this.answerIndex,
+    required this.answer,
+    required this.explanation,
+    this.picked,
+    this.correct,
+  });
+
+  /// twin(숫자만 바꾼 쌍둥이) | variant(조건 바꾼 문제) | harder(한 단계 어려운) | easier(쉬운 문제)
+  final String kind;
+  final String stem;
+  final List<String> choices;
+
+  /// 객관식이면 정답 보기 번호(0부터), 주관식이면 -1.
+  final int answerIndex;
+  final String answer;
+  final String explanation;
+
+  /// 학생이 고른 보기 (객관식).
+  int? picked;
+
+  /// 맞았는지 (null이면 아직 안 풂).
+  bool? correct;
+
+  bool get multipleChoice => answerIndex >= 0 && choices.length >= 2;
+
+  factory SimilarProblem.fromJson(Map<String, dynamic> j) => SimilarProblem(
+    kind: j['kind'] as String? ?? 'twin',
+    stem: j['stem'] as String? ?? '',
+    choices: ((j['choices'] as List?) ?? const []).cast<String>(),
+    answerIndex: (j['answerIndex'] as num?)?.toInt() ?? -1,
+    answer: j['answer'] as String? ?? '',
+    explanation: j['explanation'] as String? ?? '',
+    picked: (j['picked'] as num?)?.toInt(),
+    correct: j['correct'] as bool?,
+  );
+
+  Map<String, dynamic> toJson() => {
+    'kind': kind,
+    'stem': stem,
+    'choices': choices,
+    'answerIndex': answerIndex,
+    'answer': answer,
+    'explanation': explanation,
+    'picked': picked,
+    'correct': correct,
+  };
 }

@@ -433,4 +433,87 @@ class AppLocalizationsEn extends AppLocalizations {
   String monthlyLimitBody(int count) {
     return 'Premium includes $count saves a month. They reset on the 1st of next month.';
   }
+
+  @override
+  String get similarButton => 'Similar';
+
+  @override
+  String get similarTitle => 'Similar problems';
+
+  @override
+  String get similarMaking => 'AI is writing 3 similar problems…';
+
+  @override
+  String get similarMakingEasy => 'AI is writing 2 easier problems…';
+
+  @override
+  String get similarError => 'Couldn\'t make similar problems.';
+
+  @override
+  String get similarOriginal => 'The problem I got wrong';
+
+  @override
+  String get similarKindTwin => 'Same problem, new numbers';
+
+  @override
+  String get similarKindVariant => 'Changed conditions';
+
+  @override
+  String get similarKindHarder => 'One step harder';
+
+  @override
+  String get similarKindEasier => 'Easier problem';
+
+  @override
+  String get similarShowAnswer => 'Show answer';
+
+  @override
+  String get similarIGotIt => 'I got it right';
+
+  @override
+  String get similarIMissed => 'I got it wrong';
+
+  @override
+  String get similarCorrect => 'Correct!';
+
+  @override
+  String get similarWrong => 'Not quite. Read the solution.';
+
+  @override
+  String get similarAllCorrect => 'All correct! You\'ve got this concept.';
+
+  @override
+  String get similarSomeWrong =>
+      'You missed one. Want 2 easier problems to rebuild it?';
+
+  @override
+  String get similarMoreEasy => 'Try 2 easier problems';
+
+  @override
+  String get similarFinished =>
+      'Done! Read the solutions once more, then retry the original problem.';
+
+  @override
+  String get similarRestart => 'Start over';
+
+  @override
+  String get similarRetry => 'Try again';
+
+  @override
+  String get similarPremiumTitle => 'Similar problems are a Premium feature';
+
+  @override
+  String get similarPremiumBody =>
+      'For each problem you miss, AI writes 3 similar problems, plus 2 easier ones if you miss again.';
+
+  @override
+  String get similarSeePlans => 'See plans';
+
+  @override
+  String get similarNeedsAi =>
+      'Only AI-organized problems can get similar problems. Use \'Re-sort with AI\' in the … menu first.';
+
+  @override
+  String get planPremiumLine4 =>
+      '3 AI similar problems per mistake (+2 easier if you miss again)';
 }

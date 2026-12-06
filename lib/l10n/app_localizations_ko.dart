@@ -417,4 +417,84 @@ class AppLocalizationsKo extends AppLocalizations {
   String monthlyLimitBody(int count) {
     return '프리미엄은 한 달 $count장까지 등록할 수 있어요. 다음 달 1일에 다시 채워져요.';
   }
+
+  @override
+  String get similarButton => '유사문제';
+
+  @override
+  String get similarTitle => '유사문제 풀기';
+
+  @override
+  String get similarMaking => 'AI가 비슷한 문제 3개를 만들고 있어요…';
+
+  @override
+  String get similarMakingEasy => 'AI가 쉬운 문제 2개를 만들고 있어요…';
+
+  @override
+  String get similarError => '유사문제를 만들지 못했어요.';
+
+  @override
+  String get similarOriginal => '내가 틀린 문제';
+
+  @override
+  String get similarKindTwin => '숫자만 바꾼 쌍둥이 문제';
+
+  @override
+  String get similarKindVariant => '조건을 바꾼 문제';
+
+  @override
+  String get similarKindHarder => '한 단계 어려운 문제';
+
+  @override
+  String get similarKindEasier => '쉬운 문제';
+
+  @override
+  String get similarShowAnswer => '정답 보기';
+
+  @override
+  String get similarIGotIt => '맞았어요';
+
+  @override
+  String get similarIMissed => '틀렸어요';
+
+  @override
+  String get similarCorrect => '정답이에요!';
+
+  @override
+  String get similarWrong => '아쉬워요. 풀이를 읽어 보세요.';
+
+  @override
+  String get similarAllCorrect => '모두 맞혔어요! 이 개념은 이제 내 거예요.';
+
+  @override
+  String get similarSomeWrong => '또 틀린 문제가 있어요. 쉬운 문제 2개로 다시 잡아 볼까요?';
+
+  @override
+  String get similarMoreEasy => '쉬운 문제 2개 더 풀기';
+
+  @override
+  String get similarFinished => '끝까지 풀었어요. 해설을 한 번 더 읽고, 내가 틀린 문제를 다시 풀어 보세요.';
+
+  @override
+  String get similarRestart => '처음부터 다시 풀기';
+
+  @override
+  String get similarRetry => '다시 시도';
+
+  @override
+  String get similarPremiumTitle => '유사문제는 프리미엄 기능이에요';
+
+  @override
+  String get similarPremiumBody =>
+      '틀린 문제마다 AI가 비슷한 문제 3개를 만들어 줘요. 또 틀리면 쉬운 문제 2개를 더 줘요.';
+
+  @override
+  String get similarSeePlans => '요금제 보기';
+
+  @override
+  String get similarNeedsAi =>
+      'AI로 정리한 문제만 유사문제를 만들 수 있어요. … 메뉴에서 \'AI로 다시 정리하기\'를 먼저 눌러 주세요.';
+
+  @override
+  String get planPremiumLine4 => '틀린 문제마다 AI 유사문제 3개 (또 틀리면 쉬운 문제 2개 더)';
 }

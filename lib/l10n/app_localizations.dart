@@ -820,6 +820,162 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'프리미엄은 한 달 {count}장까지 등록할 수 있어요. 다음 달 1일에 다시 채워져요.'**
   String monthlyLimitBody(int count);
+
+  /// No description provided for @similarButton.
+  ///
+  /// In ko, this message translates to:
+  /// **'유사문제'**
+  String get similarButton;
+
+  /// No description provided for @similarTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'유사문제 풀기'**
+  String get similarTitle;
+
+  /// No description provided for @similarMaking.
+  ///
+  /// In ko, this message translates to:
+  /// **'AI가 비슷한 문제 3개를 만들고 있어요…'**
+  String get similarMaking;
+
+  /// No description provided for @similarMakingEasy.
+  ///
+  /// In ko, this message translates to:
+  /// **'AI가 쉬운 문제 2개를 만들고 있어요…'**
+  String get similarMakingEasy;
+
+  /// No description provided for @similarError.
+  ///
+  /// In ko, this message translates to:
+  /// **'유사문제를 만들지 못했어요.'**
+  String get similarError;
+
+  /// No description provided for @similarOriginal.
+  ///
+  /// In ko, this message translates to:
+  /// **'내가 틀린 문제'**
+  String get similarOriginal;
+
+  /// No description provided for @similarKindTwin.
+  ///
+  /// In ko, this message translates to:
+  /// **'숫자만 바꾼 쌍둥이 문제'**
+  String get similarKindTwin;
+
+  /// No description provided for @similarKindVariant.
+  ///
+  /// In ko, this message translates to:
+  /// **'조건을 바꾼 문제'**
+  String get similarKindVariant;
+
+  /// No description provided for @similarKindHarder.
+  ///
+  /// In ko, this message translates to:
+  /// **'한 단계 어려운 문제'**
+  String get similarKindHarder;
+
+  /// No description provided for @similarKindEasier.
+  ///
+  /// In ko, this message translates to:
+  /// **'쉬운 문제'**
+  String get similarKindEasier;
+
+  /// No description provided for @similarShowAnswer.
+  ///
+  /// In ko, this message translates to:
+  /// **'정답 보기'**
+  String get similarShowAnswer;
+
+  /// No description provided for @similarIGotIt.
+  ///
+  /// In ko, this message translates to:
+  /// **'맞았어요'**
+  String get similarIGotIt;
+
+  /// No description provided for @similarIMissed.
+  ///
+  /// In ko, this message translates to:
+  /// **'틀렸어요'**
+  String get similarIMissed;
+
+  /// No description provided for @similarCorrect.
+  ///
+  /// In ko, this message translates to:
+  /// **'정답이에요!'**
+  String get similarCorrect;
+
+  /// No description provided for @similarWrong.
+  ///
+  /// In ko, this message translates to:
+  /// **'아쉬워요. 풀이를 읽어 보세요.'**
+  String get similarWrong;
+
+  /// No description provided for @similarAllCorrect.
+  ///
+  /// In ko, this message translates to:
+  /// **'모두 맞혔어요! 이 개념은 이제 내 거예요.'**
+  String get similarAllCorrect;
+
+  /// No description provided for @similarSomeWrong.
+  ///
+  /// In ko, this message translates to:
+  /// **'또 틀린 문제가 있어요. 쉬운 문제 2개로 다시 잡아 볼까요?'**
+  String get similarSomeWrong;
+
+  /// No description provided for @similarMoreEasy.
+  ///
+  /// In ko, this message translates to:
+  /// **'쉬운 문제 2개 더 풀기'**
+  String get similarMoreEasy;
+
+  /// No description provided for @similarFinished.
+  ///
+  /// In ko, this message translates to:
+  /// **'끝까지 풀었어요. 해설을 한 번 더 읽고, 내가 틀린 문제를 다시 풀어 보세요.'**
+  String get similarFinished;
+
+  /// No description provided for @similarRestart.
+  ///
+  /// In ko, this message translates to:
+  /// **'처음부터 다시 풀기'**
+  String get similarRestart;
+
+  /// No description provided for @similarRetry.
+  ///
+  /// In ko, this message translates to:
+  /// **'다시 시도'**
+  String get similarRetry;
+
+  /// No description provided for @similarPremiumTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'유사문제는 프리미엄 기능이에요'**
+  String get similarPremiumTitle;
+
+  /// No description provided for @similarPremiumBody.
+  ///
+  /// In ko, this message translates to:
+  /// **'틀린 문제마다 AI가 비슷한 문제 3개를 만들어 줘요. 또 틀리면 쉬운 문제 2개를 더 줘요.'**
+  String get similarPremiumBody;
+
+  /// No description provided for @similarSeePlans.
+  ///
+  /// In ko, this message translates to:
+  /// **'요금제 보기'**
+  String get similarSeePlans;
+
+  /// No description provided for @similarNeedsAi.
+  ///
+  /// In ko, this message translates to:
+  /// **'AI로 정리한 문제만 유사문제를 만들 수 있어요. … 메뉴에서 \'AI로 다시 정리하기\'를 먼저 눌러 주세요.'**
+  String get similarNeedsAi;
+
+  /// No description provided for @planPremiumLine4.
+  ///
+  /// In ko, this message translates to:
+  /// **'틀린 문제마다 AI 유사문제 3개 (또 틀리면 쉬운 문제 2개 더)'**
+  String get planPremiumLine4;
 }
 
 class _AppLocalizationsDelegate

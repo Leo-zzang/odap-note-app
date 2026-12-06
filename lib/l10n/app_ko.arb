@@ -280,5 +280,31 @@
         "type": "int"
       }
     }
-  }
+  },
+  "similarButton": "유사문제",
+  "similarTitle": "유사문제 풀기",
+  "similarMaking": "AI가 비슷한 문제 3개를 만들고 있어요…",
+  "similarMakingEasy": "AI가 쉬운 문제 2개를 만들고 있어요…",
+  "similarError": "유사문제를 만들지 못했어요.",
+  "similarOriginal": "내가 틀린 문제",
+  "similarKindTwin": "숫자만 바꾼 쌍둥이 문제",
+  "similarKindVariant": "조건을 바꾼 문제",
+  "similarKindHarder": "한 단계 어려운 문제",
+  "similarKindEasier": "쉬운 문제",
+  "similarShowAnswer": "정답 보기",
+  "similarIGotIt": "맞았어요",
+  "similarIMissed": "틀렸어요",
+  "similarCorrect": "정답이에요!",
+  "similarWrong": "아쉬워요. 풀이를 읽어 보세요.",
+  "similarAllCorrect": "모두 맞혔어요! 이 개념은 이제 내 거예요.",
+  "similarSomeWrong": "또 틀린 문제가 있어요. 쉬운 문제 2개로 다시 잡아 볼까요?",
+  "similarMoreEasy": "쉬운 문제 2개 더 풀기",
+  "similarFinished": "끝까지 풀었어요. 해설을 한 번 더 읽고, 내가 틀린 문제를 다시 풀어 보세요.",
+  "similarRestart": "처음부터 다시 풀기",
+  "similarRetry": "다시 시도",
+  "similarPremiumTitle": "유사문제는 프리미엄 기능이에요",
+  "similarPremiumBody": "틀린 문제마다 AI가 비슷한 문제 3개를 만들어 줘요. 또 틀리면 쉬운 문제 2개를 더 줘요.",
+  "similarSeePlans": "요금제 보기",
+  "similarNeedsAi": "AI로 정리한 문제만 유사문제를 만들 수 있어요. … 메뉴에서 'AI로 다시 정리하기'를 먼저 눌러 주세요.",
+  "planPremiumLine4": "틀린 문제마다 AI 유사문제 3개 (또 틀리면 쉬운 문제 2개 더)"
 }
