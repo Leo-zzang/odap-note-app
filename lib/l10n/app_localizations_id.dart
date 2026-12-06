@@ -1,0 +1,366 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Indonesian (`id`).
+class AppLocalizationsId extends AppLocalizations {
+  AppLocalizationsId([String locale = 'id']) : super(locale);
+
+  @override
+  String get appTitle => 'Catatan Salah';
+
+  @override
+  String get askSubjectTitle => 'Simpan ke mata pelajaran apa?';
+
+  @override
+  String get savedPickSubjectLater =>
+      'Tersimpan. Mata pelajaran bisa dipilih nanti di \"Belum diatur\".';
+
+  @override
+  String savedToFolder(String folder) {
+    return 'Tersimpan di \"$folder\".';
+  }
+
+  @override
+  String get savedUnsorted =>
+      'Tersimpan. Untuk sekarang ada di \"Belum diatur\".';
+
+  @override
+  String get savedAiOrganizing =>
+      'Tersimpan. AI sedang menentukan kelas dan mata pelajaran…';
+
+  @override
+  String organizedToFolder(String folder) {
+    return 'Dimasukkan ke \"$folder\".';
+  }
+
+  @override
+  String organizeFailed(String error) {
+    return 'Gagal mengatur: $error';
+  }
+
+  @override
+  String get planPremiumInUse => 'Menggunakan Premium';
+
+  @override
+  String get planFreeSwitch => 'Versi gratis, beralih ke Premium';
+
+  @override
+  String get planPremium => 'Premium';
+
+  @override
+  String get planFree => 'Gratis';
+
+  @override
+  String get myFolders => 'Folder saya';
+
+  @override
+  String get takePhoto => 'Foto soal';
+
+  @override
+  String folderCreated(String folder) {
+    return 'Folder \"$folder\" dibuat.';
+  }
+
+  @override
+  String get levelOther => 'Lainnya';
+
+  @override
+  String get emptyHome =>
+      'Belum ada soal yang disimpan.\nFoto soal yang salah dengan kamera di bawah.';
+
+  @override
+  String get unsortedNoSubject => 'Soal tanpa mata pelajaran';
+
+  @override
+  String get unsortedForAi => 'Menunggu diurutkan AI';
+
+  @override
+  String get unsortedAiPending =>
+      'Tersimpan · diurutkan otomatis setelah AI terhubung';
+
+  @override
+  String get organizing => 'Sedang diatur';
+
+  @override
+  String get unsorted => 'Belum diatur';
+
+  @override
+  String get newSubjectFolder => 'Folder mata pelajaran baru';
+
+  @override
+  String get language => 'Bahasa';
+
+  @override
+  String get systemLanguage => 'Ikuti perangkat';
+
+  @override
+  String get aiNotConnected => 'Server AI belum terhubung.';
+
+  @override
+  String get organizeError => 'Gagal mengatur.';
+
+  @override
+  String get explainError => 'Gagal membuat pembahasan.';
+
+  @override
+  String get cannotOpenPhoto => 'Foto tidak bisa dibuka.';
+
+  @override
+  String get saveToNoteTitle => 'Simpan ke catatan salah?';
+
+  @override
+  String saveAttachTitle(String label) {
+    return 'Simpan bagian ini sebagai $label?';
+  }
+
+  @override
+  String get saveToNoteBody =>
+      'Soal di dalam kotak akan disimpan.\nJika kotaknya kurang pas, ketuk \"Atur\" lalu geser sudutnya.';
+
+  @override
+  String saveAttachBody(String label) {
+    return '$label di dalam kotak akan dilampirkan ke soal ini.\nJika kotaknya kurang pas, ketuk \"Atur\" lalu geser sudutnya.';
+  }
+
+  @override
+  String get retake => 'Foto ulang';
+
+  @override
+  String get adjustRange => 'Atur';
+
+  @override
+  String get save => 'Simpan';
+
+  @override
+  String saveFailed(String error) {
+    return 'Gagal menyimpan: $error';
+  }
+
+  @override
+  String detectFailed(String error) {
+    return 'Soal tidak ditemukan: $error';
+  }
+
+  @override
+  String get recognizeTitle => 'Kenali soal';
+
+  @override
+  String get saving => 'Menyimpan…';
+
+  @override
+  String get detecting => 'Mencari soal…';
+
+  @override
+  String cameraOpenFailed(String error) {
+    return 'Kamera tidak bisa dibuka: $error';
+  }
+
+  @override
+  String captureFailed(String error) {
+    return 'Gagal memotret: $error';
+  }
+
+  @override
+  String get cameraHint => 'Posisikan soal di dalam bingkai · foto tanpa suara';
+
+  @override
+  String get pickFromGallery => 'Pilih dari galeri';
+
+  @override
+  String get closeCamera => 'Tutup';
+
+  @override
+  String get flash => 'Lampu kilat';
+
+  @override
+  String planCurrent(String plan) {
+    return 'Anda memakai versi $plan';
+  }
+
+  @override
+  String get planFreeLine1 =>
+      'Menanyakan mata pelajaran untuk setiap foto soal';
+
+  @override
+  String get planFreeLine2 =>
+      'Foto kunci jawaban dan pembahasan sendiri untuk dilampirkan';
+
+  @override
+  String get planFreeLine3 => 'Semua foto hanya tersimpan di ponsel Anda';
+
+  @override
+  String get planPremiumTitle => 'Premium (AI)';
+
+  @override
+  String get planPremiumLine1 =>
+      'AI mengatur soal ke folder kelas dan mata pelajaran';
+
+  @override
+  String get planPremiumLine2 => 'Menulis ulang soal dengan teks yang rapi';
+
+  @override
+  String get planPremiumLine3 =>
+      'Ketuk [Jawaban] atau [Pembahasan] dan AI menulis penyelesaiannya';
+
+  @override
+  String get planSwitchedPremium =>
+      'Beralih ke Premium. (Gratis selama masa uji coba)';
+
+  @override
+  String get planSwitchedPremiumNoAi =>
+      'Beralih ke Premium. Fitur AI aktif setelah server AI terhubung.';
+
+  @override
+  String get planSwitchToPremium =>
+      'Beralih ke Premium (gratis selama uji coba)';
+
+  @override
+  String get planBackToFree => 'Kembali ke versi gratis';
+
+  @override
+  String get inUse => 'Aktif';
+
+  @override
+  String get moveToWhichFolder => 'Pindahkan ke folder mana?';
+
+  @override
+  String get currentFolder => 'Folder saat ini';
+
+  @override
+  String get newFolder => 'Folder baru';
+
+  @override
+  String get newFolderTitle => 'Folder baru';
+
+  @override
+  String get levelFieldLabel => 'Kelas atau ujian (opsional)';
+
+  @override
+  String get levelFieldHint => 'cth: Kelas 10, UTBK';
+
+  @override
+  String get subjectFieldLabel => 'Mata pelajaran';
+
+  @override
+  String get subjectFieldHint => 'cth: Matematika';
+
+  @override
+  String get cancel => 'Batal';
+
+  @override
+  String get create => 'Buat';
+
+  @override
+  String get myLevelDefault => 'Mata pelajaran saya';
+
+  @override
+  String get answer => 'Jawaban';
+
+  @override
+  String get explanation => 'Pembahasan';
+
+  @override
+  String noPhotoYetTitle(String label) {
+    return 'Belum ada foto $label';
+  }
+
+  @override
+  String noPhotoYetBody(String label) {
+    return 'Foto $label dari buku atau kunci jawaban dan lampirkan ke soal ini?';
+  }
+
+  @override
+  String get later => 'Nanti';
+
+  @override
+  String shootLabel(String label) {
+    return 'Foto $label';
+  }
+
+  @override
+  String movedToFolder(String folder) {
+    return 'Dipindahkan ke \"$folder\".';
+  }
+
+  @override
+  String get hideOriginal => 'Sembunyikan foto asli';
+
+  @override
+  String get showOriginal => 'Lihat foto asli';
+
+  @override
+  String get shootAnswerPhoto => 'Foto jawaban';
+
+  @override
+  String get reshootAnswerPhoto => 'Foto ulang jawaban';
+
+  @override
+  String get shootExplainPhoto => 'Foto pembahasan';
+
+  @override
+  String get reshootExplainPhoto => 'Foto ulang pembahasan';
+
+  @override
+  String get reorganizeAi => 'Atur ulang dengan AI';
+
+  @override
+  String get usesOneCredit => 'Memakai 1 kredit';
+
+  @override
+  String get moveToOtherFolder => 'Pindahkan ke folder lain';
+
+  @override
+  String get deleteProblem => 'Hapus soal ini';
+
+  @override
+  String get deleteConfirmTitle => 'Hapus soal ini?';
+
+  @override
+  String get deleteConfirmBody => 'Soal yang dihapus tidak bisa dikembalikan.';
+
+  @override
+  String get delete => 'Hapus';
+
+  @override
+  String get deleted => 'Soal dihapus.';
+
+  @override
+  String get organizeAllAi => 'Atur semua dengan AI';
+
+  @override
+  String get emptyFolder =>
+      'Belum ada soal.\nFoto soal lalu pilih mata pelajaran ini untuk menambahkannya.';
+
+  @override
+  String get deleteEmptyFolder => 'Hapus folder kosong';
+
+  @override
+  String get writingSolution => 'Menulis penyelesaian…';
+
+  @override
+  String get more => 'Lainnya';
+
+  @override
+  String get aiTranscribing => 'AI sedang menulis ulang soal…';
+
+  @override
+  String get organizeWithAi => 'Atur dengan AI';
+
+  @override
+  String get pickSubject => 'Pilih mata pelajaran';
+
+  @override
+  String get notConfident => 'Foto buram atau terpotong, jadi AI kurang yakin.';
+
+  @override
+  String get noExplanationYet => 'Belum ada pembahasan.';
+
+  @override
+  String problemCount(int count) {
+    return '$count soal';
+  }
+}

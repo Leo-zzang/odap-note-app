@@ -1,0 +1,369 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
+class AppLocalizationsEn extends AppLocalizations {
+  AppLocalizationsEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get appTitle => 'Mistake Note';
+
+  @override
+  String get askSubjectTitle => 'Which subject should this go in?';
+
+  @override
+  String get savedPickSubjectLater =>
+      'Saved. You can choose the subject later in \"Unsorted\".';
+
+  @override
+  String savedToFolder(String folder) {
+    return 'Saved to \"$folder\".';
+  }
+
+  @override
+  String get savedUnsorted => 'Saved. It\'s in \"Unsorted\" for now.';
+
+  @override
+  String get savedAiOrganizing => 'Saved. AI is finding the grade and subject…';
+
+  @override
+  String organizedToFolder(String folder) {
+    return 'Filed under \"$folder\".';
+  }
+
+  @override
+  String organizeFailed(String error) {
+    return 'Couldn\'t organize: $error';
+  }
+
+  @override
+  String get planPremiumInUse => 'Using Premium';
+
+  @override
+  String get planFreeSwitch => 'Free version, switch to Premium';
+
+  @override
+  String get planPremium => 'Premium';
+
+  @override
+  String get planFree => 'Free';
+
+  @override
+  String get myFolders => 'My folders';
+
+  @override
+  String get takePhoto => 'Snap a problem';
+
+  @override
+  String folderCreated(String folder) {
+    return 'Created \"$folder\".';
+  }
+
+  @override
+  String get levelOther => 'Other';
+
+  @override
+  String get emptyHome =>
+      'No problems saved yet.\nUse the camera below to snap a problem you got wrong.';
+
+  @override
+  String get unsortedNoSubject => 'Problems without a subject';
+
+  @override
+  String get unsortedForAi => 'Waiting for AI to sort';
+
+  @override
+  String get unsortedAiPending =>
+      'Saved · sorted automatically once AI is connected';
+
+  @override
+  String get organizing => 'Sorting';
+
+  @override
+  String get unsorted => 'Unsorted';
+
+  @override
+  String get newSubjectFolder => 'New subject folder';
+
+  @override
+  String get language => 'Language';
+
+  @override
+  String get systemLanguage => 'Same as device';
+
+  @override
+  String get aiNotConnected => 'The AI server isn\'t connected yet.';
+
+  @override
+  String get organizeError => 'Couldn\'t organize it.';
+
+  @override
+  String get explainError => 'Couldn\'t write the explanation.';
+
+  @override
+  String get cannotOpenPhoto => 'Can\'t open the photo.';
+
+  @override
+  String get saveToNoteTitle => 'Save to your mistake notes?';
+
+  @override
+  String saveAttachTitle(String label) {
+    return 'Save this part as the $label?';
+  }
+
+  @override
+  String get saveToNoteBody =>
+      'The problem inside the box will be saved.\nIf the box is off, tap \"Adjust\" and drag the corners.';
+
+  @override
+  String saveAttachBody(String label) {
+    return 'The $label inside the box will be attached to this problem.\nIf the box is off, tap \"Adjust\" and drag the corners.';
+  }
+
+  @override
+  String get retake => 'Retake';
+
+  @override
+  String get adjustRange => 'Adjust';
+
+  @override
+  String get save => 'Save';
+
+  @override
+  String saveFailed(String error) {
+    return 'Couldn\'t save: $error';
+  }
+
+  @override
+  String detectFailed(String error) {
+    return 'Couldn\'t find the problem: $error';
+  }
+
+  @override
+  String get recognizeTitle => 'Find the problem';
+
+  @override
+  String get saving => 'Saving…';
+
+  @override
+  String get detecting => 'Looking for the problem…';
+
+  @override
+  String cameraOpenFailed(String error) {
+    return 'Can\'t open the camera: $error';
+  }
+
+  @override
+  String captureFailed(String error) {
+    return 'Couldn\'t take the photo: $error';
+  }
+
+  @override
+  String get cameraHint => 'Fit the problem inside the frame · silent shot';
+
+  @override
+  String get pickFromGallery => 'Choose from photos';
+
+  @override
+  String get closeCamera => 'Close';
+
+  @override
+  String get flash => 'Flash';
+
+  @override
+  String planCurrent(String plan) {
+    return 'You\'re on $plan';
+  }
+
+  @override
+  String get planFreeLine1 => 'Asks which subject to file each photo under';
+
+  @override
+  String get planFreeLine2 =>
+      'Snap the answer key yourself to attach answers and explanations';
+
+  @override
+  String get planFreeLine3 => 'All photos stay on your phone';
+
+  @override
+  String get planPremiumTitle => 'Premium (AI)';
+
+  @override
+  String get planPremiumLine1 =>
+      'AI files problems into grade and subject folders';
+
+  @override
+  String get planPremiumLine2 => 'Rewrites the problem in clean text';
+
+  @override
+  String get planPremiumLine3 =>
+      'Tap [Answer] or [Explanation] and AI writes the solution';
+
+  @override
+  String get planSwitchedPremium =>
+      'Switched to Premium. (Free during testing)';
+
+  @override
+  String get planSwitchedPremiumNoAi =>
+      'Switched to Premium. AI features turn on once the AI server is connected.';
+
+  @override
+  String get planSwitchToPremium => 'Switch to Premium (free during testing)';
+
+  @override
+  String get planBackToFree => 'Go back to Free';
+
+  @override
+  String get inUse => 'Current';
+
+  @override
+  String get moveToWhichFolder => 'Move to which folder?';
+
+  @override
+  String get currentFolder => 'Current folder';
+
+  @override
+  String get newFolder => 'New folder';
+
+  @override
+  String get newFolderTitle => 'New folder';
+
+  @override
+  String get levelFieldLabel => 'Grade or exam (optional)';
+
+  @override
+  String get levelFieldHint => 'e.g. Grade 10, SAT';
+
+  @override
+  String get subjectFieldLabel => 'Subject';
+
+  @override
+  String get subjectFieldHint => 'e.g. Math';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get create => 'Create';
+
+  @override
+  String get myLevelDefault => 'My subjects';
+
+  @override
+  String get answer => 'Answer';
+
+  @override
+  String get explanation => 'Explanation';
+
+  @override
+  String noPhotoYetTitle(String label) {
+    return 'No $label photo yet';
+  }
+
+  @override
+  String noPhotoYetBody(String label) {
+    return 'Snap the $label from your book or answer key and attach it to this problem?';
+  }
+
+  @override
+  String get later => 'Later';
+
+  @override
+  String shootLabel(String label) {
+    return 'Snap $label';
+  }
+
+  @override
+  String movedToFolder(String folder) {
+    return 'Moved to \"$folder\".';
+  }
+
+  @override
+  String get hideOriginal => 'Hide original photo';
+
+  @override
+  String get showOriginal => 'Show original photo';
+
+  @override
+  String get shootAnswerPhoto => 'Snap answer photo';
+
+  @override
+  String get reshootAnswerPhoto => 'Retake answer photo';
+
+  @override
+  String get shootExplainPhoto => 'Snap explanation photo';
+
+  @override
+  String get reshootExplainPhoto => 'Retake explanation photo';
+
+  @override
+  String get reorganizeAi => 'Re-sort with AI';
+
+  @override
+  String get usesOneCredit => 'Uses 1 credit';
+
+  @override
+  String get moveToOtherFolder => 'Move to another folder';
+
+  @override
+  String get deleteProblem => 'Delete this problem';
+
+  @override
+  String get deleteConfirmTitle => 'Delete this problem?';
+
+  @override
+  String get deleteConfirmBody => 'This can\'t be undone.';
+
+  @override
+  String get delete => 'Delete';
+
+  @override
+  String get deleted => 'Problem deleted.';
+
+  @override
+  String get organizeAllAi => 'Sort all with AI';
+
+  @override
+  String get emptyFolder =>
+      'No problems here yet.\nSnap a problem and pick this subject to add it here.';
+
+  @override
+  String get deleteEmptyFolder => 'Delete empty folder';
+
+  @override
+  String get writingSolution => 'Writing the solution…';
+
+  @override
+  String get more => 'More';
+
+  @override
+  String get aiTranscribing => 'AI is rewriting the problem neatly…';
+
+  @override
+  String get organizeWithAi => 'Sort with AI';
+
+  @override
+  String get pickSubject => 'Choose subject';
+
+  @override
+  String get notConfident =>
+      'The photo was blurry or cut off, so the AI isn\'t sure.';
+
+  @override
+  String get noExplanationYet => 'No explanation yet.';
+
+  @override
+  String problemCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count problems',
+      one: '1 problem',
+    );
+    return '$_temp0';
+  }
+}

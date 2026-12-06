@@ -5,6 +5,7 @@ import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 
+import 'lang.dart';
 import 'note_store.dart';
 
 /// 서버 함수(analyzeProblem)를 불러 학년·과목 분류, 문제 옮겨 적기, 정답·해설을 받아요.
@@ -35,7 +36,7 @@ class AiService {
   /// 문제를 분석해 [note]를 채우고 저장해요. 실패하면 사용자에게 보일 문장을 던져요.
   Future<Note> analyze(Note note, NoteStore store) async {
     if (!available) {
-      throw '아직 AI 서버가 연결되지 않았어요.';
+      throw AppLang.t.aiNotConnected;
     }
     working.add(note.id);
     try {
@@ -60,12 +61,14 @@ class AiService {
         if (ctxBytes != null) 'contextImageBase64': base64Encode(ctxBytes),
         'ocrText': note.ocrText,
         'existingFolders': folders.values.toList(),
+        // 학년·과목·단원 이름을 이 언어와 그 나라 교육과정으로 써 줘요.
+        'lang': AppLang.code,
       });
       note.apply(Map<String, dynamic>.from(res.data));
       await store.update(note);
       return note;
     } on FirebaseFunctionsException catch (e) {
-      throw e.message ?? '정리하지 못했어요.';
+      throw e.message ?? AppLang.t.organizeError;
     } finally {
       working.remove(note.id);
     }
@@ -73,7 +76,7 @@ class AiService {
 
   /// [정답]/[해설]을 처음 누를 때만 불러요. 같은 문제는 서버에 저장된 해설을 다시 써요.
   Future<Note> explain(Note note, NoteStore store) async {
-    if (!available) throw '아직 AI 서버가 연결되지 않았어요.';
+    if (!available) throw AppLang.t.aiNotConnected;
     try {
       final callable = FirebaseFunctions.instanceFor(region: 'asia-northeast3')
           .httpsCallable(
@@ -92,6 +95,7 @@ class AiService {
         'unit': note.unit,
         'difficulty': note.difficulty,
         'imageBase64': ?img,
+        'lang': AppLang.code,
       });
       final data = Map<String, dynamic>.from(res.data);
       note.applyExplain(data);
@@ -100,7 +104,7 @@ class AiService {
       await store.update(note);
       return note;
     } on FirebaseFunctionsException catch (e) {
-      throw e.message ?? '해설을 만들지 못했어요.';
+      throw e.message ?? AppLang.t.explainError;
     }
   }
 }

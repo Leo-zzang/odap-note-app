@@ -34,17 +34,102 @@ const OPUS = "claude-opus-5-5";
 
 type Difficulty = "easy" | "normal" | "hard";
 
+// ───────────────────────── 언어 (해외 버전) ─────────────────────────
+// 앱이 보내는 lang 값. 한국어는 기존 한국어 프롬프트를 그대로 쓰고,
+// 다른 언어는 영어 프롬프트에 "그 나라 교육과정·그 언어로 쓰기"를 붙여요.
+// 새 언어를 넣으려면 여기와 MSG에 한 줄씩 추가하면 돼요.
+
+type Lang = "ko" | "en" | "ja" | "vi" | "id";
+
+const LANGS: Record<Lang, { name: string; curriculum: string; grades: string }> = {
+  ko: { name: "Korean", curriculum: "South Korean national curriculum", grades: "'중2', '고1'" },
+  en: {
+    name: "English",
+    curriculum: "curriculum of the student's country as suggested by the problem (US grades if unclear)",
+    grades: "'Grade 8', 'Grade 10'",
+  },
+  ja: { name: "Japanese", curriculum: "Japanese national curriculum (学習指導要領)", grades: "'中2', '高1'" },
+  vi: { name: "Vietnamese", curriculum: "Vietnamese national curriculum", grades: "'Lớp 8', 'Lớp 10'" },
+  id: { name: "Indonesian", curriculum: "Indonesian national curriculum (Kurikulum Merdeka)", grades: "'Kelas 8', 'Kelas 10'" },
+};
+
+function langOf(v: unknown): Lang {
+  return typeof v === "string" && v in LANGS ? (v as Lang) : "ko";
+}
+
+/** 사용자에게 보이는 오류 문장 (언어별) */
+const MSG = {
+  busy: {
+    ko: "요청이 많아요. 잠시 후 다시 시도해 주세요.",
+    en: "Too many requests. Please try again in a moment.",
+    ja: "リクエストが混み合っています。しばらくしてからもう一度お試しください。",
+    vi: "Đang có quá nhiều yêu cầu. Vui lòng thử lại sau giây lát.",
+    id: "Terlalu banyak permintaan. Coba lagi sebentar lagi.",
+  },
+  aiError: {
+    ko: "AI 서버 오류", en: "AI server error", ja: "AIサーバーエラー", vi: "Lỗi máy chủ AI", id: "Kesalahan server AI",
+  },
+  failed: {
+    ko: "처리하지 못했어요.", en: "Something went wrong.", ja: "処理できませんでした。",
+    vi: "Đã xảy ra lỗi.", id: "Terjadi kesalahan.",
+  },
+  refusal: {
+    ko: "이 문제는 처리할 수 없어요.", en: "This problem can't be processed.", ja: "この問題は処理できません。",
+    vi: "Không thể xử lý bài này.", id: "Soal ini tidak bisa diproses.",
+  },
+  tooLong: {
+    ko: "답이 너무 길어 끊겼어요. 다시 시도해 주세요.", en: "The answer was cut off. Please try again.",
+    ja: "回答が長すぎて途中で切れました。もう一度お試しください。",
+    vi: "Câu trả lời bị cắt ngang. Vui lòng thử lại.", id: "Jawaban terpotong. Coba lagi.",
+  },
+  noAnswer: {
+    ko: "답을 받지 못했어요.", en: "No answer was returned.", ja: "回答を受け取れませんでした。",
+    vi: "Không nhận được câu trả lời.", id: "Tidak ada jawaban.",
+  },
+  login: {
+    ko: "로그인이 필요해요.", en: "Please sign in.", ja: "ログインが必要です。",
+    vi: "Bạn cần đăng nhập.", id: "Silakan masuk terlebih dahulu.",
+  },
+  needPhoto: {
+    ko: "사진이 필요해요.", en: "A photo is required.", ja: "写真が必要です。", vi: "Cần có ảnh.", id: "Foto diperlukan.",
+  },
+  photoTooBig: {
+    ko: "사진이 너무 커요.", en: "The photo is too large.", ja: "写真が大きすぎます。",
+    vi: "Ảnh quá lớn.", id: "Foto terlalu besar.",
+  },
+  needText: {
+    ko: "문제 글이 필요해요.", en: "The problem text is required.", ja: "問題文が必要です。",
+    vi: "Cần có nội dung đề bài.", id: "Teks soal diperlukan.",
+  },
+  dailyLimit: {
+    ko: "오늘 정리할 수 있는 문제 수를 다 썼어요. 내일 다시 해 주세요.",
+    en: "You've reached today's sorting limit. Please try again tomorrow.",
+    ja: "今日整理できる問題数の上限に達しました。また明日お試しください。",
+    vi: "Bạn đã dùng hết lượt phân loại hôm nay. Vui lòng thử lại vào ngày mai.",
+    id: "Batas pengaturan soal hari ini sudah habis. Coba lagi besok.",
+  },
+  noCredits: {
+    ko: "이용권이 없어요. 이용권을 구매해 주세요.", en: "You're out of credits. Please buy more.",
+    ja: "利用券がありません。購入してください。", vi: "Bạn đã hết lượt. Vui lòng mua thêm.",
+    id: "Kredit Anda habis. Silakan beli lagi.",
+  },
+} satisfies Record<string, Record<Lang, string>>;
+
+function msg(key: keyof typeof MSG, lang: Lang): string {
+  return MSG[key][lang];
+}
+
 // ───────────────────────── 공통 ─────────────────────────
 
-function toHttpsError(err: unknown, what: string): HttpsError {
+function toHttpsError(err: unknown, what: string, lang: Lang): HttpsError {
   if (err instanceof HttpsError) return err;
   if (err instanceof Anthropic.RateLimitError) {
-    return new HttpsError("unavailable", "요청이 많아요. 잠시 후 다시 시도해 주세요.");
+    return new HttpsError("unavailable", msg("busy", lang));
   }
   if (err instanceof Anthropic.APIError) {
-    return new HttpsError("internal", `AI 서버 오류 (${err.status ?? "연결"})`);
+    return new HttpsError("internal", `${msg("aiError", lang)} (${err.status ?? "network"})`);
   }
-  return new HttpsError("internal", `${what}지 못했어요.`);
+  return new HttpsError("internal", lang === "ko" ? `${what}지 못했어요.` : msg("failed", lang));
 }
 
 type Block = Anthropic.Beta.Messages.BetaContentBlockParam;
@@ -59,6 +144,7 @@ async function callJson<T>(
     system: string;
     content: Block[];
     maxTokens: number;
+    lang: Lang;
   },
 ): Promise<T> {
   const base = {
@@ -82,13 +168,13 @@ async function callJson<T>(
           fallbacks: "default",
         });
   if (response.stop_reason === "refusal") {
-    throw new HttpsError("failed-precondition", "이 문제는 처리할 수 없어요.");
+    throw new HttpsError("failed-precondition", msg("refusal", opts.lang));
   }
   if (response.stop_reason === "max_tokens") {
-    throw new HttpsError("internal", "답이 너무 길어 끊겼어요. 다시 시도해 주세요.");
+    throw new HttpsError("internal", msg("tooLong", opts.lang));
   }
   const text = response.content.find((b) => b.type === "text");
-  if (!text || text.type !== "text") throw new HttpsError("internal", "답을 받지 못했어요.");
+  if (!text || text.type !== "text") throw new HttpsError("internal", msg("noAnswer", opts.lang));
   return JSON.parse(text.text) as T;
 }
 
@@ -103,6 +189,7 @@ interface AnalyzeRequest {
   contextImageBase64?: string; // 찍은 사진 전체 (사각형이 문제 일부만 잡았을 때 참고)
   ocrText?: string; // 기기에서 미리 인식한 글자 (참고용)
   existingFolders?: { level: string; subject: string }[];
+  lang?: string; // 앱 언어 (ko, en, ja, vi, id). 없으면 ko
 }
 
 const ORGANIZE_SCHEMA = {
@@ -125,6 +212,41 @@ const ORGANIZE_SCHEMA = {
   },
 };
 
+/** 한국어 외 언어용 정리 스키마: 설명을 영어로, 학년 예시는 그 나라 방식으로. */
+function organizeSchemaFor(lang: Lang): object {
+  if (lang === "ko") return ORGANIZE_SCHEMA;
+  const L = LANGS[lang];
+  return {
+    ...ORGANIZE_SCHEMA,
+    properties: {
+      levelKind: { type: "string", enum: ["student", "exam"], description: "student for school problems, exam for certification/standardized test problems" },
+      level: { type: "string", description: `For school problems, the grade written in ${L.name} like ${L.grades}. For exams, the exam name (e.g. SAT, IELTS, JLPT N2). Never 'unknown': pick the most likely grade from the unit and difficulty` },
+      subject: { type: "string", description: `Subject name in ${L.name} (e.g. the local word for Math, English, Science) or the exam section` },
+      unit: { type: "string", description: `Unit or specific topic, in ${L.name}` },
+      difficulty: { type: "string", enum: ["easy", "normal", "hard"], description: "Difficulty for that grade/exam. easy = one concept applied once, hard = multi-step reasoning" },
+      stem: { type: "string", description: "The problem text (without choices) copied exactly as in the photo, in its original language. Keep line breaks, math as $...$, blanks and underlines" },
+      choices: { type: "array", items: { type: "string" }, description: "Multiple-choice options in order, without their labels (A/B/①...). Empty array if not multiple choice" },
+      hasFigure: { type: "boolean", description: "true if there is a figure, graph or table that cannot be written as text" },
+      confident: { type: "boolean", description: "false if the photo is blurry or cut off and you are unsure of the transcription" },
+    },
+  };
+}
+
+function organizeSystemFor(lang: Lang): string {
+  if (lang === "ko") return ORGANIZE_SYSTEM;
+  const L = LANGS[lang];
+  return (
+    "You help students and exam takers organize their mistake notebook. Do not solve the problem. " +
+    `For the single problem in the photo, (1) decide which school grade (based on the ${L.curriculum}) ` +
+    "or which certification/standardized exam it belongs to, plus its subject, unit and difficulty, and " +
+    "(2) transcribe the problem exactly as in the photo, in its original language, without fixing typos (choices go in `choices`). " +
+    "There may be two photos: the first is the area the user boxed, the second is the whole photo. " +
+    "If the first shows only part of the problem (e.g. only the choices), find the same problem in the second and transcribe it completely. " +
+    "If the second photo has several problems, handle only the one that overlaps the first. " +
+    `Write level, subject and unit in ${L.name}. Never answer 'unknown' for the grade; pick the most likely one.`
+  );
+}
+
 interface OrganizeResult {
   levelKind: "student" | "exam";
   level: string;
@@ -146,12 +268,19 @@ const ORGANIZE_SYSTEM =
   "둘째 장에 문제가 여러 개면 첫 장과 겹치는 문제 하나만 다뤄요. " +
   "학년은 '알 수 없음'이라고 하지 말고 가장 가능성 높은 학년을 하나 고르세요.";
 
-function folderHint(folders?: { level: string; subject: string }[]): string {
+function folderHint(folders: { level: string; subject: string }[] | undefined, lang: Lang): string {
   const list = (folders ?? [])
     .filter((f) => typeof f?.level === "string" && typeof f?.subject === "string")
     .slice(0, 50)
     .map((f) => `- level: ${f.level.slice(0, 40)}, subject: ${f.subject.slice(0, 40)}`);
   if (list.length === 0) return "";
+  if (lang !== "ko") {
+    return (
+      "\n\nThe user already has these folders. If this problem's grade and subject match one of them, " +
+      "copy its level and subject exactly. Use new names only when none fits.\n" +
+      list.join("\n")
+    );
+  }
   return (
     "\n\n사용자가 이미 가진 폴더 목록이에요. 이 문제의 학년·과목이 이 중 하나와 같으면 " +
     "level과 subject를 목록의 글자 그대로 쓰세요. 맞는 폴더가 없을 때만 새 이름을 쓰세요.\n" +
@@ -160,7 +289,7 @@ function folderHint(folders?: { level: string; subject: string }[]): string {
 }
 
 /** 무료 정리 하루 횟수를 1 올려요. 넘으면 거절해요. */
-async function countOrganize(uid: string): Promise<void> {
+async function countOrganize(uid: string, lang: Lang): Promise<void> {
   const ref = db.collection("users").doc(uid);
   const today = new Date(Date.now() + 9 * 3600_000).toISOString().slice(0, 10); // 한국 날짜
   await db.runTransaction(async (tx) => {
@@ -169,7 +298,7 @@ async function countOrganize(uid: string): Promise<void> {
     const stored = same ? snap.get("organizeCount") : 0;
     const count = typeof stored === "number" ? stored : 0;
     if (count >= DAILY_ORGANIZE_LIMIT) {
-      throw new HttpsError("resource-exhausted", "오늘 정리할 수 있는 문제 수를 다 썼어요. 내일 다시 해 주세요.");
+      throw new HttpsError("resource-exhausted", msg("dailyLimit", lang));
     }
     tx.set(ref, { organizeDay: today, organizeCount: count + 1 }, { merge: true });
   });
@@ -178,43 +307,51 @@ async function countOrganize(uid: string): Promise<void> {
 export const analyzeProblem = onCall(
   { secrets: [anthropicKey], region: "asia-northeast3", timeoutSeconds: 180, memory: "512MiB" },
   async (request): Promise<OrganizeResult> => {
-    const uid = request.auth?.uid;
-    if (!uid) throw new HttpsError("unauthenticated", "로그인이 필요해요.");
     const data = request.data as AnalyzeRequest;
-    if (!data?.imageBase64) throw new HttpsError("invalid-argument", "사진이 필요해요.");
+    const lang = langOf(data?.lang);
+    const uid = request.auth?.uid;
+    if (!uid) throw new HttpsError("unauthenticated", msg("login", lang));
+    if (!data?.imageBase64) throw new HttpsError("invalid-argument", msg("needPhoto", lang));
     if (data.imageBase64.length > 7_000_000 || (data.contextImageBase64?.length ?? 0) > 7_000_000) {
-      throw new HttpsError("invalid-argument", "사진이 너무 커요.");
+      throw new HttpsError("invalid-argument", msg("photoTooBig", lang));
     }
 
-    await countOrganize(uid);
+    await countOrganize(uid, lang);
     const client = new Anthropic({ apiKey: anthropicKey.value() });
     const content: Block[] = [
       jpeg(data.imageBase64),
       ...(data.contextImageBase64
-        ? [{ type: "text" as const, text: "↓ 찍은 사진 전체 (참고용)" }, jpeg(data.contextImageBase64)]
+        ? [
+            { type: "text" as const, text: lang === "ko" ? "↓ 찍은 사진 전체 (참고용)" : "↓ Whole photo (for reference)" },
+            jpeg(data.contextImageBase64),
+          ]
         : []),
       {
         type: "text",
         text:
-          "이 문제를 정리해 주세요." +
-          folderHint(data.existingFolders) +
-          (data.ocrText ? `\n\n기기에서 인식한 글자(틀릴 수 있음):\n${data.ocrText.slice(0, 4000)}` : ""),
+          (lang === "ko" ? "이 문제를 정리해 주세요." : "Please organize this problem.") +
+          folderHint(data.existingFolders, lang) +
+          (data.ocrText
+            ? (lang === "ko"
+                ? "\n\n기기에서 인식한 글자(틀릴 수 있음):\n"
+                : "\n\nText recognized on the device (may contain errors):\n") + data.ocrText.slice(0, 4000)
+            : ""),
       },
     ];
 
     try {
       // 먼저 싼 Haiku로. 옮겨 적기에 자신이 없다고 하면 Sonnet으로 한 번 더.
+      const schema = organizeSchemaFor(lang);
+      const system = organizeSystemFor(lang);
       const first = await callJson<OrganizeResult>(client, {
-        model: HAIKU, effort: "medium", schema: ORGANIZE_SCHEMA,
-        system: ORGANIZE_SYSTEM, content, maxTokens: 8000,
+        model: HAIKU, effort: "medium", schema, system, content, maxTokens: 8000, lang,
       });
       if (first.confident) return first;
       return await callJson<OrganizeResult>(client, {
-        model: SONNET, effort: "medium", schema: ORGANIZE_SCHEMA,
-        system: ORGANIZE_SYSTEM, content, maxTokens: 8000,
+        model: SONNET, effort: "medium", schema, system, content, maxTokens: 8000, lang,
       });
     } catch (err) {
-      throw toHttpsError(err, "정리하");
+      throw toHttpsError(err, "정리하", lang);
     }
   },
 );
@@ -229,6 +366,7 @@ interface ExplainRequest {
   unit?: string;
   difficulty?: Difficulty;
   imageBase64?: string; // 그림이 있는 문제만
+  lang?: string; // 해설을 쓸 언어 (ko, en, ja, vi, id). 없으면 ko
 }
 
 const EXPLAIN_SCHEMA = {
@@ -259,6 +397,31 @@ const EXPLAIN_SYSTEM =
   "그 학년·시험 수준에 맞는 풀이를 쓰고, 마지막에 자주 하는 실수를 한 줄 덧붙여요. " +
   "문제가 불완전하면 추측한 부분을 해설에 밝히고 confident를 false로 하세요.";
 
+function explainSchemaFor(lang: Lang): object {
+  if (lang === "ko") return EXPLAIN_SCHEMA;
+  const L = LANGS[lang];
+  return {
+    ...EXPLAIN_SCHEMA,
+    properties: {
+      answer: { type: "string", description: "Final answer (for multiple choice: '③ option text')" },
+      explanation: { type: "string", description: `Step-by-step explanation in ${L.name}. Key concept first, then the solution, and one line on a common mistake at the end. Math as $...$` },
+      confident: { type: "boolean", description: "false if the problem is incomplete and you are not sure of the answer" },
+    },
+  };
+}
+
+function explainSystemFor(lang: Lang): string {
+  if (lang === "ko") return EXPLAIN_SYSTEM;
+  const L = LANGS[lang];
+  return (
+    "You are a kind teacher helping students and exam takers with their mistake notebook. " +
+    `Write the correct answer and a step-by-step explanation in ${L.name}. ` +
+    "First point out the key concept behind the answer, then solve it at the level of that grade or exam " +
+    `(${L.curriculum}), and end with one line about a common mistake. ` +
+    "If the problem is incomplete, say what you assumed in the explanation and set confident to false."
+  );
+}
+
 /** 난이도에 맞는 모델 고르기 */
 function pickModel(d?: Difficulty): { model: string; effort: "low" | "medium" | "high" } {
   if (d === "easy") return { model: HAIKU, effort: "high" };
@@ -266,14 +429,14 @@ function pickModel(d?: Difficulty): { model: string; effort: "low" | "medium" | 
   return { model: SONNET, effort: "medium" };
 }
 
-async function useCredit(uid: string): Promise<number> {
+async function useCredit(uid: string, lang: Lang): Promise<number> {
   const ref = db.collection("users").doc(uid);
   return db.runTransaction(async (tx) => {
     const snap = await tx.get(ref);
     const stored = snap.exists ? snap.get("credits") : undefined;
     const credits = typeof stored === "number" ? stored : FREE_CREDITS;
     if (credits <= 0) {
-      throw new HttpsError("resource-exhausted", "이용권이 없어요. 이용권을 구매해 주세요.");
+      throw new HttpsError("resource-exhausted", msg("noCredits", lang));
     }
     tx.set(ref, { credits: credits - 1 }, { merge: true });
     return credits - 1;
@@ -284,29 +447,32 @@ async function refundCredit(uid: string): Promise<void> {
   await db.collection("users").doc(uid).set({ credits: FieldValue.increment(1) }, { merge: true });
 }
 
-function cacheKey(stem: string, choices: string[]): string {
+function cacheKey(stem: string, choices: string[], lang: Lang): string {
   const norm = (s: string) => s.replace(/\s+/g, "");
-  return createHash("sha256").update(norm(stem) + "|" + choices.map(norm).join("|")).digest("hex");
+  const hash = createHash("sha256").update(norm(stem) + "|" + choices.map(norm).join("|")).digest("hex");
+  // 같은 문제라도 해설 언어가 다르면 따로 저장해요. 한국어는 예전 키 그대로.
+  return lang === "ko" ? hash : `${hash}_${lang}`;
 }
 
 export const explainProblem = onCall(
   { secrets: [anthropicKey], region: "asia-northeast3", timeoutSeconds: 300, memory: "512MiB" },
   async (request): Promise<ExplainResult> => {
-    const uid = request.auth?.uid;
-    if (!uid) throw new HttpsError("unauthenticated", "로그인이 필요해요.");
     const data = request.data as ExplainRequest;
+    const lang = langOf(data?.lang);
+    const uid = request.auth?.uid;
+    if (!uid) throw new HttpsError("unauthenticated", msg("login", lang));
     const stem = typeof data?.stem === "string" ? data.stem.slice(0, 6000) : "";
-    if (stem.trim().length < 2) throw new HttpsError("invalid-argument", "문제 글이 필요해요.");
+    if (stem.trim().length < 2) throw new HttpsError("invalid-argument", msg("needText", lang));
     const choices = (Array.isArray(data.choices) ? data.choices : [])
       .filter((c): c is string => typeof c === "string")
       .slice(0, 10)
       .map((c) => c.slice(0, 500));
     if ((data.imageBase64?.length ?? 0) > 7_000_000) {
-      throw new HttpsError("invalid-argument", "사진이 너무 커요.");
+      throw new HttpsError("invalid-argument", msg("photoTooBig", lang));
     }
 
     // 같은 문제(그림 없는 문제)는 저장해 둔 해설을 그대로 줘요. 이용권도 안 써요.
-    const key = data.imageBase64 ? null : cacheKey(stem, choices);
+    const key = data.imageBase64 ? null : cacheKey(stem, choices, lang);
     if (key) {
       const hit = await db.collection("explanations").doc(key).get();
       if (hit.exists) {
@@ -320,7 +486,7 @@ export const explainProblem = onCall(
       }
     }
 
-    const creditsLeft = await useCredit(uid);
+    const creditsLeft = await useCredit(uid, lang);
     const client = new Anthropic({ apiKey: anthropicKey.value() });
     const marks = ["①", "②", "③", "④", "⑤", "⑥", "⑦", "⑧", "⑨", "⑩"];
     const problemText =
@@ -330,10 +496,17 @@ export const explainProblem = onCall(
     try {
       const { model, effort } = pickModel(data.difficulty);
       const result = await callJson<Explanation>(client, {
-        model, effort, schema: EXPLAIN_SCHEMA, system: EXPLAIN_SYSTEM, maxTokens: 16000,
+        model, effort, schema: explainSchemaFor(lang), system: explainSystemFor(lang),
+        maxTokens: 16000, lang,
         content: [
           ...(data.imageBase64 ? [jpeg(data.imageBase64)] : []),
-          { type: "text", text: `다음 문제의 정답과 해설을 써 주세요.\n\n${problemText}` },
+          {
+            type: "text",
+            text:
+              (lang === "ko"
+                ? "다음 문제의 정답과 해설을 써 주세요."
+                : "Please write the answer and explanation for this problem.") + `\n\n${problemText}`,
+          },
         ],
       });
       if (key && result.confident) {
@@ -344,7 +517,7 @@ export const explainProblem = onCall(
       return { ...result, creditsLeft, cached: false };
     } catch (err) {
       await refundCredit(uid);
-      throw toHttpsError(err, "해설을 만들");
+      throw toHttpsError(err, "해설을 만들", lang);
     }
   },
 );

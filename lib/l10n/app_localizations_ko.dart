@@ -1,0 +1,353 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Korean (`ko`).
+class AppLocalizationsKo extends AppLocalizations {
+  AppLocalizationsKo([String locale = 'ko']) : super(locale);
+
+  @override
+  String get appTitle => '오답노트';
+
+  @override
+  String get askSubjectTitle => '어느 과목에 저장할까요?';
+
+  @override
+  String get savedPickSubjectLater => '저장했어요. 과목은 나중에 \"정리 전\"에서 정할 수 있어요.';
+
+  @override
+  String savedToFolder(String folder) {
+    return '\"$folder\" 폴더에 저장했어요.';
+  }
+
+  @override
+  String get savedUnsorted => '저장했어요. 지금은 \"정리 전\"에 있어요.';
+
+  @override
+  String get savedAiOrganizing => '저장했어요. AI가 학년·과목을 찾아 정리하는 중이에요…';
+
+  @override
+  String organizedToFolder(String folder) {
+    return '\"$folder\" 폴더에 정리했어요.';
+  }
+
+  @override
+  String organizeFailed(String error) {
+    return '정리하지 못했어요: $error';
+  }
+
+  @override
+  String get planPremiumInUse => '프리미엄 사용 중';
+
+  @override
+  String get planFreeSwitch => '무료 버전, 프리미엄으로 바꾸기';
+
+  @override
+  String get planPremium => '프리미엄';
+
+  @override
+  String get planFree => '무료';
+
+  @override
+  String get myFolders => '내 오답 폴더';
+
+  @override
+  String get takePhoto => '문제 찍기';
+
+  @override
+  String folderCreated(String folder) {
+    return '\"$folder\" 폴더를 만들었어요.';
+  }
+
+  @override
+  String get levelOther => '기타';
+
+  @override
+  String get emptyHome => '아직 저장한 문제가 없어요.\n아래 카메라로 틀린 문제를 찍어 보세요.';
+
+  @override
+  String get unsortedNoSubject => '과목을 정하지 않은 문제';
+
+  @override
+  String get unsortedForAi => 'AI가 분류할 문제';
+
+  @override
+  String get unsortedAiPending => '저장 완료 · AI 연결 후 자동 분류';
+
+  @override
+  String get organizing => '정리 중';
+
+  @override
+  String get unsorted => '정리 전';
+
+  @override
+  String get newSubjectFolder => '새 과목 폴더 만들기';
+
+  @override
+  String get language => '언어';
+
+  @override
+  String get systemLanguage => '기기 설정 따르기';
+
+  @override
+  String get aiNotConnected => '아직 AI 서버가 연결되지 않았어요.';
+
+  @override
+  String get organizeError => '정리하지 못했어요.';
+
+  @override
+  String get explainError => '해설을 만들지 못했어요.';
+
+  @override
+  String get cannotOpenPhoto => '사진을 열 수 없어요.';
+
+  @override
+  String get saveToNoteTitle => '오답노트에 저장할까요?';
+
+  @override
+  String saveAttachTitle(String label) {
+    return '이 부분을 $label(으)로 저장할까요?';
+  }
+
+  @override
+  String get saveToNoteBody =>
+      '사각형 안의 문제를 오답노트에 저장해요.\n범위가 맞지 않으면 \"범위 조정\"을 눌러 모서리를 움직여 주세요.';
+
+  @override
+  String saveAttachBody(String label) {
+    return '사각형 안의 $label을(를) 이 문제에 붙여요.\n범위가 맞지 않으면 \"범위 조정\"을 눌러 모서리를 움직여 주세요.';
+  }
+
+  @override
+  String get retake => '다시 찍기';
+
+  @override
+  String get adjustRange => '범위 조정';
+
+  @override
+  String get save => '저장';
+
+  @override
+  String saveFailed(String error) {
+    return '저장하지 못했어요: $error';
+  }
+
+  @override
+  String detectFailed(String error) {
+    return '문제를 찾지 못했어요: $error';
+  }
+
+  @override
+  String get recognizeTitle => '문제 인식';
+
+  @override
+  String get saving => '저장하는 중…';
+
+  @override
+  String get detecting => '문제를 찾는 중…';
+
+  @override
+  String cameraOpenFailed(String error) {
+    return '카메라를 열 수 없어요: $error';
+  }
+
+  @override
+  String captureFailed(String error) {
+    return '찍지 못했어요: $error';
+  }
+
+  @override
+  String get cameraHint => '문제를 테두리 안에 맞춰 주세요 · 무음 촬영';
+
+  @override
+  String get pickFromGallery => '앨범에서 고르기';
+
+  @override
+  String get closeCamera => '닫기';
+
+  @override
+  String get flash => '플래시';
+
+  @override
+  String planCurrent(String plan) {
+    return '지금은 $plan 버전이에요';
+  }
+
+  @override
+  String get planFreeLine1 => '문제를 찍으면 어느 과목에 저장할지 물어봐요';
+
+  @override
+  String get planFreeLine2 => '정답·해설은 책이나 답지를 직접 찍어서 붙여요';
+
+  @override
+  String get planFreeLine3 => '모든 사진은 내 폰에만 저장돼요';
+
+  @override
+  String get planPremiumTitle => '프리미엄 (AI)';
+
+  @override
+  String get planPremiumLine1 => 'AI가 학년·과목 폴더를 알아서 정리해요';
+
+  @override
+  String get planPremiumLine2 => '문제를 깔끔한 글씨로 다시 써 줘요';
+
+  @override
+  String get planPremiumLine3 => '[정답]·[해설]을 누르면 AI가 풀이를 써 줘요';
+
+  @override
+  String get planSwitchedPremium => '프리미엄으로 바꿨어요. (테스트 기간이라 무료예요)';
+
+  @override
+  String get planSwitchedPremiumNoAi => '프리미엄으로 바꿨어요. AI 서버에 연결되면 AI 기능이 켜져요.';
+
+  @override
+  String get planSwitchToPremium => '프리미엄으로 바꾸기 (테스트 기간 무료)';
+
+  @override
+  String get planBackToFree => '무료 버전으로 돌아가기';
+
+  @override
+  String get inUse => '사용 중';
+
+  @override
+  String get moveToWhichFolder => '어느 폴더로 옮길까요?';
+
+  @override
+  String get currentFolder => '지금 폴더';
+
+  @override
+  String get newFolder => '새 폴더 만들기';
+
+  @override
+  String get newFolderTitle => '새 폴더';
+
+  @override
+  String get levelFieldLabel => '학년 또는 시험 (안 써도 돼요)';
+
+  @override
+  String get levelFieldHint => '예: 고1, 정보처리기사';
+
+  @override
+  String get subjectFieldLabel => '과목';
+
+  @override
+  String get subjectFieldHint => '예: 영어';
+
+  @override
+  String get cancel => '취소';
+
+  @override
+  String get create => '만들기';
+
+  @override
+  String get myLevelDefault => '내 과목';
+
+  @override
+  String get answer => '정답';
+
+  @override
+  String get explanation => '해설';
+
+  @override
+  String noPhotoYetTitle(String label) {
+    return '$label 사진이 아직 없어요';
+  }
+
+  @override
+  String noPhotoYetBody(String label) {
+    return '책이나 답지의 $label을(를) 찍어서 이 문제에 붙일까요?';
+  }
+
+  @override
+  String get later => '나중에';
+
+  @override
+  String shootLabel(String label) {
+    return '$label 찍기';
+  }
+
+  @override
+  String movedToFolder(String folder) {
+    return '\"$folder\" 폴더로 옮겼어요.';
+  }
+
+  @override
+  String get hideOriginal => '원본 사진 접기';
+
+  @override
+  String get showOriginal => '원본 사진 보기';
+
+  @override
+  String get shootAnswerPhoto => '정답 사진 찍기';
+
+  @override
+  String get reshootAnswerPhoto => '정답 사진 다시 찍기';
+
+  @override
+  String get shootExplainPhoto => '해설 사진 찍기';
+
+  @override
+  String get reshootExplainPhoto => '해설 사진 다시 찍기';
+
+  @override
+  String get reorganizeAi => 'AI로 다시 정리하기';
+
+  @override
+  String get usesOneCredit => '이용권 1회를 써요';
+
+  @override
+  String get moveToOtherFolder => '다른 폴더로 옮기기';
+
+  @override
+  String get deleteProblem => '이 문제 지우기';
+
+  @override
+  String get deleteConfirmTitle => '이 문제를 지울까요?';
+
+  @override
+  String get deleteConfirmBody => '지운 문제는 되돌릴 수 없어요.';
+
+  @override
+  String get delete => '지우기';
+
+  @override
+  String get deleted => '문제를 지웠어요.';
+
+  @override
+  String get organizeAllAi => '모두 AI로 정리하기';
+
+  @override
+  String get emptyFolder => '아직 문제가 없어요.\n문제를 찍고 이 과목을 고르면 여기에 쌓여요.';
+
+  @override
+  String get deleteEmptyFolder => '빈 폴더 지우기';
+
+  @override
+  String get writingSolution => '풀이 쓰는 중…';
+
+  @override
+  String get more => '더 보기';
+
+  @override
+  String get aiTranscribing => 'AI가 문제를 깔끔하게 옮기는 중이에요…';
+
+  @override
+  String get organizeWithAi => 'AI로 정리하기';
+
+  @override
+  String get pickSubject => '과목 정하기';
+
+  @override
+  String get notConfident => '사진이 흐리거나 잘려서 AI가 확신하지 못했어요.';
+
+  @override
+  String get noExplanationYet => '해설이 아직 없어요.';
+
+  @override
+  String problemCount(int count) {
+    return '$count문제';
+  }
+}

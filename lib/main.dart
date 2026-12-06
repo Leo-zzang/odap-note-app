@@ -4,6 +4,7 @@ import 'ai_service.dart';
 import 'capture_screen.dart';
 import 'folder_screen.dart';
 import 'gold.dart';
+import 'lang.dart';
 import 'move_folder_sheet.dart';
 import 'note_store.dart';
 import 'plan.dart';
@@ -13,6 +14,7 @@ import 'silent_camera_screen.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Plan.instance.load();
+  await AppLang.load();
   await AiService.instance.init();
   runApp(const OdapNoteApp());
 }
@@ -22,15 +24,22 @@ class OdapNoteApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: '오답노트',
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorSchemeSeed: const Color(0xFFC9A13B),
-        useMaterial3: true,
-        scaffoldBackgroundColor: Colors.white,
+    // 언어를 바꾸면 앱 전체가 새 언어로 다시 그려져요.
+    return ValueListenableBuilder<String?>(
+      valueListenable: AppLang.chosen,
+      builder: (context, _, _) => MaterialApp(
+        onGenerateTitle: (context) => context.l10n.appTitle,
+        locale: AppLang.locale,
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        debugShowCheckedModeBanner: false,
+        theme: ThemeData(
+          colorSchemeSeed: const Color(0xFFC9A13B),
+          useMaterial3: true,
+          scaffoldBackgroundColor: Colors.white,
+        ),
+        home: const HomeScreen(),
       ),
-      home: const HomeScreen(),
     );
   }
 }
@@ -81,14 +90,13 @@ class _HomeScreenState extends State<HomeScreen> {
     final picked = await pickFolder(
       context,
       folders: folders,
-      title: '어느 과목에 저장할까요?',
+      title: context.l10n.askSubjectTitle,
     );
     if (!mounted) return;
     final messenger = ScaffoldMessenger.of(context);
+    final t = context.l10n;
     if (picked == null) {
-      messenger.showSnackBar(
-        const SnackBar(content: Text('저장했어요. 과목은 나중에 "정리 전"에서 정할 수 있어요.')),
-      );
+      messenger.showSnackBar(SnackBar(content: Text(t.savedPickSubjectLater)));
       return;
     }
     final (level, subject) = picked;
@@ -97,29 +105,26 @@ class _HomeScreenState extends State<HomeScreen> {
       ..subject = subject;
     await _store.update(note);
     messenger.showSnackBar(
-      SnackBar(content: Text('"$level › $subject" 폴더에 저장했어요.')),
+      SnackBar(content: Text(t.savedToFolder('$level › $subject'))),
     );
   }
 
   /// 저장한 문제를 AI로 정리해요. 기다리지 않고 바로 다음 문제를 찍을 수 있어요.
   Future<void> _organize(Note note) async {
     final messenger = ScaffoldMessenger.of(context);
+    final t = context.l10n;
     if (!_ai.available) {
-      messenger.showSnackBar(
-        const SnackBar(content: Text('저장했어요. 지금은 "정리 전"에 있어요.')),
-      );
+      messenger.showSnackBar(SnackBar(content: Text(t.savedUnsorted)));
       return;
     }
-    messenger.showSnackBar(
-      const SnackBar(content: Text('저장했어요. AI가 학년·과목을 찾아 정리하는 중이에요…')),
-    );
+    messenger.showSnackBar(SnackBar(content: Text(t.savedAiOrganizing)));
     try {
       await _ai.analyze(note, _store);
       messenger.showSnackBar(
-        SnackBar(content: Text('"${note.folder}" 폴더에 정리했어요.')),
+        SnackBar(content: Text(t.organizedToFolder(note.folder ?? ''))),
       );
     } catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text('정리하지 못했어요: $e')));
+      messenger.showSnackBar(SnackBar(content: Text(t.organizeFailed('$e'))));
     }
   }
 
@@ -127,10 +132,8 @@ class _HomeScreenState extends State<HomeScreen> {
     await Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) => FolderListScreen(
-          onCamera: _takePhoto,
-          onOrganize: _organize,
-        ),
+        builder: (_) =>
+            FolderListScreen(onCamera: _takePhoto, onOrganize: _organize),
       ),
     );
   }
@@ -143,6 +146,48 @@ class _HomeScreenState extends State<HomeScreen> {
         child: SafeArea(
           child: Stack(
             children: [
+              // 왼쪽 위 작은 금테 버튼: 언어 바꾸기
+              Positioned(
+                top: 12,
+                left: 16,
+                child: Semantics(
+                  button: true,
+                  label: context.l10n.language,
+                  child: Material(
+                    type: MaterialType.transparency,
+                    child: InkWell(
+                      onTap: () => _pickLanguage(context),
+                      borderRadius: BorderRadius.circular(20),
+                      child: Ink(
+                        height: 40,
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        decoration: goldGlass(20),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(
+                              Icons.language,
+                              size: 20,
+                              color: Colors.white,
+                              shadows: textShadow,
+                            ),
+                            const SizedBox(width: 6),
+                            Text(
+                              AppLang.code.toUpperCase(),
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 14,
+                                fontWeight: FontWeight.w700,
+                                shadows: textShadow,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
               // 오른쪽 위 작은 금테 버튼: 무료 ↔ 프리미엄 바꾸기
               Positioned(
                 top: 12,
@@ -151,7 +196,9 @@ class _HomeScreenState extends State<HomeScreen> {
                   valueListenable: Plan.instance.premium,
                   builder: (context, premium, _) => Semantics(
                     button: true,
-                    label: premium ? '프리미엄 사용 중' : '무료 버전, 프리미엄으로 바꾸기',
+                    label: premium
+                        ? context.l10n.planPremiumInUse
+                        : context.l10n.planFreeSwitch,
                     child: Material(
                       type: MaterialType.transparency,
                       child: InkWell(
@@ -174,7 +221,9 @@ class _HomeScreenState extends State<HomeScreen> {
                               ),
                               const SizedBox(width: 6),
                               Text(
-                                premium ? '프리미엄' : '무료',
+                                premium
+                                    ? context.l10n.planPremium
+                                    : context.l10n.planFree,
                                 style: const TextStyle(
                                   color: Colors.white,
                                   fontSize: 14,
@@ -191,36 +240,81 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
               Align(
-            alignment: Alignment.bottomCenter,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(24, 0, 24, 36),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: GoldIconButton(
-                      icon: Icons.folder_outlined,
-                      label: '내 오답 폴더',
-                      onTap: _openFolders,
-                    ),
+                alignment: Alignment.bottomCenter,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(24, 0, 24, 36),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: GoldIconButton(
+                          icon: Icons.folder_outlined,
+                          label: context.l10n.myFolders,
+                          onTap: _openFolders,
+                        ),
+                      ),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: GoldIconButton(
+                          icon: Icons.photo_camera_outlined,
+                          label: context.l10n.takePhoto,
+                          onTap: _takePhoto,
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: GoldIconButton(
-                      icon: Icons.photo_camera_outlined,
-                      label: '문제 찍기',
-                      onTap: _takePhoto,
-                    ),
-                  ),
-                ],
+                ),
               ),
-            ),
-          ),
             ],
           ),
         ),
       ),
     );
   }
+}
+
+/// 언어 고르기: 기기 설정 따르기 또는 지원하는 언어 중 하나.
+Future<void> _pickLanguage(BuildContext context) async {
+  final current = AppLang.chosen.value;
+  final picked = await showModalBottomSheet<String>(
+    context: context,
+    showDragHandle: true,
+    builder: (context) => SafeArea(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                context.l10n.language,
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+          ),
+          ListTile(
+            leading: const Icon(Icons.smartphone),
+            title: Text(context.l10n.systemLanguage),
+            trailing: current == null ? const Icon(Icons.check) : null,
+            onTap: () => Navigator.pop(context, ''),
+          ),
+          for (final e in AppLang.names.entries)
+            ListTile(
+              leading: const Icon(Icons.translate),
+              title: Text(e.value),
+              trailing: current == e.key ? const Icon(Icons.check) : null,
+              onTap: () => Navigator.pop(context, e.key),
+            ),
+          const SizedBox(height: 8),
+        ],
+      ),
+    ),
+  );
+  if (picked == null) return;
+  await AppLang.set(picked.isEmpty ? null : picked);
 }
 
 /// 내 폴더: 학년(시험)별 제목 아래 과목 폴더 줄 + 카메라 버튼.
@@ -274,7 +368,7 @@ class _FolderListScreenState extends State<FolderListScreen> {
     await _store.addFolder(level, subject);
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('"$level › $subject" 폴더를 만들었어요.')),
+      SnackBar(content: Text(context.l10n.folderCreated('$level › $subject'))),
     );
   }
 
@@ -302,7 +396,10 @@ class _FolderListScreenState extends State<FolderListScreen> {
         unsorted++;
         continue;
       }
-      final subjects = levels.putIfAbsent(n.level ?? '기타', () => {});
+      final subjects = levels.putIfAbsent(
+        n.level ?? context.l10n.levelOther,
+        () => {},
+      );
       subjects[n.subject!] = (subjects[n.subject!] ?? 0) + 1;
     }
     final levelNames = levels.keys.toList()..sort();
@@ -321,92 +418,93 @@ class _FolderListScreenState extends State<FolderListScreen> {
           children: [
             Expanded(
               child: ListView(
-              padding: EdgeInsets.fromLTRB(20, top, 20, 12),
-              children: [
-                if (_notes.isEmpty && _custom.isEmpty)
-                  const Padding(
-                    padding: EdgeInsets.all(8),
-                    child: Text(
-                      '아직 저장한 문제가 없어요.\n아래 카메라로 틀린 문제를 찍어 보세요.',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 16,
-                        height: 1.6,
-                        shadows: textShadow,
-                      ),
-                    ),
-                  ),
-                for (final level in levelNames) ...[
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(6, 4, 6, 6),
-                    child: Text(level, style: heading),
-                  ),
-                  for (final subject in (levels[level]!.keys.toList()..sort()))
+                padding: EdgeInsets.fromLTRB(20, top, 20, 12),
+                children: [
+                  if (_notes.isEmpty && _custom.isEmpty)
                     Padding(
-                      padding: const EdgeInsets.only(bottom: 7),
-                      child: GoldFolderRow(
-                        title: subject,
-                        count: levels[level]![subject]!,
-                        onTap: () => _open('$level › $subject'),
+                      padding: const EdgeInsets.all(8),
+                      child: Text(
+                        context.l10n.emptyHome,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 16,
+                          height: 1.6,
+                          shadows: textShadow,
+                        ),
                       ),
                     ),
-                ],
-                if (unsorted > 0) ...[
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(6, 6, 6, 10),
-                    child: Text(
-                      !Plan.instance.premium.value
-                          ? '과목을 정하지 않은 문제'
-                          : AiService.instance.available
-                          ? 'AI가 분류할 문제'
-                          : '저장 완료 · AI 연결 후 자동 분류',
-                      style: heading,
+                  for (final level in levelNames) ...[
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(6, 4, 6, 6),
+                      child: Text(level, style: heading),
                     ),
-                  ),
-                  GoldFolderRow(
-                    title: AiService.instance.working.isNotEmpty
-                        ? '정리 중'
-                        : '정리 전',
-                    icon: Icons.hourglass_empty,
-                    count: unsorted,
-                    onTap: () => _open(null),
-                  ),
-                ],
-                const SizedBox(height: 4),
-                // 과목 폴더 직접 만들기
-                Center(
-                  child: TextButton.icon(
-                    onPressed: _newFolder,
-                    icon: const Icon(
-                      Icons.create_new_folder_outlined,
-                      color: Colors.white,
-                      shadows: textShadow,
+                    for (final subject
+                        in (levels[level]!.keys.toList()..sort()))
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 7),
+                        child: GoldFolderRow(
+                          title: subject,
+                          count: levels[level]![subject]!,
+                          onTap: () => _open('$level › $subject'),
+                        ),
+                      ),
+                  ],
+                  if (unsorted > 0) ...[
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(6, 6, 6, 10),
+                      child: Text(
+                        !Plan.instance.premium.value
+                            ? context.l10n.unsortedNoSubject
+                            : AiService.instance.available
+                            ? context.l10n.unsortedForAi
+                            : context.l10n.unsortedAiPending,
+                        style: heading,
+                      ),
                     ),
-                    label: const Text(
-                      '새 과목 폴더 만들기',
-                      style: TextStyle(
+                    GoldFolderRow(
+                      title: AiService.instance.working.isNotEmpty
+                          ? context.l10n.organizing
+                          : context.l10n.unsorted,
+                      icon: Icons.hourglass_empty,
+                      count: unsorted,
+                      onTap: () => _open(null),
+                    ),
+                  ],
+                  const SizedBox(height: 4),
+                  // 과목 폴더 직접 만들기
+                  Center(
+                    child: TextButton.icon(
+                      onPressed: _newFolder,
+                      icon: const Icon(
+                        Icons.create_new_folder_outlined,
                         color: Colors.white,
-                        fontSize: 15,
-                        fontWeight: FontWeight.w700,
                         shadows: textShadow,
                       ),
+                      label: Text(
+                        context.l10n.newSubjectFolder,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                          shadows: textShadow,
+                        ),
+                      ),
                     ),
                   ),
-                ),
-              ],
-            ),
+                ],
+              ),
             ),
             SafeArea(
               top: false,
               child: Padding(
-                  padding: const EdgeInsets.only(top: 12, bottom: 36),
-                  child: GoldIconButton(
-                    icon: Icons.photo_camera_outlined,
-                    label: '문제 찍기',
-                    width: 164,
-                    onTap: widget.onCamera,
-                  ),
+                padding: const EdgeInsets.only(top: 12, bottom: 36),
+                child: GoldIconButton(
+                  icon: Icons.photo_camera_outlined,
+                  label: context.l10n.takePhoto,
+                  width: 164,
+                  onTap: widget.onCamera,
                 ),
+              ),
             ),
           ],
         ),

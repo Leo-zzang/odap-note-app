@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'ai_service.dart';
 import 'capture_screen.dart';
 import 'gold.dart';
+import 'lang.dart';
 import 'math_text.dart';
 import 'move_folder_sheet.dart';
 import 'note_store.dart';
@@ -78,20 +79,21 @@ class _FolderScreenState extends State<FolderScreen> {
     }
     final ai = AiService.instance;
     if (!Plan.instance.premium.value || !ai.available) {
-      final label = kind == 'answer' ? '정답' : '해설';
+      final t = context.l10n;
+      final label = kind == 'answer' ? t.answer : t.explanation;
       final ok = await showDialog<bool>(
         context: context,
         builder: (context) => AlertDialog(
-          title: Text('$label 사진이 아직 없어요'),
-          content: Text('책이나 답지의 $label을(를) 찍어서 이 문제에 붙일까요?'),
+          title: Text(t.noPhotoYetTitle(label)),
+          content: Text(t.noPhotoYetBody(label)),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context, false),
-              child: const Text('나중에'),
+              child: Text(t.later),
             ),
             FilledButton(
               onPressed: () => Navigator.pop(context, true),
-              child: Text('$label 찍기'),
+              child: Text(t.shootLabel(label)),
             ),
           ],
         ),
@@ -117,7 +119,6 @@ class _FolderScreenState extends State<FolderScreen> {
 
   /// 정답·해설 사진을 무음 카메라로 찍고, 사각형으로 잘라 붙여요.
   Future<bool> _attach(Note n, String kind) async {
-    final label = kind == 'answer' ? '정답' : '해설';
     while (true) {
       if (!mounted) return false;
       final shot = await Navigator.push<String>(
@@ -128,7 +129,7 @@ class _FolderScreenState extends State<FolderScreen> {
       final result = await Navigator.push<CaptureResult>(
         context,
         MaterialPageRoute(
-          builder: (_) => CaptureScreen(photoPath: shot, attachLabel: label),
+          builder: (_) => CaptureScreen(photoPath: shot, attachKind: kind),
         ),
       );
       if (result is Cropped) {
@@ -162,11 +163,12 @@ class _FolderScreenState extends State<FolderScreen> {
     await _store.update(note);
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('"$level › $subject" 폴더로 옮겼어요.')),
+      SnackBar(content: Text(context.l10n.movedToFolder('$level › $subject'))),
     );
   }
 
   Future<void> _more(Note n) async {
+    final t = context.l10n;
     final choice = await showModalBottomSheet<String>(
       context: context,
       showDragHandle: true,
@@ -177,17 +179,17 @@ class _FolderScreenState extends State<FolderScreen> {
             if (n.stem != null)
               ListTile(
                 leading: const Icon(Icons.photo_outlined),
-                title: Text(_openPhoto.contains(n.id) ? '원본 사진 접기' : '원본 사진 보기'),
+                title: Text(_openPhoto.contains(n.id) ? t.hideOriginal : t.showOriginal),
                 onTap: () => Navigator.pop(context, 'photo'),
               ),
             ListTile(
               leading: const Icon(Icons.add_a_photo_outlined),
-              title: Text(n.answerImagePath == null ? '정답 사진 찍기' : '정답 사진 다시 찍기'),
+              title: Text(n.answerImagePath == null ? t.shootAnswerPhoto : t.reshootAnswerPhoto),
               onTap: () => Navigator.pop(context, 'shotAnswer'),
             ),
             ListTile(
               leading: const Icon(Icons.add_a_photo_outlined),
-              title: Text(n.explainImagePath == null ? '해설 사진 찍기' : '해설 사진 다시 찍기'),
+              title: Text(n.explainImagePath == null ? t.shootExplainPhoto : t.reshootExplainPhoto),
               onTap: () => Navigator.pop(context, 'shotExplain'),
             ),
             if (n.isOrganized &&
@@ -195,21 +197,21 @@ class _FolderScreenState extends State<FolderScreen> {
                 AiService.instance.available)
               ListTile(
                 leading: const Icon(Icons.refresh),
-                title: const Text('AI로 다시 정리하기'),
-                subtitle: const Text('이용권 1회를 써요'),
+                title: Text(t.reorganizeAi),
+                subtitle: Text(t.usesOneCredit),
                 onTap: () => Navigator.pop(context, 'redo'),
               ),
             if (n.isOrganized)
               ListTile(
                 leading: const Icon(Icons.drive_file_move_outline),
-                title: const Text('다른 폴더로 옮기기'),
+                title: Text(t.moveToOtherFolder),
                 onTap: () => Navigator.pop(context, 'move'),
               ),
             ListTile(
               leading: const Icon(Icons.delete_outline, color: Colors.redAccent),
-              title: const Text(
-                '이 문제 지우기',
-                style: TextStyle(color: Colors.redAccent),
+              title: Text(
+                t.deleteProblem,
+                style: const TextStyle(color: Colors.redAccent),
               ),
               onTap: () => Navigator.pop(context, 'delete'),
             ),
@@ -230,19 +232,20 @@ class _FolderScreenState extends State<FolderScreen> {
   }
 
   Future<void> _delete(Note n) async {
+    final t = context.l10n;
     final ok = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('이 문제를 지울까요?'),
-        content: const Text('지운 문제는 되돌릴 수 없어요.'),
+        title: Text(t.deleteConfirmTitle),
+        content: Text(t.deleteConfirmBody),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('취소'),
+            child: Text(t.cancel),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('지우기', style: TextStyle(color: Colors.redAccent)),
+            child: Text(t.delete, style: const TextStyle(color: Colors.redAccent)),
           ),
         ],
       ),
@@ -254,7 +257,7 @@ class _FolderScreenState extends State<FolderScreen> {
     await _reload();
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('문제를 지웠어요.')),
+      SnackBar(content: Text(t.deleted)),
     );
     // 폴더가 비면 폴더 목록으로 돌아가요.
     if (_notes.isEmpty) Navigator.pop(context);
@@ -262,7 +265,8 @@ class _FolderScreenState extends State<FolderScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final title = widget.folder ?? '정리 전';
+    final t = context.l10n;
+    final title = widget.folder ?? t.unsorted;
     final ai = AiService.instance;
     return Scaffold(
       backgroundColor: Colors.white,
@@ -295,7 +299,7 @@ class _FolderScreenState extends State<FolderScreen> {
                     ),
                   ),
                   Text(
-                    '${_notes.length}문제',
+                    t.problemCount(_notes.length),
                     style: const TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w700,
@@ -318,7 +322,7 @@ class _FolderScreenState extends State<FolderScreen> {
                       child: Align(
                         alignment: Alignment.centerLeft,
                         child: GoldOutlineButton(
-                          label: '모두 AI로 정리하기',
+                          label: t.organizeAllAi,
                           onTap: () async {
                             for (final n in List.of(_notes)) {
                               await _organize(n);
@@ -332,14 +336,14 @@ class _FolderScreenState extends State<FolderScreen> {
                       padding: const EdgeInsets.only(top: 40),
                       child: Column(
                         children: [
-                          const Text(
-                            '아직 문제가 없어요.\n문제를 찍고 이 과목을 고르면 여기에 쌓여요.',
+                          Text(
+                            t.emptyFolder,
                             textAlign: TextAlign.center,
-                            style: TextStyle(fontSize: 15, height: 1.6, color: _muted),
+                            style: const TextStyle(fontSize: 15, height: 1.6, color: _muted),
                           ),
                           const SizedBox(height: 16),
                           GoldOutlineButton(
-                            label: '빈 폴더 지우기',
+                            label: t.deleteEmptyFolder,
                             onTap: () async {
                               final parts = widget.folder!.split(' › ');
                               await _store.removeFolder(
@@ -413,6 +417,7 @@ class _ProblemSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = context.l10n;
     // 글로 옮겨진 문제(AI 정리)인지, 사진 그대로인지
     final organized = note.stem != null;
     // 폴더가 정해졌으면 [정답][해설] 버튼을 보여줘요.
@@ -481,12 +486,12 @@ class _ProblemSection extends StatelessWidget {
                 ? Row(
                     children: [
                       GoldOutlineButton(
-                        label: '정답',
+                        label: t.answer,
                         selected: showAnswer,
                         onTap: onAnswer,
                       ),
                       GoldOutlineButton(
-                        label: '해설',
+                        label: t.explanation,
                         selected: showExplain,
                         onTap: onExplain,
                       ),
@@ -498,53 +503,55 @@ class _ProblemSection extends StatelessWidget {
                           child: CircularProgressIndicator(strokeWidth: 2),
                         ),
                         const SizedBox(width: 6),
-                        const Flexible(
+                        Flexible(
                           child: Text(
-                            '풀이 쓰는 중…',
-                            style: TextStyle(fontSize: 13, color: _muted),
+                            t.writingSolution,
+                            style: const TextStyle(fontSize: 13, color: _muted),
                           ),
                         ),
                       ],
                       const Spacer(),
                       IconButton(
                         onPressed: onMore,
-                        tooltip: '더 보기',
+                        tooltip: t.more,
                         icon: const Icon(Icons.more_horiz, color: _muted),
                       ),
                     ],
                   )
                 : working
-                ? const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 8),
+                ? Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 8),
                     child: Row(
                       children: [
-                        SizedBox(
+                        const SizedBox(
                           width: 18,
                           height: 18,
                           child: CircularProgressIndicator(strokeWidth: 2),
                         ),
-                        SizedBox(width: 10),
-                        Text('AI가 문제를 깔끔하게 옮기는 중이에요…',
-                            style: TextStyle(color: _muted)),
+                        const SizedBox(width: 10),
+                        Flexible(
+                          child: Text(t.aiTranscribing,
+                              style: const TextStyle(color: _muted)),
+                        ),
                       ],
                     ),
                   )
                 : aiAvailable
-                ? GoldOutlineButton(label: 'AI로 정리하기', onTap: onOrganize)
+                ? GoldOutlineButton(label: t.organizeWithAi, onTap: onOrganize)
                 : Row(
                     children: [
-                      GoldOutlineButton(label: '과목 정하기', onTap: onPickFolder),
+                      GoldOutlineButton(label: t.pickSubject, onTap: onPickFolder),
                       const Spacer(),
                       IconButton(
                         onPressed: onMore,
-                        tooltip: '더 보기',
+                        tooltip: t.more,
                         icon: const Icon(Icons.more_horiz, color: _muted),
                       ),
                     ],
                   ),
           ),
           if (showAnswer && filed && note.answer == null && note.answerImagePath != null)
-            _AttachedPhoto(label: '정답', path: note.answerImagePath!),
+            _AttachedPhoto(label: t.answer, isAnswer: true, path: note.answerImagePath!),
           if (showAnswer && filed && note.answer != null)
             Container(
               margin: const EdgeInsets.only(left: 22, top: 8),
@@ -556,9 +563,9 @@ class _ProblemSection extends StatelessWidget {
               ),
               child: Row(
                 children: [
-                  const Text(
-                    '정답',
-                    style: TextStyle(
+                  Text(
+                    t.answer,
+                    style: const TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
                       color: Color(0xFF7A5612),
@@ -579,7 +586,7 @@ class _ProblemSection extends StatelessWidget {
               ),
             ),
           if (showExplain && filed && note.explanation == null && note.explainImagePath != null)
-            _AttachedPhoto(label: '해설', path: note.explainImagePath!),
+            _AttachedPhoto(label: t.explanation, isAnswer: false, path: note.explainImagePath!),
           if (showExplain && filed && note.explanation != null)
             Container(
               margin: const EdgeInsets.only(left: 22, top: 8),
@@ -593,15 +600,15 @@ class _ProblemSection extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   if (note.confident == false)
-                    const Padding(
-                      padding: EdgeInsets.only(bottom: 6),
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 6),
                       child: Text(
-                        '사진이 흐리거나 잘려서 AI가 확신하지 못했어요.',
-                        style: TextStyle(fontSize: 13, color: Colors.deepOrange),
+                        t.notConfident,
+                        style: const TextStyle(fontSize: 13, color: Colors.deepOrange),
                       ),
                     ),
                   MathText(
-                    note.explanation ?? '해설이 아직 없어요.',
+                    note.explanation ?? t.noExplanationYet,
                     style: const TextStyle(fontSize: 14, height: 1.7, color: _ink),
                   ),
                 ],
@@ -615,8 +622,13 @@ class _ProblemSection extends StatelessWidget {
 
 /// 직접 찍어 붙인 정답·해설 사진.
 class _AttachedPhoto extends StatelessWidget {
-  const _AttachedPhoto({required this.label, required this.path});
+  const _AttachedPhoto({
+    required this.label,
+    required this.isAnswer,
+    required this.path,
+  });
   final String label;
+  final bool isAnswer;
   final String path;
 
   @override
@@ -626,7 +638,7 @@ class _AttachedPhoto extends StatelessWidget {
       padding: const EdgeInsets.all(10),
       width: double.infinity,
       decoration: BoxDecoration(
-        color: label == '정답' ? const Color(0xFFFBF6E6) : const Color(0xFFF3F6F8),
+        color: isAnswer ? const Color(0xFFFBF6E6) : const Color(0xFFF3F6F8),
         borderRadius: BorderRadius.circular(14),
       ),
       child: Column(

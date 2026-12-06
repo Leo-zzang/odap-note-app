@@ -4,6 +4,8 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
 
+import 'lang.dart';
+
 /// 저장된 문제가 바뀔 때마다 숫자가 올라가요. 화면들이 듣고 새로 불러와요.
 final notesChanged = ValueNotifier<int>(0);
 
@@ -58,9 +60,13 @@ class Note {
   /// AI가 학년을 못 정했을 때 "알 수 없음" 같은 말 대신 "기타"로 모아요.
   static String? _cleanLevel(String? v) {
     final t = v?.trim() ?? '';
-    if (t.isEmpty) return '기타';
-    const unknown = ['알 수 없음', '알수없음', '미상', '불명', '모름', 'unknown', '판단 불가'];
-    return unknown.any((u) => t.toLowerCase().contains(u)) ? '기타' : t;
+    final other = AppLang.t.levelOther;
+    if (t.isEmpty) return other;
+    const unknown = [
+      '알 수 없음', '알수없음', '미상', '불명', '모름', 'unknown', '판단 불가',
+      '不明', 'không rõ', 'không xác định', 'tidak diketahui',
+    ];
+    return unknown.any((u) => t.toLowerCase().contains(u)) ? other : t;
   }
 
   /// 폴더 이름: "고1 › 수학" / 정리 전이면 null

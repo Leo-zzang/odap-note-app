@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'ai_service.dart';
 import 'gold.dart';
+import 'lang.dart';
 import 'plan.dart';
 
 /// 요금제 보기·바꾸기 (무료 ↔ 프리미엄).
@@ -20,6 +21,7 @@ class _PlanSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final plan = Plan.instance;
+    final t = context.l10n;
     return ValueListenableBuilder<bool>(
       valueListenable: plan.premium,
       builder: (context, premium, _) => Padding(
@@ -29,28 +31,20 @@ class _PlanSheet extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              '지금은 ${premium ? '프리미엄' : '무료'} 버전이에요',
+              t.planCurrent(premium ? t.planPremium : t.planFree),
               style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 14),
             _PlanCard(
-              title: '무료',
+              title: t.planFree,
               selected: !premium,
-              lines: const [
-                '문제를 찍으면 어느 과목에 저장할지 물어봐요',
-                '정답·해설은 책이나 답지를 직접 찍어서 붙여요',
-                '모든 사진은 내 폰에만 저장돼요',
-              ],
+              lines: [t.planFreeLine1, t.planFreeLine2, t.planFreeLine3],
             ),
             const SizedBox(height: 10),
             _PlanCard(
-              title: '프리미엄 (AI)',
+              title: t.planPremiumTitle,
               selected: premium,
-              lines: const [
-                'AI가 학년·과목 폴더를 알아서 정리해요',
-                '문제를 깔끔한 글씨로 다시 써 줘요',
-                '[정답]·[해설]을 누르면 AI가 풀이를 써 줘요',
-              ],
+              lines: [t.planPremiumLine1, t.planPremiumLine2, t.planPremiumLine3],
             ),
             const SizedBox(height: 16),
             if (!premium)
@@ -69,15 +63,15 @@ class _PlanSheet extends StatelessWidget {
                     SnackBar(
                       content: Text(
                         AiService.instance.available
-                            ? '프리미엄으로 바꿨어요. (테스트 기간이라 무료예요)'
-                            : '프리미엄으로 바꿨어요. AI 서버에 연결되면 AI 기능이 켜져요.',
+                            ? t.planSwitchedPremium
+                            : t.planSwitchedPremiumNoAi,
                       ),
                     ),
                   );
                 },
-                child: const Text(
-                  '프리미엄으로 바꾸기 (테스트 기간 무료)',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                child: Text(
+                  t.planSwitchToPremium,
+                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
                 ),
               )
             else
@@ -90,7 +84,7 @@ class _PlanSheet extends StatelessWidget {
                   await plan.setPremium(false);
                   if (context.mounted) Navigator.pop(context);
                 },
-                child: const Text('무료 버전으로 돌아가기'),
+                child: Text(t.planBackToFree),
               ),
           ],
         ),
@@ -133,9 +127,9 @@ class _PlanCard extends StatelessWidget {
               ),
               const Spacer(),
               if (selected)
-                const Text(
-                  '사용 중',
-                  style: TextStyle(fontSize: 13, color: Color(0xFF7A5612)),
+                Text(
+                  context.l10n.inUse,
+                  style: const TextStyle(fontSize: 13, color: Color(0xFF7A5612)),
                 ),
             ],
           ),
