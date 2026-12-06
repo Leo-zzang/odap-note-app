@@ -430,4 +430,87 @@ class AppLocalizationsId extends AppLocalizations {
   String monthlyLimitBody(int count) {
     return 'Premium mencakup $count simpan per bulan. Akan diisi ulang tanggal 1 bulan depan.';
   }
+
+  @override
+  String get similarButton => 'Soal serupa';
+
+  @override
+  String get similarTitle => 'Latihan soal serupa';
+
+  @override
+  String get similarMaking => 'AI sedang membuat 3 soal serupa…';
+
+  @override
+  String get similarMakingEasy => 'AI sedang membuat 2 soal yang lebih mudah…';
+
+  @override
+  String get similarError => 'Gagal membuat soal serupa.';
+
+  @override
+  String get similarOriginal => 'Soal yang salah';
+
+  @override
+  String get similarKindTwin => 'Soal kembar, angka diganti';
+
+  @override
+  String get similarKindVariant => 'Syarat diubah';
+
+  @override
+  String get similarKindHarder => 'Satu tingkat lebih sulit';
+
+  @override
+  String get similarKindEasier => 'Soal lebih mudah';
+
+  @override
+  String get similarShowAnswer => 'Lihat jawaban';
+
+  @override
+  String get similarIGotIt => 'Saya benar';
+
+  @override
+  String get similarIMissed => 'Saya salah';
+
+  @override
+  String get similarCorrect => 'Benar!';
+
+  @override
+  String get similarWrong => 'Belum tepat. Baca pembahasannya.';
+
+  @override
+  String get similarAllCorrect => 'Semua benar! Konsep ini sudah kamu kuasai.';
+
+  @override
+  String get similarSomeWrong =>
+      'Masih ada yang salah. Coba 2 soal yang lebih mudah?';
+
+  @override
+  String get similarMoreEasy => 'Kerjakan 2 soal lebih mudah';
+
+  @override
+  String get similarFinished =>
+      'Selesai! Baca lagi pembahasannya, lalu kerjakan ulang soal aslinya.';
+
+  @override
+  String get similarRestart => 'Ulangi dari awal';
+
+  @override
+  String get similarRetry => 'Coba lagi';
+
+  @override
+  String get similarPremiumTitle => 'Soal serupa adalah fitur Premium';
+
+  @override
+  String get similarPremiumBody =>
+      'Untuk setiap soal yang salah, AI membuat 3 soal serupa, dan 2 soal lebih mudah jika salah lagi.';
+
+  @override
+  String get similarSeePlans => 'Lihat paket';
+
+  @override
+  String get similarNeedsAi =>
+      'Hanya soal yang dirapikan AI yang bisa dibuatkan soal serupa. Pilih \'Atur ulang dengan AI\' di menu … dulu.';
+
+  @override
+  String get planPremiumLine4 =>
+      '3 soal serupa dari AI untuk tiap soal salah (+2 lebih mudah jika salah lagi)';
 }

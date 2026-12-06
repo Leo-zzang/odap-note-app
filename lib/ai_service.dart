@@ -107,4 +107,47 @@ class AiService {
       throw e.message ?? AppLang.t.explainError;
     }
   }
+
+  /// [유사문제]를 누르면 불러요. [easy]가 false면 기본 3문제, true면 또 틀렸을 때 쉬운 문제 2개.
+  /// 같은 문제는 서버에 저장된 유사문제를 다시 써요 (이용권·횟수 안 씀).
+  Future<Note> similar(Note note, NoteStore store, {bool easy = false}) async {
+    if (!available) throw AppLang.t.aiNotConnected;
+    try {
+      final callable = FirebaseFunctions.instanceFor(region: 'asia-northeast3')
+          .httpsCallable(
+            'similarProblems',
+            options: HttpsCallableOptions(timeout: const Duration(minutes: 5)),
+          );
+      final img = note.hasFigure
+          ? base64Encode(await File(note.imagePath).readAsBytes())
+          : null;
+      final res = await callable.call<Map<String, dynamic>>({
+        'stem': note.stem ?? note.ocrText,
+        'choices': note.choices,
+        'level': note.level,
+        'subject': note.subject,
+        'unit': note.unit,
+        'difficulty': note.difficulty,
+        'imageBase64': ?img,
+        'stage': easy ? 'easy' : 'core',
+        'lang': AppLang.code,
+      });
+      final data = Map<String, dynamic>.from(res.data);
+      final problems = [
+        for (final p in (data['problems'] as List?) ?? const [])
+          SimilarProblem.fromJson(Map<String, dynamic>.from(p as Map)),
+      ];
+      if (problems.isEmpty) throw AppLang.t.similarError;
+      // 기본 3문제는 새로 받으면 바꾸고, 쉬운 문제는 뒤에 붙여요.
+      note.similar = easy
+          ? [...note.similar.where((p) => p.kind != 'easier'), ...problems]
+          : problems;
+      final left = (data['creditsLeft'] as num?)?.toInt();
+      if (left != null) creditsLeft = left;
+      await store.update(note);
+      return note;
+    } on FirebaseFunctionsException catch (e) {
+      throw e.message ?? AppLang.t.similarError;
+    }
+  }
 }

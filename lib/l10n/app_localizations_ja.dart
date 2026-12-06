@@ -416,4 +416,84 @@ class AppLocalizationsJa extends AppLocalizations {
   String monthlyLimitBody(int count) {
     return 'プレミアムは1か月$count問まで登録できます。来月1日にリセットされます。';
   }
+
+  @override
+  String get similarButton => '類題';
+
+  @override
+  String get similarTitle => '類題を解く';
+
+  @override
+  String get similarMaking => 'AIが似た問題を3つ作っています…';
+
+  @override
+  String get similarMakingEasy => 'AIがやさしい問題を2つ作っています…';
+
+  @override
+  String get similarError => '類題を作れませんでした。';
+
+  @override
+  String get similarOriginal => '間違えた問題';
+
+  @override
+  String get similarKindTwin => '数字だけ変えた問題';
+
+  @override
+  String get similarKindVariant => '条件を変えた問題';
+
+  @override
+  String get similarKindHarder => '一段階むずかしい問題';
+
+  @override
+  String get similarKindEasier => 'やさしい問題';
+
+  @override
+  String get similarShowAnswer => '正解を見る';
+
+  @override
+  String get similarIGotIt => '正解した';
+
+  @override
+  String get similarIMissed => '間違えた';
+
+  @override
+  String get similarCorrect => '正解！';
+
+  @override
+  String get similarWrong => 'おしい！解説を読んでみよう。';
+
+  @override
+  String get similarAllCorrect => '全問正解！この考え方はもう大丈夫。';
+
+  @override
+  String get similarSomeWrong => 'また間違えた問題があります。やさしい問題2つで確認しよう。';
+
+  @override
+  String get similarMoreEasy => 'やさしい問題を2つ解く';
+
+  @override
+  String get similarFinished => '最後まで解きました。解説をもう一度読んで、元の問題を解き直そう。';
+
+  @override
+  String get similarRestart => '最初から解き直す';
+
+  @override
+  String get similarRetry => 'もう一度';
+
+  @override
+  String get similarPremiumTitle => '類題はプレミアム機能です';
+
+  @override
+  String get similarPremiumBody =>
+      '間違えた問題ごとにAIが類題を3つ作ります。また間違えたら、やさしい問題をさらに2つ。';
+
+  @override
+  String get similarSeePlans => 'プランを見る';
+
+  @override
+  String get similarNeedsAi =>
+      'AIで整理した問題だけ類題を作れます。…メニューの「AIでもう一度整理」を先に押してください。';
+
+  @override
+  String get planPremiumLine4 => '間違えた問題ごとにAI類題3つ（また間違えたらやさしい問題2つ）';
 }

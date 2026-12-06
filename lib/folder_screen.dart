@@ -10,7 +10,9 @@ import 'math_text.dart';
 import 'move_folder_sheet.dart';
 import 'note_store.dart';
 import 'plan.dart';
+import 'plan_sheet.dart';
 import 'silent_camera_screen.dart';
+import 'similar_screen.dart';
 
 const _ink = Color(0xFF1A1F26);
 const _muted = Color(0xFF5A6370);
@@ -115,6 +117,42 @@ class _FolderScreenState extends State<FolderScreen> {
     } finally {
       if (mounted) setState(() => _explaining.remove(n.id));
     }
+  }
+
+  /// [유사문제]: 프리미엄이면 유사문제 풀기 화면으로, 무료면 요금제 안내.
+  Future<void> _similar(Note n) async {
+    final t = context.l10n;
+    if (!Plan.instance.premium.value || !AiService.instance.available) {
+      final go = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: Text(t.similarPremiumTitle),
+          content: Text(t.similarPremiumBody),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: Text(t.later),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: Text(t.similarSeePlans),
+            ),
+          ],
+        ),
+      );
+      if (go == true && mounted) await showPlanSheet(context);
+      return;
+    }
+    if (n.stem == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(t.similarNeedsAi)),
+      );
+      return;
+    }
+    await Navigator.push<void>(
+      context,
+      MaterialPageRoute(builder: (_) => SimilarScreen(note: n)),
+    );
   }
 
   /// 정답·해설 사진을 무음 카메라로 찍고, 사각형으로 잘라 붙여요.
@@ -368,6 +406,7 @@ class _FolderScreenState extends State<FolderScreen> {
                       explaining: _explaining.contains(_notes[i].id),
                       onAnswer: () => _reveal(_openAnswer, _notes[i], 'answer'),
                       onExplain: () => _reveal(_openExplain, _notes[i], 'explain'),
+                      onSimilar: () => _similar(_notes[i]),
                       onPickFolder: () => _move(_notes[i]),
                       onMore: () => _more(_notes[i]),
                       onOrganize: () => _organize(_notes[i]),
@@ -395,6 +434,7 @@ class _ProblemSection extends StatelessWidget {
     required this.aiAvailable,
     required this.onAnswer,
     required this.onExplain,
+    required this.onSimilar,
     required this.onMore,
     required this.onOrganize,
     required this.onPickFolder,
@@ -403,7 +443,7 @@ class _ProblemSection extends StatelessWidget {
   final int no;
   final Note note;
   final bool showAnswer, showExplain, showPhoto, working, explaining, aiAvailable;
-  final VoidCallback onAnswer, onExplain, onMore, onOrganize, onPickFolder;
+  final VoidCallback onAnswer, onExplain, onSimilar, onMore, onOrganize, onPickFolder;
 
   static const _body = TextStyle(fontSize: 17, height: 1.8, color: _ink);
   static const _choice = TextStyle(fontSize: 15, height: 1.6, color: _ink);
@@ -485,32 +525,48 @@ class _ProblemSection extends StatelessWidget {
             child: filed
                 ? Row(
                     children: [
-                      GoldOutlineButton(
-                        label: t.answer,
-                        selected: showAnswer,
-                        onTap: onAnswer,
-                      ),
-                      GoldOutlineButton(
-                        label: t.explanation,
-                        selected: showExplain,
-                        onTap: onExplain,
-                      ),
-                      if (explaining) ...[
-                        const SizedBox(width: 8),
-                        const SizedBox(
-                          width: 16,
-                          height: 16,
-                          child: CircularProgressIndicator(strokeWidth: 2),
+                      // 버튼이 화면보다 길면(긴 언어) 다음 줄로 넘어가요.
+                      Expanded(
+                        child: Wrap(
+                          runSpacing: 6,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            GoldOutlineButton(
+                              label: t.answer,
+                              selected: showAnswer,
+                              onTap: onAnswer,
+                            ),
+                            GoldOutlineButton(
+                              label: t.explanation,
+                              selected: showExplain,
+                              onTap: onExplain,
+                            ),
+                            GoldOutlineButton(
+                              label: t.similarButton,
+                              onTap: onSimilar,
+                            ),
+                            if (explaining)
+                              Padding(
+                                padding: const EdgeInsets.only(left: 8),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    const SizedBox(
+                                      width: 16,
+                                      height: 16,
+                                      child: CircularProgressIndicator(strokeWidth: 2),
+                                    ),
+                                    const SizedBox(width: 6),
+                                    Text(
+                                      t.writingSolution,
+                                      style: const TextStyle(fontSize: 13, color: _muted),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                          ],
                         ),
-                        const SizedBox(width: 6),
-                        Flexible(
-                          child: Text(
-                            t.writingSolution,
-                            style: const TextStyle(fontSize: 13, color: _muted),
-                          ),
-                        ),
-                      ],
-                      const Spacer(),
+                      ),
                       IconButton(
                         onPressed: onMore,
                         tooltip: t.more,

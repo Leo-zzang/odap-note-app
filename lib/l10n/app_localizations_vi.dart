@@ -423,4 +423,87 @@ class AppLocalizationsVi extends AppLocalizations {
   String monthlyLimitBody(int count) {
     return 'Premium cho phép lưu $count bài mỗi tháng. Lượt sẽ được làm mới vào ngày 1 tháng sau.';
   }
+
+  @override
+  String get similarButton => 'Bài tương tự';
+
+  @override
+  String get similarTitle => 'Luyện bài tương tự';
+
+  @override
+  String get similarMaking => 'AI đang soạn 3 bài tương tự…';
+
+  @override
+  String get similarMakingEasy => 'AI đang soạn 2 bài dễ hơn…';
+
+  @override
+  String get similarError => 'Không tạo được bài tương tự.';
+
+  @override
+  String get similarOriginal => 'Bài mình đã làm sai';
+
+  @override
+  String get similarKindTwin => 'Cùng dạng, đổi số';
+
+  @override
+  String get similarKindVariant => 'Đổi điều kiện';
+
+  @override
+  String get similarKindHarder => 'Khó hơn một bậc';
+
+  @override
+  String get similarKindEasier => 'Bài dễ hơn';
+
+  @override
+  String get similarShowAnswer => 'Xem đáp án';
+
+  @override
+  String get similarIGotIt => 'Mình làm đúng';
+
+  @override
+  String get similarIMissed => 'Mình làm sai';
+
+  @override
+  String get similarCorrect => 'Chính xác!';
+
+  @override
+  String get similarWrong => 'Chưa đúng. Hãy đọc lời giải.';
+
+  @override
+  String get similarAllCorrect => 'Đúng hết! Bạn đã nắm vững khái niệm này.';
+
+  @override
+  String get similarSomeWrong =>
+      'Vẫn còn bài sai. Thử 2 bài dễ hơn để củng cố nhé?';
+
+  @override
+  String get similarMoreEasy => 'Làm thêm 2 bài dễ';
+
+  @override
+  String get similarFinished =>
+      'Xong rồi! Đọc lại lời giải rồi làm lại bài gốc nhé.';
+
+  @override
+  String get similarRestart => 'Làm lại từ đầu';
+
+  @override
+  String get similarRetry => 'Thử lại';
+
+  @override
+  String get similarPremiumTitle => 'Bài tương tự là tính năng Premium';
+
+  @override
+  String get similarPremiumBody =>
+      'Với mỗi bài làm sai, AI soạn 3 bài tương tự, và thêm 2 bài dễ hơn nếu bạn lại sai.';
+
+  @override
+  String get similarSeePlans => 'Xem gói';
+
+  @override
+  String get similarNeedsAi =>
+      'Chỉ bài đã được AI sắp xếp mới tạo được bài tương tự. Hãy chọn \'Phân loại lại bằng AI\' trong menu … trước.';
+
+  @override
+  String get planPremiumLine4 =>
+      '3 bài tương tự do AI soạn cho mỗi bài sai (+2 bài dễ nếu lại sai)';
 }
