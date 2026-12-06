@@ -127,15 +127,10 @@
   },
   "planFreeLine1": "문제를 찍으면 어느 과목에 저장할지 물어봐요",
   "planFreeLine2": "정답·해설은 책이나 답지를 직접 찍어서 붙여요",
-  "planFreeLine3": "모든 사진은 내 폰에만 저장돼요",
   "planPremiumTitle": "프리미엄 (AI)",
   "planPremiumLine1": "AI가 학년·과목 폴더를 알아서 정리해요",
   "planPremiumLine2": "문제를 깔끔한 글씨로 다시 써 줘요",
   "planPremiumLine3": "[정답]·[해설]을 누르면 AI가 풀이를 써 줘요",
-  "planSwitchedPremium": "프리미엄으로 바꿨어요. (테스트 기간이라 무료예요)",
-  "planSwitchedPremiumNoAi": "프리미엄으로 바꿨어요. AI 서버에 연결되면 AI 기능이 켜져요.",
-  "planSwitchToPremium": "프리미엄으로 바꾸기 (테스트 기간 무료)",
-  "planBackToFree": "무료 버전으로 돌아가기",
   "inUse": "사용 중",
   "moveToWhichFolder": "어느 폴더로 옮길까요?",
   "currentFolder": "지금 폴더",
@@ -214,5 +209,60 @@
         "type": "int"
       }
     }
-  }
+  },
+  "planFreeLimitLine": "하루 {count}장까지 문제 등록",
+  "@planFreeLimitLine": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "planPremiumUnlimitedLine": "문제 사진 등록 무제한",
+  "buyMonthly": "1개월 {price}",
+  "@buyMonthly": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "buyYearly": "1년 {price}",
+  "@buyYearly": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "yearlySave": "가장 알뜰",
+  "priceMonthlyDefault": "4,900원",
+  "priceYearlyDefault": "39,000원",
+  "subscriptionNote": "구독은 구글 플레이에서 언제든 해지할 수 있어요. 해지해도 결제한 기간이 끝날 때까지 프리미엄을 쓸 수 있어요.",
+  "restorePurchase": "이미 구독했어요 (구매 복원)",
+  "manageSubscription": "구독 관리·해지 (구글 플레이)",
+  "testPremiumSwitch": "테스트용: 결제 없이 프리미엄 켜기",
+  "freeLimitTitle": "오늘 무료 등록을 다 썼어요",
+  "freeLimitBody": "무료 버전은 하루 {count}장까지 등록할 수 있어요. 내일 다시 등록하거나, 프리미엄으로 무제한 등록해 보세요.",
+  "@freeLimitBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "seePremium": "프리미엄 보기",
+  "billingNotReady": "지금은 결제할 수 없어요. 구글 플레이 스토어에서 받은 앱인지, 인터넷이 연결됐는지 확인해 주세요.",
+  "billingFailed": "결제하지 못했어요. {error}",
+  "@billingFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "billingPending": "결제를 처리하고 있어요. 끝나면 프리미엄이 켜져요.",
+  "billingThanks": "프리미엄이 시작됐어요. 고마워요!",
+  "billingRestored": "프리미엄 구독을 되찾았어요.",
+  "billingNothingToRestore": "이 구글 계정에는 프리미엄 구독이 없어요."
 }

@@ -190,9 +190,6 @@ class AppLocalizationsId extends AppLocalizations {
       'Foto kunci jawaban dan pembahasan sendiri untuk dilampirkan';
 
   @override
-  String get planFreeLine3 => 'Semua foto hanya tersimpan di ponsel Anda';
-
-  @override
   String get planPremiumTitle => 'Premium (AI)';
 
   @override
@@ -205,21 +202,6 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get planPremiumLine3 =>
       'Ketuk [Jawaban] atau [Pembahasan] dan AI menulis penyelesaiannya';
-
-  @override
-  String get planSwitchedPremium =>
-      'Beralih ke Premium. (Gratis selama masa uji coba)';
-
-  @override
-  String get planSwitchedPremiumNoAi =>
-      'Beralih ke Premium. Fitur AI aktif setelah server AI terhubung.';
-
-  @override
-  String get planSwitchToPremium =>
-      'Beralih ke Premium (gratis selama uji coba)';
-
-  @override
-  String get planBackToFree => 'Kembali ke versi gratis';
 
   @override
   String get inUse => 'Aktif';
@@ -363,4 +345,79 @@ class AppLocalizationsId extends AppLocalizations {
   String problemCount(int count) {
     return '$count soal';
   }
+
+  @override
+  String planFreeLimitLine(int count) {
+    return 'Simpan hingga $count soal per hari';
+  }
+
+  @override
+  String get planPremiumUnlimitedLine => 'Foto soal tanpa batas';
+
+  @override
+  String buyMonthly(String price) {
+    return '$price / bulan';
+  }
+
+  @override
+  String buyYearly(String price) {
+    return '$price / tahun';
+  }
+
+  @override
+  String get yearlySave => 'Paling hemat';
+
+  @override
+  String get priceMonthlyDefault => '₩4,900';
+
+  @override
+  String get priceYearlyDefault => '₩39,000';
+
+  @override
+  String get subscriptionNote =>
+      'Batalkan kapan saja di Google Play. Setelah dibatalkan, Premium tetap aktif sampai akhir periode yang sudah dibayar.';
+
+  @override
+  String get restorePurchase => 'Sudah berlangganan? Pulihkan';
+
+  @override
+  String get manageSubscription => 'Kelola atau batalkan (Google Play)';
+
+  @override
+  String get testPremiumSwitch =>
+      'Khusus uji coba: aktifkan Premium tanpa bayar';
+
+  @override
+  String get freeLimitTitle => 'Jatah simpan gratis hari ini sudah habis';
+
+  @override
+  String freeLimitBody(int count) {
+    return 'Versi gratis bisa menyimpan hingga $count soal per hari. Coba lagi besok, atau pakai Premium untuk simpan tanpa batas.';
+  }
+
+  @override
+  String get seePremium => 'Lihat Premium';
+
+  @override
+  String get billingNotReady =>
+      'Pembayaran belum bisa dilakukan. Pastikan aplikasi dipasang dari Google Play dan internet tersambung.';
+
+  @override
+  String billingFailed(String error) {
+    return 'Pembayaran gagal. $error';
+  }
+
+  @override
+  String get billingPending =>
+      'Pembayaran sedang diproses. Premium aktif setelah selesai.';
+
+  @override
+  String get billingThanks => 'Premium sudah aktif. Terima kasih!';
+
+  @override
+  String get billingRestored => 'Langganan Premium dipulihkan.';
+
+  @override
+  String get billingNothingToRestore =>
+      'Tidak ada langganan Premium di akun Google ini.';
 }

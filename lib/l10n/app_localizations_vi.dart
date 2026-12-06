@@ -185,9 +185,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get planFreeLine2 => 'Tự chụp đáp án, lời giải từ sách để gắn vào';
 
   @override
-  String get planFreeLine3 => 'Mọi ảnh chỉ lưu trên điện thoại của bạn';
-
-  @override
   String get planPremiumTitle => 'Premium (AI)';
 
   @override
@@ -199,21 +196,6 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get planPremiumLine3 =>
       'Nhấn [Đáp án] hoặc [Lời giải] để AI viết cách giải';
-
-  @override
-  String get planSwitchedPremium =>
-      'Đã chuyển sang Premium. (Miễn phí trong thời gian thử nghiệm)';
-
-  @override
-  String get planSwitchedPremiumNoAi =>
-      'Đã chuyển sang Premium. Tính năng AI sẽ bật khi kết nối máy chủ AI.';
-
-  @override
-  String get planSwitchToPremium =>
-      'Chuyển sang Premium (miễn phí khi thử nghiệm)';
-
-  @override
-  String get planBackToFree => 'Quay lại bản miễn phí';
 
   @override
   String get inUse => 'Đang dùng';
@@ -357,4 +339,78 @@ class AppLocalizationsVi extends AppLocalizations {
   String problemCount(int count) {
     return '$count bài';
   }
+
+  @override
+  String planFreeLimitLine(int count) {
+    return 'Lưu tối đa $count bài mỗi ngày';
+  }
+
+  @override
+  String get planPremiumUnlimitedLine => 'Lưu ảnh bài tập không giới hạn';
+
+  @override
+  String buyMonthly(String price) {
+    return '$price / tháng';
+  }
+
+  @override
+  String buyYearly(String price) {
+    return '$price / năm';
+  }
+
+  @override
+  String get yearlySave => 'Tiết kiệm nhất';
+
+  @override
+  String get priceMonthlyDefault => '₩4,900';
+
+  @override
+  String get priceYearlyDefault => '₩39,000';
+
+  @override
+  String get subscriptionNote =>
+      'Bạn có thể hủy bất cứ lúc nào trên Google Play. Sau khi hủy, Premium vẫn dùng được đến hết thời gian đã thanh toán.';
+
+  @override
+  String get restorePurchase => 'Đã đăng ký? Khôi phục';
+
+  @override
+  String get manageSubscription => 'Quản lý hoặc hủy (Google Play)';
+
+  @override
+  String get testPremiumSwitch => 'Chỉ để thử: bật Premium không cần trả tiền';
+
+  @override
+  String get freeLimitTitle => 'Bạn đã dùng hết lượt lưu miễn phí hôm nay';
+
+  @override
+  String freeLimitBody(int count) {
+    return 'Bản miễn phí lưu được tối đa $count bài mỗi ngày. Hãy quay lại vào ngày mai, hoặc dùng Premium để lưu không giới hạn.';
+  }
+
+  @override
+  String get seePremium => 'Xem Premium';
+
+  @override
+  String get billingNotReady =>
+      'Hiện chưa thể thanh toán. Hãy kiểm tra ứng dụng được cài từ Google Play và có kết nối mạng.';
+
+  @override
+  String billingFailed(String error) {
+    return 'Thanh toán không thành công. $error';
+  }
+
+  @override
+  String get billingPending =>
+      'Đang xử lý thanh toán. Premium sẽ bật khi xong.';
+
+  @override
+  String get billingThanks => 'Premium đã bật. Cảm ơn bạn!';
+
+  @override
+  String get billingRestored => 'Đã khôi phục gói Premium.';
+
+  @override
+  String get billingNothingToRestore =>
+      'Không tìm thấy gói Premium trên tài khoản Google này.';
 }

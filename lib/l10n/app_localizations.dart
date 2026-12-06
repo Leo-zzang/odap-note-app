@@ -401,12 +401,6 @@ abstract class AppLocalizations {
   /// **'정답·해설은 책이나 답지를 직접 찍어서 붙여요'**
   String get planFreeLine2;
 
-  /// No description provided for @planFreeLine3.
-  ///
-  /// In ko, this message translates to:
-  /// **'모든 사진은 내 폰에만 저장돼요'**
-  String get planFreeLine3;
-
   /// No description provided for @planPremiumTitle.
   ///
   /// In ko, this message translates to:
@@ -430,30 +424,6 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'[정답]·[해설]을 누르면 AI가 풀이를 써 줘요'**
   String get planPremiumLine3;
-
-  /// No description provided for @planSwitchedPremium.
-  ///
-  /// In ko, this message translates to:
-  /// **'프리미엄으로 바꿨어요. (테스트 기간이라 무료예요)'**
-  String get planSwitchedPremium;
-
-  /// No description provided for @planSwitchedPremiumNoAi.
-  ///
-  /// In ko, this message translates to:
-  /// **'프리미엄으로 바꿨어요. AI 서버에 연결되면 AI 기능이 켜져요.'**
-  String get planSwitchedPremiumNoAi;
-
-  /// No description provided for @planSwitchToPremium.
-  ///
-  /// In ko, this message translates to:
-  /// **'프리미엄으로 바꾸기 (테스트 기간 무료)'**
-  String get planSwitchToPremium;
-
-  /// No description provided for @planBackToFree.
-  ///
-  /// In ko, this message translates to:
-  /// **'무료 버전으로 돌아가기'**
-  String get planBackToFree;
 
   /// No description provided for @inUse.
   ///
@@ -718,6 +688,126 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'{count}문제'**
   String problemCount(int count);
+
+  /// No description provided for @planFreeLimitLine.
+  ///
+  /// In ko, this message translates to:
+  /// **'하루 {count}장까지 문제 등록'**
+  String planFreeLimitLine(int count);
+
+  /// No description provided for @planPremiumUnlimitedLine.
+  ///
+  /// In ko, this message translates to:
+  /// **'문제 사진 등록 무제한'**
+  String get planPremiumUnlimitedLine;
+
+  /// No description provided for @buyMonthly.
+  ///
+  /// In ko, this message translates to:
+  /// **'1개월 {price}'**
+  String buyMonthly(String price);
+
+  /// No description provided for @buyYearly.
+  ///
+  /// In ko, this message translates to:
+  /// **'1년 {price}'**
+  String buyYearly(String price);
+
+  /// No description provided for @yearlySave.
+  ///
+  /// In ko, this message translates to:
+  /// **'가장 알뜰'**
+  String get yearlySave;
+
+  /// No description provided for @priceMonthlyDefault.
+  ///
+  /// In ko, this message translates to:
+  /// **'4,900원'**
+  String get priceMonthlyDefault;
+
+  /// No description provided for @priceYearlyDefault.
+  ///
+  /// In ko, this message translates to:
+  /// **'39,000원'**
+  String get priceYearlyDefault;
+
+  /// No description provided for @subscriptionNote.
+  ///
+  /// In ko, this message translates to:
+  /// **'구독은 구글 플레이에서 언제든 해지할 수 있어요. 해지해도 결제한 기간이 끝날 때까지 프리미엄을 쓸 수 있어요.'**
+  String get subscriptionNote;
+
+  /// No description provided for @restorePurchase.
+  ///
+  /// In ko, this message translates to:
+  /// **'이미 구독했어요 (구매 복원)'**
+  String get restorePurchase;
+
+  /// No description provided for @manageSubscription.
+  ///
+  /// In ko, this message translates to:
+  /// **'구독 관리·해지 (구글 플레이)'**
+  String get manageSubscription;
+
+  /// No description provided for @testPremiumSwitch.
+  ///
+  /// In ko, this message translates to:
+  /// **'테스트용: 결제 없이 프리미엄 켜기'**
+  String get testPremiumSwitch;
+
+  /// No description provided for @freeLimitTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'오늘 무료 등록을 다 썼어요'**
+  String get freeLimitTitle;
+
+  /// No description provided for @freeLimitBody.
+  ///
+  /// In ko, this message translates to:
+  /// **'무료 버전은 하루 {count}장까지 등록할 수 있어요. 내일 다시 등록하거나, 프리미엄으로 무제한 등록해 보세요.'**
+  String freeLimitBody(int count);
+
+  /// No description provided for @seePremium.
+  ///
+  /// In ko, this message translates to:
+  /// **'프리미엄 보기'**
+  String get seePremium;
+
+  /// No description provided for @billingNotReady.
+  ///
+  /// In ko, this message translates to:
+  /// **'지금은 결제할 수 없어요. 구글 플레이 스토어에서 받은 앱인지, 인터넷이 연결됐는지 확인해 주세요.'**
+  String get billingNotReady;
+
+  /// No description provided for @billingFailed.
+  ///
+  /// In ko, this message translates to:
+  /// **'결제하지 못했어요. {error}'**
+  String billingFailed(String error);
+
+  /// No description provided for @billingPending.
+  ///
+  /// In ko, this message translates to:
+  /// **'결제를 처리하고 있어요. 끝나면 프리미엄이 켜져요.'**
+  String get billingPending;
+
+  /// No description provided for @billingThanks.
+  ///
+  /// In ko, this message translates to:
+  /// **'프리미엄이 시작됐어요. 고마워요!'**
+  String get billingThanks;
+
+  /// No description provided for @billingRestored.
+  ///
+  /// In ko, this message translates to:
+  /// **'프리미엄 구독을 되찾았어요.'**
+  String get billingRestored;
+
+  /// No description provided for @billingNothingToRestore.
+  ///
+  /// In ko, this message translates to:
+  /// **'이 구글 계정에는 프리미엄 구독이 없어요.'**
+  String get billingNothingToRestore;
 }
 
 class _AppLocalizationsDelegate

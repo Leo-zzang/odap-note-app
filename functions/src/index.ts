@@ -15,9 +15,10 @@ import { createHash } from "node:crypto";
 
 import Anthropic from "@anthropic-ai/sdk";
 import { initializeApp } from "firebase-admin/app";
-import { FieldValue, getFirestore } from "firebase-admin/firestore";
+import { FieldValue, Timestamp, getFirestore } from "firebase-admin/firestore";
 import { defineSecret } from "firebase-functions/params";
 import { HttpsError, onCall } from "firebase-functions/v2/https";
+import { GoogleAuth } from "google-auth-library";
 
 initializeApp();
 const db = getFirestore();
@@ -109,9 +110,11 @@ const MSG = {
     id: "Batas pengaturan soal hari ini sudah habis. Coba lagi besok.",
   },
   noCredits: {
-    ko: "이용권이 없어요. 이용권을 구매해 주세요.", en: "You're out of credits. Please buy more.",
-    ja: "利用券がありません。購入してください。", vi: "Bạn đã hết lượt. Vui lòng mua thêm.",
-    id: "Kredit Anda habis. Silakan beli lagi.",
+    ko: "무료 AI 해설 횟수를 다 썼어요. 프리미엄을 구독하면 무제한으로 쓸 수 있어요.",
+    en: "You've used all free AI explanations. Subscribe to Premium for unlimited use.",
+    ja: "無料のAI解説を使い切りました。プレミアムなら無制限に使えます。",
+    vi: "Bạn đã dùng hết lượt giải thích AI miễn phí. Đăng ký Premium để dùng không giới hạn.",
+    id: "Jatah penjelasan AI gratis sudah habis. Berlangganan Premium untuk pemakaian tanpa batas.",
   },
 } satisfies Record<string, Record<Lang, string>>;
 
@@ -429,10 +432,12 @@ function pickModel(d?: Difficulty): { model: string; effort: "low" | "medium" | 
   return { model: SONNET, effort: "medium" };
 }
 
-async function useCredit(uid: string, lang: Lang): Promise<number> {
+/** 프리미엄 구독 중이면 null (이용권을 쓰지 않아요), 아니면 남은 이용권 수 */
+async function useCredit(uid: string, lang: Lang): Promise<number | null> {
   const ref = db.collection("users").doc(uid);
   return db.runTransaction(async (tx) => {
     const snap = await tx.get(ref);
+    if (isPremium(snap.get("premiumUntil"))) return null;
     const stored = snap.exists ? snap.get("credits") : undefined;
     const credits = typeof stored === "number" ? stored : FREE_CREDITS;
     if (credits <= 0) {
@@ -516,8 +521,87 @@ export const explainProblem = onCall(
       }
       return { ...result, creditsLeft, cached: false };
     } catch (err) {
-      await refundCredit(uid);
+      if (creditsLeft !== null) await refundCredit(uid);
       throw toHttpsError(err, "해설을 만들", lang);
     }
+  },
+);
+
+// ───────────────────────── 프리미엄 구독 (구글 플레이) ─────────────────────────
+// 앱이 구독 영수증(purchaseToken)을 보내면, 서버가 구글 플레이에 직접 물어
+// 진짜 구독인지와 끝나는 날짜를 확인해요. 확인되면 users/{uid}.premiumUntil 에 적고,
+// 그 날짜까지는 AI 해설에 이용권을 쓰지 않아요(무제한).
+//
+// 준비할 것 (README "결제 설정" 참고): 플레이 콘솔 > 사용자 및 권한에서
+// 이 함수의 서비스 계정에 "재무 데이터 보기 / 주문 및 구독 관리" 권한을 주세요.
+
+const PACKAGE_NAME = "com.odapnote.odap_note";
+const SUBSCRIPTION_IDS = ["premium_monthly", "premium_yearly"];
+
+function isPremium(until: unknown): boolean {
+  return until instanceof Timestamp && until.toMillis() > Date.now();
+}
+
+interface PlaySubscription {
+  subscriptionState?: string;
+  lineItems?: { productId?: string; expiryTime?: string }[];
+}
+
+const playAuth = new GoogleAuth({ scopes: ["https://www.googleapis.com/auth/androidpublisher"] });
+
+async function fetchPlaySubscription(token: string): Promise<PlaySubscription> {
+  const client = await playAuth.getClient();
+  const url =
+    `https://androidpublisher.googleapis.com/androidpublisher/v3/applications/${PACKAGE_NAME}` +
+    `/purchases/subscriptionsv2/tokens/${encodeURIComponent(token)}`;
+  const res = await client.request<PlaySubscription>({ url });
+  return res.data;
+}
+
+export const verifySubscription = onCall(
+  { region: "asia-northeast3" },
+  async (request): Promise<{ premium: boolean; premiumUntil: string | null }> => {
+    const data = request.data as { purchaseToken?: unknown; lang?: unknown };
+    const lang = langOf(data?.lang);
+    const uid = request.auth?.uid;
+    if (!uid) throw new HttpsError("unauthenticated", msg("login", lang));
+    const token = typeof data?.purchaseToken === "string" ? data.purchaseToken : "";
+    if (token.length < 10 || token.length > 4000) {
+      throw new HttpsError("invalid-argument", "purchaseToken");
+    }
+
+    let sub: PlaySubscription;
+    try {
+      sub = await fetchPlaySubscription(token);
+    } catch (err) {
+      console.error("Play subscription check failed", err);
+      throw new HttpsError("unavailable", msg("busy", lang));
+    }
+
+    const active = ["SUBSCRIPTION_STATE_ACTIVE", "SUBSCRIPTION_STATE_IN_GRACE_PERIOD"]
+      .includes(sub.subscriptionState ?? "");
+    const expiry = (sub.lineItems ?? [])
+      .filter((li) => SUBSCRIPTION_IDS.includes(li.productId ?? ""))
+      .map((li) => Date.parse(li.expiryTime ?? ""))
+      .filter((t) => !Number.isNaN(t))
+      .reduce((a, b) => Math.max(a, b), 0);
+    if (!active || expiry <= Date.now()) {
+      return { premium: false, premiumUntil: null };
+    }
+
+    // 한 구독은 한 사용자에게만. 앱을 다시 깔아 사용자 id가 바뀌면 새 id로 옮겨요.
+    const tokenId = createHash("sha256").update(token).digest("hex");
+    const tokenRef = db.collection("subscriptions").doc(tokenId);
+    const until = Timestamp.fromMillis(expiry);
+    await db.runTransaction(async (tx) => {
+      const prev = await tx.get(tokenRef);
+      const prevUid = prev.exists ? prev.get("uid") : null;
+      if (typeof prevUid === "string" && prevUid !== uid) {
+        tx.set(db.collection("users").doc(prevUid), { premiumUntil: FieldValue.delete() }, { merge: true });
+      }
+      tx.set(tokenRef, { uid, premiumUntil: until, checkedAt: FieldValue.serverTimestamp() });
+      tx.set(db.collection("users").doc(uid), { premiumUntil: until }, { merge: true });
+    });
+    return { premium: true, premiumUntil: new Date(expiry).toISOString() };
   },
 );
