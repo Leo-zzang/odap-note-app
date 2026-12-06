@@ -420,7 +420,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String planPremiumMonthlyLine(int count) {
-    return 'Simpan hingga $count soal per bulan (sekitar 10 per hari)';
+    return 'Simpan hingga $count soal per bulan';
   }
 
   @override

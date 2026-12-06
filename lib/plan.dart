@@ -21,7 +21,17 @@ class Plan {
 
   /// 프리미엄에서 한 달에 등록할 수 있는 문제 수 (서버도 같은 값으로 막아요).
   /// 이만큼 다 써도 AI 비용이 구독료 안에서 끝나도록 정한 값이에요.
-  static const premiumMonthlyLimit = 300;
+  /// 구독료가 싼 나라는 100장 (서버 functions/src/index.ts의 LOW_PRICE_REGIONS와 같게).
+  static int get premiumMonthlyLimit =>
+      lowPriceCountries.contains(country) ? 100 : 300;
+
+  static const lowPriceCountries = {
+    'VN', 'ID', 'IN', 'PH', 'BD', 'PK', 'LK', 'NP', 'KH', 'MM', 'LA', 'EG',
+    'NG', 'KE',
+  };
+
+  /// 구글 플레이 결제 국가 (예: KR, VN). [Billing]이 앱을 켤 때 채워요.
+  static String country = '';
 
   /// 테스트용 APK에서만 켜지는 "결제 없이 프리미엄 켜기" 스위치.
   /// 플레이 스토어에 올리는 빌드에는 들어가지 않아요.

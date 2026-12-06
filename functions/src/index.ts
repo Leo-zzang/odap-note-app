@@ -40,6 +40,13 @@ const DAILY_ORGANIZE_LIMIT = 60;
 const MONTHLY_REGISTER_LIMIT = 300;
 /** 한 달 AI 해설 상한 (같은 문제의 저장된 해설은 세지 않아요) */
 const MONTHLY_EXPLAIN_LIMIT = 300;
+/**
+ * 구독료가 싼 나라(구글 플레이 결제 국가 기준).
+ * 이 나라 구독자는 한 달 100장·해설 100회, 어려운 문제도 싼 Haiku로만 해설해요.
+ * 앱의 lib/plan.dart lowPriceCountries 와 같게 유지하세요.
+ */
+const LOW_PRICE_REGIONS = new Set(["VN", "ID", "IN", "PH", "BD", "PK", "LK", "NP", "KH", "MM", "LA", "EG", "NG", "KE"]);
+const LOW_PRICE_MONTHLY_LIMIT = 100;
 /** 어려운 문제에 Sonnet을 쓰는 한 달 예산(달러). 넘으면 그 달은 Haiku로만 해설해요. */
 const MONTHLY_ADVANCED_BUDGET_USD = 0.6;
 
@@ -131,18 +138,18 @@ const MSG = {
     id: "Batas pengaturan soal hari ini sudah habis. Coba lagi besok.",
   },
   monthlyRegisters: {
-    ko: "이번 달 등록할 수 있는 300장을 다 썼어요. 다음 달 1일에 다시 채워져요.",
-    en: "You've used this month's 300 saves. They reset on the 1st of next month.",
-    ja: "今月の登録上限300問に達しました。来月1日にリセットされます。",
-    vi: "Bạn đã dùng hết 300 lượt lưu của tháng này. Lượt sẽ được làm mới vào ngày 1 tháng sau.",
-    id: "Jatah 300 simpan bulan ini sudah habis. Akan diisi ulang tanggal 1 bulan depan.",
+    ko: "이번 달 등록할 수 있는 장수를 다 썼어요. 다음 달 1일에 다시 채워져요.",
+    en: "You've used this month's saves. They reset on the 1st of next month.",
+    ja: "今月の登録上限に達しました。来月1日にリセットされます。",
+    vi: "Bạn đã dùng hết lượt lưu của tháng này. Lượt sẽ được làm mới vào ngày 1 tháng sau.",
+    id: "Jatah simpan bulan ini sudah habis. Akan diisi ulang tanggal 1 bulan depan.",
   },
   monthlyExplains: {
-    ko: "이번 달 AI 해설 300회를 다 썼어요. 다음 달 1일에 다시 채워져요.",
-    en: "You've used this month's 300 AI explanations. They reset on the 1st of next month.",
-    ja: "今月のAI解説300回を使い切りました。来月1日にリセットされます。",
-    vi: "Bạn đã dùng hết 300 lượt giải thích AI của tháng này. Lượt sẽ được làm mới vào ngày 1 tháng sau.",
-    id: "Jatah 300 penjelasan AI bulan ini sudah habis. Akan diisi ulang tanggal 1 bulan depan.",
+    ko: "이번 달 AI 해설 횟수를 다 썼어요. 다음 달 1일에 다시 채워져요.",
+    en: "You've used this month's AI explanations. They reset on the 1st of next month.",
+    ja: "今月のAI解説の回数を使い切りました。来月1日にリセットされます。",
+    vi: "Bạn đã dùng hết lượt giải thích AI của tháng này. Lượt sẽ được làm mới vào ngày 1 tháng sau.",
+    id: "Jatah penjelasan AI bulan ini sudah habis. Akan diisi ulang tanggal 1 bulan depan.",
   },
   noCredits: {
     ko: "무료 AI 해설 횟수를 다 썼어요. 프리미엄을 구독하면 무제한으로 쓸 수 있어요.",
@@ -358,6 +365,8 @@ function thisMonth(): string {
 }
 
 interface MonthUsage {
+  /** 구독 결제 국가가 저가 국가인지 (verifySubscription이 기록) */
+  lowPrice?: boolean;
   registers: number;
   explains: number;
   costUsd: number;
@@ -382,12 +391,14 @@ async function bumpMonth(
   return db.runTransaction(async (tx) => {
     const snap = await tx.get(ref);
     const u = monthUsage(snap);
+    const lowPrice = LOW_PRICE_REGIONS.has(String(snap.get("region") ?? ""));
+    if (lowPrice) limit = Math.min(limit, LOW_PRICE_MONTHLY_LIMIT);
     if (u[key] >= limit) {
       throw new HttpsError("resource-exhausted", msg(key === "registers" ? "monthlyRegisters" : "monthlyExplains", lang));
     }
     u[key] += 1;
     tx.set(ref, { usage: { month: thisMonth(), ...u } }, { merge: true });
-    return u;
+    return { ...u, lowPrice };
   });
 }
 
@@ -604,7 +615,9 @@ export const explainProblem = onCall(
     const usage = await bumpMonth(uid, "explains", MONTHLY_EXPLAIN_LIMIT, lang);
     const creditsLeft = await useCredit(uid, lang);
     const meter = { usd: 0 };
-    const { model, effort } = pickModel(data.difficulty, usage.advancedUsd);
+    const { model, effort } = usage.lowPrice
+      ? { model: HAIKU, effort: "high" as const }
+      : pickModel(data.difficulty, usage.advancedUsd);
     const client = new Anthropic({ apiKey: anthropicKey.value() });
     const marks = ["①", "②", "③", "④", "⑤", "⑥", "⑦", "⑧", "⑨", "⑩"];
     const problemText =
@@ -658,6 +671,7 @@ function isPremium(until: unknown): boolean {
 
 interface PlaySubscription {
   subscriptionState?: string;
+  regionCode?: string;
   lineItems?: { productId?: string; expiryTime?: string }[];
 }
 
@@ -714,7 +728,11 @@ export const verifySubscription = onCall(
         tx.set(db.collection("users").doc(prevUid), { premiumUntil: FieldValue.delete() }, { merge: true });
       }
       tx.set(tokenRef, { uid, premiumUntil: until, checkedAt: FieldValue.serverTimestamp() });
-      tx.set(db.collection("users").doc(uid), { premiumUntil: until }, { merge: true });
+      tx.set(
+        db.collection("users").doc(uid),
+        { premiumUntil: until, region: (sub.regionCode ?? "").toUpperCase() },
+        { merge: true },
+      );
     });
     return { premium: true, premiumUntil: new Date(expiry).toISOString() };
   },

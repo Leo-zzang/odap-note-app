@@ -406,7 +406,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String planPremiumMonthlyLine(int count) {
-    return '1か月$count問まで登録（1日約10問）';
+    return '1か月$count問まで登録';
   }
 
   @override

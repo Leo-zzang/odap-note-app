@@ -117,7 +117,7 @@
   "billingThanks": "Premium is on. Thank you!",
   "billingRestored": "Your Premium subscription is restored.",
   "billingNothingToRestore": "No Premium subscription found on this Google account.",
-  "planPremiumMonthlyLine": "Save up to {count} problems a month (about 10 a day)",
+  "planPremiumMonthlyLine": "Save up to {count} problems a month",
   "monthlyLimitTitle": "You've used this month's saves",
   "monthlyLimitBody": "Premium includes {count} saves a month. They reset on the 1st of next month."
 }

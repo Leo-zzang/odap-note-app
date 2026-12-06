@@ -264,7 +264,7 @@
   "billingThanks": "프리미엄이 시작됐어요. 고마워요!",
   "billingRestored": "프리미엄 구독을 되찾았어요.",
   "billingNothingToRestore": "이 구글 계정에는 프리미엄 구독이 없어요.",
-  "planPremiumMonthlyLine": "한 달 {count}장까지 문제 등록 (하루 10장꼴)",
+  "planPremiumMonthlyLine": "한 달 {count}장까지 문제 등록",
   "@planPremiumMonthlyLine": {
     "placeholders": {
       "count": {

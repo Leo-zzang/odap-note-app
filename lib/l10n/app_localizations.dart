@@ -806,7 +806,7 @@ abstract class AppLocalizations {
   /// No description provided for @planPremiumMonthlyLine.
   ///
   /// In ko, this message translates to:
-  /// **'한 달 {count}장까지 문제 등록 (하루 10장꼴)'**
+  /// **'한 달 {count}장까지 문제 등록'**
   String planPremiumMonthlyLine(int count);
 
   /// No description provided for @monthlyLimitTitle.

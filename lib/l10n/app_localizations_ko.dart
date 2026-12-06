@@ -407,7 +407,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String planPremiumMonthlyLine(int count) {
-    return '한 달 $count장까지 문제 등록 (하루 10장꼴)';
+    return '한 달 $count장까지 문제 등록';
   }
 
   @override

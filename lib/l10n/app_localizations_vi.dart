@@ -413,7 +413,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String planPremiumMonthlyLine(int count) {
-    return 'Lưu tối đa $count bài mỗi tháng (khoảng 10 bài/ngày)';
+    return 'Lưu tối đa $count bài mỗi tháng';
   }
 
   @override

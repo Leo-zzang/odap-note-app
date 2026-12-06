@@ -54,6 +54,9 @@ class Billing {
         _onPurchases,
         onError: (Object e) => busy.value = false,
       );
+      try {
+        Plan.country = (await _iap.countryCode()).toUpperCase();
+      } catch (_) {}
       await loadProducts();
       await refreshSubscription();
     } catch (e) {

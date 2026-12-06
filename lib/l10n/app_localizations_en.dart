@@ -423,7 +423,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String planPremiumMonthlyLine(int count) {
-    return 'Save up to $count problems a month (about 10 a day)';
+    return 'Save up to $count problems a month';
   }
 
   @override
