@@ -391,7 +391,7 @@ async function joinClass(uid: string, data: Record<string, unknown>, lang: Lang)
     const [c, member, mine] = await Promise.all([tx.get(classRef), tx.get(memberRef), tx.get(mineRef)]);
     if (!c.exists) throw err("not-found", "noCode", lang);
     const d = c.data() as ClassDoc & { studentCount?: number };
-    if (d.teacherUid === uid) throw err("failed-precondition", "ownClass", lang);
+    // 한 폰에서 선생님·학생을 번갈아 해 볼 수 있게, 내가 만든 반에도 들어갈 수 있어요.
     const joined = ((mine.get("classIds") as string[] | undefined) ?? []).filter((x) => x !== classId);
     if (member.exists) {
       tx.update(memberRef, { name });
@@ -596,7 +596,7 @@ async function linkChild(uid: string, data: Record<string, unknown>, lang: Lang)
     throw err("not-found", "noParentCode", lang);
   }
   const childUid = String(snap.get("studentUid"));
-  if (childUid === uid) throw err("failed-precondition", "ownClass", lang);
+  // 한 폰에서 학생·학부모를 번갈아 해 볼 수 있게, 내 코드로도 연결돼요.
   const linkRef = db().doc(`parentLinks/${uid}`);
   const parentsRef = db().doc(`studentParents/${childUid}`);
   await db().runTransaction(async (tx) => {
