@@ -1786,6 +1786,12 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'구독은 구글 플레이에서 언제든 해지할 수 있어요'**
   String get payHowCancel;
+
+  /// No description provided for @classServerNotReady.
+  ///
+  /// In ko, this message translates to:
+  /// **'반 기능 서버가 아직 준비되지 않았어요. 서버 업데이트 후에 쓸 수 있어요.'**
+  String get classServerNotReady;
 }
 
 class _AppLocalizationsDelegate

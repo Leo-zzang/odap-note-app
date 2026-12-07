@@ -993,4 +993,8 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get payHowCancel => 'Bisa dibatalkan kapan saja di Google Play';
+
+  @override
+  String get classServerNotReady =>
+      'Server fitur kelas belum siap. Bisa dipakai setelah server diperbarui.';
 }

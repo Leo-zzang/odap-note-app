@@ -280,5 +280,6 @@
   "payHowGiftCard": "Google Playギフトカード(コンビニで買えます)",
   "payHowPhone": "キャリア決済(携帯料金と合算、対応地域のみ)",
   "payHowParent": "保護者が管理するアカウント(ファミリーリンク)なら、購入時に保護者へ承認リクエストが届きます",
-  "payHowCancel": "定期購入はGoogle Playでいつでも解約できます"
+  "payHowCancel": "定期購入はGoogle Playでいつでも解約できます",
+  "classServerNotReady": "クラス機能のサーバーがまだ準備できていません。サーバー更新後に使えます。"
 }

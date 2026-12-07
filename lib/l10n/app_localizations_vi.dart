@@ -984,4 +984,8 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get payHowCancel => 'Có thể hủy bất cứ lúc nào trong Google Play';
+
+  @override
+  String get classServerNotReady =>
+      'Máy chủ cho tính năng lớp chưa sẵn sàng. Sẽ dùng được sau khi cập nhật máy chủ.';
 }

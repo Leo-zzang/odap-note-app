@@ -995,4 +995,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get payHowCancel => 'Cancel anytime in Google Play';
+
+  @override
+  String get classServerNotReady =>
+      'Class features aren\'t on the server yet. They\'ll work after the server update.';
 }

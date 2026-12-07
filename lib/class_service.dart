@@ -192,6 +192,12 @@ class ClassService {
           });
       return Map<String, dynamic>.from(res.data);
     } on FirebaseFunctionsException catch (e) {
+      // 서버에 classroom 함수가 아직 없을 때 (PR을 합쳐 서버가 올라가기 전).
+      final missing =
+          e.code == 'unimplemented' ||
+          (e.code == 'not-found' &&
+              (e.message == null || e.message!.toUpperCase() == 'NOT_FOUND'));
+      if (missing) throw AppLang.t.classServerNotReady;
       throw e.message ?? AppLang.t.classError;
     }
   }

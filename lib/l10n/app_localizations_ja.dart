@@ -960,4 +960,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get payHowCancel => '定期購入はGoogle Playでいつでも解約できます';
+
+  @override
+  String get classServerNotReady => 'クラス機能のサーバーがまだ準備できていません。サーバー更新後に使えます。';
 }

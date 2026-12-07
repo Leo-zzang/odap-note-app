@@ -280,5 +280,6 @@
   "payHowGiftCard": "Kartu hadiah Google Play (dijual di toko)",
   "payHowPhone": "Tagihan operator (ditambahkan ke tagihan ponsel, jika tersedia)",
   "payHowParent": "Jika akun dikelola orang tua (Family Link), orang tua akan menerima permintaan persetujuan",
-  "payHowCancel": "Bisa dibatalkan kapan saja di Google Play"
+  "payHowCancel": "Bisa dibatalkan kapan saja di Google Play",
+  "classServerNotReady": "Server fitur kelas belum siap. Bisa dipakai setelah server diperbarui."
 }
