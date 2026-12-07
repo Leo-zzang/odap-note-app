@@ -15,74 +15,101 @@
 
 <h2>1. Summary</h2>
 <ul>
-<li>There is no sign-up. We do not collect your name, email, phone number, location or contacts.</li>
-<li>Your photos and notes are stored <b>only on your device</b>.</li>
-<li>Only when you use the Premium AI sorting or AI answer/explanation features, the problem photo and text are sent through our server (Seoul, South Korea) to our AI provider (Anthropic, United States). We do not keep them on our server after processing.</li>
-<li>No ads, no advertising ID, no analytics or tracking tools. We never sell personal information.</li>
+<li>There is no sign-up. We do not collect your email, phone number, location or contacts.</li>
+<li>Your photos and notes are stored <b>only on your device</b> by default.</li>
+<li>Only when you use AI features (sorting, explanations, similar problems, etc.), the problem photo and text are sent through our server (Seoul, South Korea) to our AI provider (Anthropic, United States). We do not keep them on our server after processing.</li>
+<li>If you use class (teacher) or parent features, the problems and homework photos a student chooses to share, and the name used in the class, are stored on our server and visible only to that teacher and linked parents.</li>
+<li>To improve the service we collect <b>numbers only</b>, such as how often the App is opened. You can turn this off in the App menu at any time.</li>
+<li>No ads, no advertising ID, no third-party analytics or tracking tools. We never sell personal information.</li>
 </ul>
 
 <h2>2. Information we process and why</h2>
 <table>
 <tr><th>Information</th><th>When</th><th>Purpose</th></tr>
-<tr><td>Problem photos (selected area and full photo), text recognized on your device, problem text and choices, your folder names (grade, subject)</td><td>When you use AI sorting or AI answers/explanations</td><td>Transcribing the problem, classifying grade/subject/unit, generating answers and explanations</td></tr>
-<tr><td>Anonymous user ID (a random ID created by Firebase anonymous sign-in)</td><td>When you first open the App</td><td>Managing usage counts and free credits, preventing abuse</td></tr>
-<tr><td>Usage records (daily/monthly counts, estimated AI cost)</td><td>When you use AI features</td><td>Enforcing plan limits</td></tr>
-<tr><td>Subscription data (a hashed Google Play purchase token, expiry date, billing country)</td><td>When you subscribe to Premium</td><td>Verifying your subscription, applying country-specific plans</td></tr>
+<tr><td>Problem photos (selected area and full photo), text recognized on your device, problem text and choices, your folder names (grade, subject)</td><td>When you use AI features (sorting, answers/explanations, similar problems, homework grading)</td><td>Transcribing and classifying problems, generating answers, explanations and similar problems</td></tr>
+<tr><td>Anonymous user ID (a random ID created by Firebase anonymous sign-in), chosen role (student/teacher/parent)</td><td>When you first open the App</td><td>Managing usage counts and credits, linking classes and parents, preventing abuse</td></tr>
+<tr><td>Usage records (daily/monthly AI counts, estimated AI cost)</td><td>When you use AI features</td><td>Enforcing plan limits</td></tr>
+<tr><td>Subscription data (a hashed Google Play purchase token, expiry date, billing country)</td><td>When you subscribe</td><td>Verifying your subscription, applying country-specific plans</td></tr>
+<tr><td><b>Classes:</b> class name, subject and teacher name entered by the teacher; the name a student enters when joining; problems a student shares with the teacher (text, answer, review status, a reduced photo); teacher comments; homework and submitted homework photos (up to 3 per submission)</td><td>When creating/joining a class, sharing a problem or submitting homework</td><td>Letting teachers review and guide students</td></tr>
+<tr><td><b>Parent link:</b> a link code made in the child’s app (valid 24 hours), the child name entered by the parent</td><td>When a parent links to a child</td><td>Letting parents see problems their child shared and review progress</td></tr>
+<tr><td><b>Usage statistics (numbers only):</b> times the App was opened, days used, problems added, problems reviewed, similar problems answered right/wrong, role. No problem content, photos or names.</td><td>While using the App, when “Send usage statistics” is on</td><td>Improving the service, class-level totals for teachers, anonymous statistics for service introductions and grant applications</td></tr>
+<tr><td><b>Survey answers:</b> satisfaction, wish to keep using, helpfulness, optional one-line review, consent to quote it anonymously, role, app language</td><td>When you answer the survey (optional)</td><td>Improving the service; quoting consented reviews anonymously in service introductions and grant applications</td></tr>
 <tr><td>App language</td><td>When you use AI features</td><td>Answering in your language</td></tr>
 <tr><td>Server logs (IP address, time, errors)</td><td>Automatically, when the App connects to our server</td><td>Security and troubleshooting</td></tr>
 </table>
 <p>Payments are handled by Google Play. We never receive your card details.</p>
+<p>Names used in classes or parent links do not need to be real names; a nickname is fine.</p>
 <p>Photos may accidentally include names, school names or handwriting. Please photograph only the problem and do not upload other people’s information.</p>
 
-<h2>3. Information kept only on your device</h2>
-<p>Photos, saved problems and explanations, folders and settings stay in the App’s storage on your device. We cannot see them. They are deleted when you delete them in the App or uninstall it. Depending on your device settings, they may be included in your own Google account backup.</p>
+<h2>3. Who can see what</h2>
+<ul>
+<li><b>Teachers:</b> names of students in their class, problems students shared (matching the class subject) and review status, submitted homework. Class usage statistics are shown only as <b>totals and averages</b> when there are at least 3 students; no individual student’s usage is shown. One-line reviews are shown without names, and only if the author agreed.</li>
+<li><b>Parents:</b> problems their linked child shared and review progress.</li>
+<li><b>We (the operator):</b> access server data only when needed to run the service or fix problems.</li>
+</ul>
+<p>When a student stops sharing or leaves a class, the teacher and parents can no longer see that information.</p>
+
+<h2>4. Information kept only on your device</h2>
+<p>Unless shared, photos, saved problems and explanations, folders and settings stay in the App’s storage on your device. We cannot see them. They are deleted when you delete them in the App or uninstall it. Depending on your device settings, they may be included in your own Google account backup.</p>
 <p>Finding text in photos is done on your device using Google ML Kit; these photos are not sent to our server.</p>
 
-<h2>4. Retention and deletion</h2>
+<h2>5. Retention and deletion</h2>
 <table>
 <tr><th>Information</th><th>Retention</th></tr>
-<tr><td>Problem photos and text</td><td>Not stored on our server; discarded right after AI processing. For our AI provider, see Section 5.</td></tr>
-<tr><td>AI-generated answers and explanations</td><td>Kept so they can be reused for the same problem. Not linked to any user ID; looked up only by an irreversible hash of the problem text.</td></tr>
+<tr><td>Problem photos and text sent for AI processing</td><td>Not stored on our server; discarded right after processing. For our AI provider, see Section 6.</td></tr>
+<tr><td>AI-generated answers, explanations and similar problems</td><td>Kept for reuse on the same problem. Not linked to any user ID; looked up only by an irreversible hash of the problem text.</td></tr>
+<tr><td>Shared problems and photos, teacher comments</td><td>Until the student stops sharing or deletes all shares</td></tr>
+<tr><td>Class data, name used in a class</td><td>Until the teacher deletes the class or the student leaves</td></tr>
+<tr><td>Homework and submitted photos</td><td>Until the teacher deletes the homework</td></tr>
+<tr><td>Parent link code / link</td><td>Code: 24 hours or one use / Link: until the parent or child removes it</td></tr>
+<tr><td>Usage statistics (weekly numbers)</td><td>Deleted automatically after 400 days (about 13 months). Turning off “Send usage statistics” deletes them immediately.</td></tr>
+<tr><td>Survey answers</td><td>Until you ask us to delete them</td></tr>
 <tr><td>Anonymous user ID, usage records, subscription data</td><td>Until you ask us to delete them or the service ends. <span class="ph">[If you set an inactivity limit, state it here]</span></td></tr>
 <tr><td>Server logs</td><td>Google Cloud’s default retention (about 30 days)</td></tr>
 </table>
 
-<h2>5. Service providers and international transfers</h2>
+<h2>6. Service providers and international transfers</h2>
 <table>
 <tr><th>Recipient</th><th>Country</th><th>Information</th><th>Purpose</th><th>Retention</th></tr>
-<tr><td>Google LLC (Firebase, Google Cloud)</td><td>South Korea (Seoul region)<span class="ph">[confirm database location]</span></td><td>All items in Section 2</td><td>Server hosting, anonymous sign-in, usage records</td><td>As in Section 4</td></tr>
+<tr><td>Google LLC (Firebase, Google Cloud)</td><td>South Korea (Seoul region)<span class="ph">[confirm database location]</span></td><td>All items in Section 2</td><td>Server hosting, anonymous sign-in, class and parent features, usage records, statistics and surveys</td><td>As in Section 5</td></tr>
 <tr><td>Anthropic, PBC<br><span class="muted">privacy@anthropic.com</span></td><td>United States and others</td><td>Problem photos and text, folder names, app language</td><td>AI sorting, answers and explanations</td><td>Kept only for a limited period under Anthropic’s policy and not used to train AI models (<a href="https://privacy.claude.com/en/articles/7996866">Anthropic’s notice</a>)</td></tr>
 <tr><td>Google LLC (Google Play Billing)</td><td>United States and others</td><td>Subscription data</td><td>Processing and verifying subscriptions</td><td>Under Google’s policy</td></tr>
 </table>
-<p><b>When and how:</b> when you save a problem with AI sorting or tap an AI answer/explanation button, over an encrypted (HTTPS) connection.</p>
+<p><b>When and how:</b> when you use AI features, over an encrypted (HTTPS) connection.</p>
 <p><b>How to refuse:</b> if you do not want your data transferred abroad, do not use the AI features. The free version (choosing the subject yourself and attaching answer photos yourself) does not send photos to our server, but AI sorting and explanations will not be available.</p>
 <p><b>For users in Vietnam, Indonesia, Japan, India and other countries:</b> your data is processed in South Korea and the United States as described above. By using the AI features you are informed of and consent to this transfer. You can withdraw consent at any time by stopping use of the AI features and asking us to delete your data.</p>
-<p>We do not share personal information with anyone else except where required by law.</p>
+<p>Usage statistics and survey answers may be used, as totals and ratios without names or user IDs, in service introductions and government or institutional grant applications. One-line reviews are quoted only if the author agreed, without names.</p>
+<p>Apart from this and Section 3 (teachers and parents), we do not share personal information with anyone else except where required by law.</p>
 
-<h2>6. Children</h2>
-<p>The App is designed for students, including children. We do not collect children’s names or contact details, and we show no ads and do no tracking. Children under 14 (or the age of digital consent in your country) need a parent’s or guardian’s consent to use the AI features. <span class="ph">[If you add a parental consent screen, describe it here]</span> Parents may contact us to review or delete their child’s information.</p>
+<h2>7. Children</h2>
+<p>The App is designed for students, including children. We do not collect children’s contact details, and we show no ads and do no tracking. A nickname is fine when joining a class. Children under 14 (or the age of digital consent in your country) need a parent’s or guardian’s consent to use the AI features, class and parent features, and usage statistics and surveys. <span class="ph">[If you add a parental consent screen, describe it here]</span> Parents may contact us to review or delete their child’s information.</p>
 
-<h2>7. Your rights</h2>
+<h2>8. Your rights</h2>
 <p>You (or your parent/guardian) may request access to, correction, deletion or suspension of processing of your information. Email us and we will respond within 10 days.</p>
 <ul>
 <li>Data on your device: delete problems/folders in the App or uninstall it.</li>
 <li>Data on our server: it is anonymous, so we cannot tell which records are yours without help. <span class="ph">[If you add a “Delete my data” button or a way to show the user ID, describe it here]</span></li>
+<li>Shared problems: turn off sharing for each problem or delete all shares at once; leave a class or remove a parent link.</li>
+<li>Usage statistics: turn off “Send usage statistics” in the App menu to stop sending and delete the numbers already on our server.</li>
 <li>Cancel a subscription: Google Play app › Payments &amp; subscriptions.</li>
 </ul>
 
-<h2>8. Security</h2>
+<h2>9. Security</h2>
 <ul>
 <li>All communication is encrypted (HTTPS).</li>
 <li>The AI service key is kept only on our server, never in the App.</li>
 <li>The App cannot access the database directly; only our server functions can change it.</li>
+<li>Our server checks who may see what; teachers see only what their own students shared.</li>
+<li>Class statistics are shown only as totals for groups of 3 or more students.</li>
 <li>We collect only what is necessary.</li>
 </ul>
 
-<h2>9. Contact</h2>
+<h2>10. Contact</h2>
 <p>Privacy officer: <span class="ph">[Operator name]</span><br>
 Email: <span class="ph">[Contact email]</span></p>
 
-<h2>10. Changes</h2>
+<h2>11. Changes</h2>
+<p class="muted">Latest changes: added class, parent and homework features, similar problems, usage statistics and surveys.</p>
 <p>We will announce changes in the App or on this page at least 7 days before they take effect (30 days for changes unfavorable to you).</p>
 </body>
 </html>
