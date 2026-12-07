@@ -997,4 +997,180 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get classServerNotReady =>
       'Server fitur kelas belum siap. Bisa dipakai setelah server diperbarui.';
+
+  @override
+  String get surveyTitle =>
+      'Bagaimana pengalaman Anda dengan Catatan Kesalahan?';
+
+  @override
+  String get surveyIntro => 'Hanya 1 menit. Nama Anda tidak dikirim.';
+
+  @override
+  String get surveySatisfaction => 'Seberapa puas Anda?';
+
+  @override
+  String get surveyWantAgain => 'Apakah Anda ingin terus memakainya?';
+
+  @override
+  String get surveyYes => 'Ya';
+
+  @override
+  String get surveyNo => 'Tidak';
+
+  @override
+  String get surveyHelpedStudent => 'Apakah membantu belajar atau nilai Anda?';
+
+  @override
+  String get surveyHelpedParent =>
+      'Apakah membantu Anda memantau belajar anak?';
+
+  @override
+  String get surveyHelpedTeacher => 'Apakah membantu Anda mengelola siswa?';
+
+  @override
+  String get surveyReview => 'Ulasan satu kalimat (opsional)';
+
+  @override
+  String get surveyReviewHint =>
+      'mis. Saya mengulang soal yang salah dan benar saat ujian';
+
+  @override
+  String get surveyQuoteOk =>
+      'Ulasan ini boleh dibagikan tanpa nama (layar guru, materi aplikasi)';
+
+  @override
+  String get surveySend => 'Kirim';
+
+  @override
+  String get surveyThanks => 'Terima kasih! Masukan Anda terkirim.';
+
+  @override
+  String get surveyMenu => 'Kirim masukan (survei singkat)';
+
+  @override
+  String get statsShareMenu => 'Kirim statistik penggunaan';
+
+  @override
+  String get statsShareDesc =>
+      'Hanya angka seperti jumlah buka aplikasi dan soal salah. Guru hanya melihat total kelas.';
+
+  @override
+  String get statsButton => 'Statistik & survei';
+
+  @override
+  String get statsIntro =>
+      'Hanya total dan rata-rata kelas yang ditampilkan, bukan data tiap siswa. Ketuk [Salin ringkasan] untuk teks proposal atau pengajuan.';
+
+  @override
+  String get statsAllClasses => 'Semua kelas';
+
+  @override
+  String statsWeeks(int n) {
+    return '$n minggu terakhir';
+  }
+
+  @override
+  String statsTooSmall(int n) {
+    return 'Angka muncul jika kelas punya minimal $n siswa (agar tidak bisa ditebak siapa).';
+  }
+
+  @override
+  String get statsActive => 'Siswa yang memakai';
+
+  @override
+  String statsActiveValue(int a, int b) {
+    return '$a/$b';
+  }
+
+  @override
+  String get statsWeeklyActive => 'Siswa aktif per minggu (rata-rata)';
+
+  @override
+  String get statsOpens => 'Buka per siswa per minggu';
+
+  @override
+  String get statsDays => 'Hari dipakai per minggu (rata-rata)';
+
+  @override
+  String get statsAdded => 'Soal salah ditambahkan';
+
+  @override
+  String get statsReviewed => 'Soal salah selesai diulas';
+
+  @override
+  String get statsRepeat => 'Tingkat salah ulang (tipe sama)';
+
+  @override
+  String statsRepeatChange(String a, String b) {
+    return '2 minggu pertama $a% → 2 minggu terakhir $b%';
+  }
+
+  @override
+  String get statsRepeatHint =>
+      'Persentase soal serupa (tipe sama) yang dijawab salah. Makin rendah makin baik. Periode dengan kurang dari 5 percobaan dilewati.';
+
+  @override
+  String get statsHomework => 'Tingkat pengumpulan PR';
+
+  @override
+  String statsHomeworkLine(int n, int sub, int exp) {
+    return '$n PR · $sub/$exp dikumpulkan';
+  }
+
+  @override
+  String get statsSurvey => 'Hasil survei';
+
+  @override
+  String statsSurveyLine(int n, String sat, int want) {
+    return '$n respons · kepuasan $sat/5 · ingin terus memakai $want%';
+  }
+
+  @override
+  String statsHelpedLine(String v) {
+    return 'Membantu $v/5';
+  }
+
+  @override
+  String get statsNoSurvey =>
+      'Belum ada respons. Aplikasi bertanya sekali setelah sekitar 2 minggu, atau pakai [Kirim masukan] di menu bahasa.';
+
+  @override
+  String get statsQuotes => 'Ulasan (setuju dibagikan tanpa nama)';
+
+  @override
+  String get statsWeekly => 'Per minggu';
+
+  @override
+  String get statsColWeek => 'Minggu';
+
+  @override
+  String get statsColActive => 'Siswa';
+
+  @override
+  String get statsColOpens => 'Buka';
+
+  @override
+  String get statsColAdded => 'Salah';
+
+  @override
+  String get statsColReviewed => 'Ulas';
+
+  @override
+  String get statsColRepeat => 'Ulang';
+
+  @override
+  String get statsCopy => 'Salin ringkasan';
+
+  @override
+  String get statsCopied =>
+      'Ringkasan disalin. Tempel ke pengajuan atau proposal Anda.';
+
+  @override
+  String statsSummaryHeader(String start, int n, int students) {
+    return 'Hasil Catatan Kesalahan (sejak $start, $n minggu, $students siswa)';
+  }
+
+  @override
+  String get statsButtonDesc =>
+      'Angka penggunaan dan hasil survei kelas (total saja)';
 }

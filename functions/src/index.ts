@@ -12,6 +12,7 @@
  *    같은 문제의 유사문제는 저장해 두었다가 다른 학생에게도 다시 써요 (AI 비용 0원).
  * 4) verifySubscription: 구글 플레이 구독 영수증 확인.
  * 5) classroom: 선생님 모드 (반 만들기·참여, 공유한 오답 보기, 코멘트) → classes.ts
+ * 6) usage: 사용 통계·설문 (선생님은 반 합계만 봐요) → stats.ts
  *
  * 한 사람당 한 달 등록 300장, 해설 300회, 실제 AI 비용을 users/{uid}.usage 에 기록해요.
  *    사진은 그림이 있는 문제만 보내고, 나머지는 글자만 보내요.
@@ -34,6 +35,8 @@ const anthropicKey = defineSecret("ANTHROPIC_API_KEY");
 
 // 선생님 모드 (반). AI를 쓰지 않아서 비용이 거의 없어요.
 export { classroom } from "./classes";
+// 사용 통계·설문 (숫자만, 반 합계로만 보여요) → stats.ts
+export { usage } from "./stats";
 
 /** 새 사용자에게 주는 무료 해설 횟수 */
 const FREE_CREDITS = 20; // 테스트 기간: 넉넉하게. 출시 전 3회로 되돌리기

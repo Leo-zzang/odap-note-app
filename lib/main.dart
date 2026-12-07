@@ -14,6 +14,8 @@ import 'plan.dart';
 import 'plan_sheet.dart';
 import 'role.dart';
 import 'silent_camera_screen.dart';
+import 'survey_sheet.dart';
+import 'usage_stats.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -21,6 +23,8 @@ Future<void> main() async {
   await AppLang.load();
   await AppRole.load();
   await AiService.instance.init();
+  // 사용 통계(숫자만): 앱 열기 1회를 세요. 메뉴에서 끌 수 있어요.
+  await UsageStats.instance.init();
   // 구독 확인은 기다리지 않아요 (인터넷이 느려도 앱이 바로 켜지게).
   Billing.instance.init();
   // 들어간 반·선생님 코멘트도 기다리지 않고 뒤에서 받아요.
@@ -55,7 +59,8 @@ class OdapNoteApp extends StatelessWidget {
             final role = AppRole.role.value;
             if (role == null) return const RoleScreen();
             if (!AppRole.payIntroSeen.value) return const PaymentIntroScreen();
-            return HomeScreen(key: ValueKey(role));
+            // 2주쯤 쓴 사람에게 짧은 설문을 한 번 물어봐요.
+            return SurveyPrompter(child: HomeScreen(key: ValueKey(role)));
           },
         ),
       ),
@@ -422,6 +427,21 @@ Future<void> _pickLanguage(BuildContext context) async {
               ),
               onTap: () => Navigator.pop(context, '__role'),
             ),
+            ListTile(
+              leading: const Icon(Icons.rate_review_outlined),
+              title: Text(context.l10n.surveyMenu),
+              onTap: () => Navigator.pop(context, '__survey'),
+            ),
+            ValueListenableBuilder<bool>(
+              valueListenable: UsageStats.instance.enabled,
+              builder: (context, on, _) => SwitchListTile(
+                secondary: const Icon(Icons.insights_outlined),
+                title: Text(context.l10n.statsShareMenu),
+                subtitle: Text(context.l10n.statsShareDesc),
+                value: on,
+                onChanged: UsageStats.instance.setEnabled,
+              ),
+            ),
             const SizedBox(height: 8),
           ],
         ),
@@ -431,6 +451,10 @@ Future<void> _pickLanguage(BuildContext context) async {
   if (picked == null) return;
   if (picked == '__role') {
     await AppRole.set(null);
+    return;
+  }
+  if (picked == '__survey') {
+    if (context.mounted) await showSurveySheet(context);
     return;
   }
   await AppLang.set(picked.isEmpty ? null : picked);

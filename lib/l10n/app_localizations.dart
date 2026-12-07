@@ -1792,6 +1792,306 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'반 기능 서버가 아직 준비되지 않았어요. 서버 업데이트 후에 쓸 수 있어요.'**
   String get classServerNotReady;
+
+  /// No description provided for @surveyTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'오답노트 어떠셨어요?'**
+  String get surveyTitle;
+
+  /// No description provided for @surveyIntro.
+  ///
+  /// In ko, this message translates to:
+  /// **'1분이면 끝나요. 이름은 보내지 않아요.'**
+  String get surveyIntro;
+
+  /// No description provided for @surveySatisfaction.
+  ///
+  /// In ko, this message translates to:
+  /// **'얼마나 만족하세요?'**
+  String get surveySatisfaction;
+
+  /// No description provided for @surveyWantAgain.
+  ///
+  /// In ko, this message translates to:
+  /// **'앞으로도 계속 쓰고 싶어요?'**
+  String get surveyWantAgain;
+
+  /// No description provided for @surveyYes.
+  ///
+  /// In ko, this message translates to:
+  /// **'네'**
+  String get surveyYes;
+
+  /// No description provided for @surveyNo.
+  ///
+  /// In ko, this message translates to:
+  /// **'아니요'**
+  String get surveyNo;
+
+  /// No description provided for @surveyHelpedStudent.
+  ///
+  /// In ko, this message translates to:
+  /// **'성적이나 공부에 도움이 됐나요?'**
+  String get surveyHelpedStudent;
+
+  /// No description provided for @surveyHelpedParent.
+  ///
+  /// In ko, this message translates to:
+  /// **'자녀 공부를 살피는 데 도움이 됐나요?'**
+  String get surveyHelpedParent;
+
+  /// No description provided for @surveyHelpedTeacher.
+  ///
+  /// In ko, this message translates to:
+  /// **'학생 관리에 도움이 됐나요?'**
+  String get surveyHelpedTeacher;
+
+  /// No description provided for @surveyReview.
+  ///
+  /// In ko, this message translates to:
+  /// **'한 줄 후기 (선택)'**
+  String get surveyReview;
+
+  /// No description provided for @surveyReviewHint.
+  ///
+  /// In ko, this message translates to:
+  /// **'예: 틀린 문제를 다시 풀어 보니 시험에서 안 틀렸어요'**
+  String get surveyReviewHint;
+
+  /// No description provided for @surveyQuoteOk.
+  ///
+  /// In ko, this message translates to:
+  /// **'이 후기를 이름 없이 소개해도 좋아요 (선생님 화면·앱 소개 자료)'**
+  String get surveyQuoteOk;
+
+  /// No description provided for @surveySend.
+  ///
+  /// In ko, this message translates to:
+  /// **'보내기'**
+  String get surveySend;
+
+  /// No description provided for @surveyThanks.
+  ///
+  /// In ko, this message translates to:
+  /// **'고마워요! 의견이 잘 전달됐어요.'**
+  String get surveyThanks;
+
+  /// No description provided for @surveyMenu.
+  ///
+  /// In ko, this message translates to:
+  /// **'의견 보내기 (짧은 설문)'**
+  String get surveyMenu;
+
+  /// No description provided for @statsShareMenu.
+  ///
+  /// In ko, this message translates to:
+  /// **'사용 통계 보내기'**
+  String get statsShareMenu;
+
+  /// No description provided for @statsShareDesc.
+  ///
+  /// In ko, this message translates to:
+  /// **'앱을 연 횟수·오답 수 같은 숫자만 보내요. 선생님은 반 전체 합계만 봐요.'**
+  String get statsShareDesc;
+
+  /// No description provided for @statsButton.
+  ///
+  /// In ko, this message translates to:
+  /// **'사용 통계·설문 결과'**
+  String get statsButton;
+
+  /// No description provided for @statsIntro.
+  ///
+  /// In ko, this message translates to:
+  /// **'반 학생들의 합계와 평균만 보여요. 학생 한 명 한 명의 기록은 보이지 않아요. [요약 복사]를 누르면 창업지원·학교·학원 제안서에 붙여 넣을 글이 복사돼요.'**
+  String get statsIntro;
+
+  /// No description provided for @statsAllClasses.
+  ///
+  /// In ko, this message translates to:
+  /// **'모든 반'**
+  String get statsAllClasses;
+
+  /// No description provided for @statsWeeks.
+  ///
+  /// In ko, this message translates to:
+  /// **'최근 {n}주'**
+  String statsWeeks(int n);
+
+  /// No description provided for @statsTooSmall.
+  ///
+  /// In ko, this message translates to:
+  /// **'반 학생이 {n}명 이상이어야 숫자를 보여 줘요 (누구인지 짐작하지 못하게).'**
+  String statsTooSmall(int n);
+
+  /// No description provided for @statsActive.
+  ///
+  /// In ko, this message translates to:
+  /// **'한 번이라도 쓴 학생'**
+  String get statsActive;
+
+  /// No description provided for @statsActiveValue.
+  ///
+  /// In ko, this message translates to:
+  /// **'{a}/{b}명'**
+  String statsActiveValue(int a, int b);
+
+  /// No description provided for @statsWeeklyActive.
+  ///
+  /// In ko, this message translates to:
+  /// **'매주 쓰는 학생 (평균)'**
+  String get statsWeeklyActive;
+
+  /// No description provided for @statsOpens.
+  ///
+  /// In ko, this message translates to:
+  /// **'학생 1명이 1주일에 연 횟수'**
+  String get statsOpens;
+
+  /// No description provided for @statsDays.
+  ///
+  /// In ko, this message translates to:
+  /// **'1주일에 쓴 날 (평균)'**
+  String get statsDays;
+
+  /// No description provided for @statsAdded.
+  ///
+  /// In ko, this message translates to:
+  /// **'올린 오답'**
+  String get statsAdded;
+
+  /// No description provided for @statsReviewed.
+  ///
+  /// In ko, this message translates to:
+  /// **'복습 완료한 오답'**
+  String get statsReviewed;
+
+  /// No description provided for @statsRepeat.
+  ///
+  /// In ko, this message translates to:
+  /// **'같은 유형 재오답률'**
+  String get statsRepeat;
+
+  /// No description provided for @statsRepeatChange.
+  ///
+  /// In ko, this message translates to:
+  /// **'처음 2주 {a}% → 최근 2주 {b}%'**
+  String statsRepeatChange(String a, String b);
+
+  /// No description provided for @statsRepeatHint.
+  ///
+  /// In ko, this message translates to:
+  /// **'오답과 같은 유형의 유사문제를 풀어 다시 틀린 비율이에요. 낮을수록 좋아요. 푼 문제가 5개 미만인 기간은 빼요.'**
+  String get statsRepeatHint;
+
+  /// No description provided for @statsHomework.
+  ///
+  /// In ko, this message translates to:
+  /// **'숙제 제출률'**
+  String get statsHomework;
+
+  /// No description provided for @statsHomeworkLine.
+  ///
+  /// In ko, this message translates to:
+  /// **'숙제 {n}개 · {sub}/{exp}건 제출'**
+  String statsHomeworkLine(int n, int sub, int exp);
+
+  /// No description provided for @statsSurvey.
+  ///
+  /// In ko, this message translates to:
+  /// **'설문 결과'**
+  String get statsSurvey;
+
+  /// No description provided for @statsSurveyLine.
+  ///
+  /// In ko, this message translates to:
+  /// **'{n}명 응답 · 만족도 {sat}/5 · 계속 쓰고 싶다 {want}%'**
+  String statsSurveyLine(int n, String sat, int want);
+
+  /// No description provided for @statsHelpedLine.
+  ///
+  /// In ko, this message translates to:
+  /// **'도움이 됐다 {v}/5'**
+  String statsHelpedLine(String v);
+
+  /// No description provided for @statsNoSurvey.
+  ///
+  /// In ko, this message translates to:
+  /// **'아직 설문 응답이 없어요. 2주쯤 쓰면 앱이 한 번 물어봐요. 언어 메뉴의 [의견 보내기]로 바로 받을 수도 있어요.'**
+  String get statsNoSurvey;
+
+  /// No description provided for @statsQuotes.
+  ///
+  /// In ko, this message translates to:
+  /// **'한 줄 후기 (이름 없이 소개 동의)'**
+  String get statsQuotes;
+
+  /// No description provided for @statsWeekly.
+  ///
+  /// In ko, this message translates to:
+  /// **'주별 기록'**
+  String get statsWeekly;
+
+  /// No description provided for @statsColWeek.
+  ///
+  /// In ko, this message translates to:
+  /// **'주'**
+  String get statsColWeek;
+
+  /// No description provided for @statsColActive.
+  ///
+  /// In ko, this message translates to:
+  /// **'학생'**
+  String get statsColActive;
+
+  /// No description provided for @statsColOpens.
+  ///
+  /// In ko, this message translates to:
+  /// **'열기'**
+  String get statsColOpens;
+
+  /// No description provided for @statsColAdded.
+  ///
+  /// In ko, this message translates to:
+  /// **'오답'**
+  String get statsColAdded;
+
+  /// No description provided for @statsColReviewed.
+  ///
+  /// In ko, this message translates to:
+  /// **'복습'**
+  String get statsColReviewed;
+
+  /// No description provided for @statsColRepeat.
+  ///
+  /// In ko, this message translates to:
+  /// **'재오답'**
+  String get statsColRepeat;
+
+  /// No description provided for @statsCopy.
+  ///
+  /// In ko, this message translates to:
+  /// **'요약 복사'**
+  String get statsCopy;
+
+  /// No description provided for @statsCopied.
+  ///
+  /// In ko, this message translates to:
+  /// **'요약을 복사했어요. 신청서나 제안서에 붙여 넣으세요.'**
+  String get statsCopied;
+
+  /// No description provided for @statsSummaryHeader.
+  ///
+  /// In ko, this message translates to:
+  /// **'오답노트 사용 결과 ({start}부터 {n}주, 학생 {students}명)'**
+  String statsSummaryHeader(String start, int n, int students);
+
+  /// No description provided for @statsButtonDesc.
+  ///
+  /// In ko, this message translates to:
+  /// **'반 학생들의 사용 숫자와 설문 결과 (합계만)'**
+  String get statsButtonDesc;
 }
 
 class _AppLocalizationsDelegate

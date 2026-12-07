@@ -9,6 +9,7 @@ import 'lang.dart';
 import 'math_text.dart';
 import 'note_store.dart';
 import 'silent_camera_screen.dart';
+import 'stats_screen.dart';
 
 part 'homework_screen.dart';
 part 'parent_screen.dart';
@@ -558,6 +559,22 @@ class _ClassHubScreenState extends State<ClassHubScreen> {
               trailing: const Icon(Icons.chevron_right, color: _muted),
               onTap: () => _openClass(c),
             ),
+          // 반 학생들의 사용 통계·설문 결과 (합계만). 창업지원·제안서용 요약 복사.
+          if (teaching != null && teaching.isNotEmpty) ...[
+            const SizedBox(height: 22),
+            _Row(
+              icon: Icons.insights_outlined,
+              title: t.statsButton,
+              subtitle: t.statsButtonDesc,
+              trailing: const Icon(Icons.chevron_right, color: _muted),
+              onTap: () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => StatsScreen(classes: teaching),
+                ),
+              ),
+            ),
+          ],
         ],
       ),
     );

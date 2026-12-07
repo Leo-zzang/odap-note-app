@@ -5,6 +5,7 @@ import 'gold.dart';
 import 'lang.dart';
 import 'math_text.dart';
 import 'note_store.dart';
+import 'usage_stats.dart';
 
 const _ink = Color(0xFF1A1F26);
 const _muted = Color(0xFF5A6370);
@@ -77,6 +78,8 @@ class _SimilarScreenState extends State<SimilarScreen> {
       p.correct = correct;
       _revealed.add(index);
     });
+    // 같은 유형 재오답률 계산용 (숫자만 보내요).
+    UsageStats.instance.bump(correct ? 'simRight' : 'simWrong');
     await _store.update(_note);
   }
 

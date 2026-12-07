@@ -988,4 +988,180 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get classServerNotReady =>
       'Máy chủ cho tính năng lớp chưa sẵn sàng. Sẽ dùng được sau khi cập nhật máy chủ.';
+
+  @override
+  String get surveyTitle => 'Bạn thấy Sổ lỗi sai thế nào?';
+
+  @override
+  String get surveyIntro => 'Chỉ mất 1 phút. Tên của bạn không được gửi đi.';
+
+  @override
+  String get surveySatisfaction => 'Bạn hài lòng đến mức nào?';
+
+  @override
+  String get surveyWantAgain => 'Bạn có muốn tiếp tục dùng không?';
+
+  @override
+  String get surveyYes => 'Có';
+
+  @override
+  String get surveyNo => 'Không';
+
+  @override
+  String get surveyHelpedStudent =>
+      'Ứng dụng có giúp việc học hoặc điểm số của bạn không?';
+
+  @override
+  String get surveyHelpedParent =>
+      'Ứng dụng có giúp bạn theo dõi việc học của con không?';
+
+  @override
+  String get surveyHelpedTeacher =>
+      'Ứng dụng có giúp bạn quản lý học sinh không?';
+
+  @override
+  String get surveyReview => 'Nhận xét một dòng (không bắt buộc)';
+
+  @override
+  String get surveyReviewHint => 'VD: Làm lại bài sai nên đi thi không sai nữa';
+
+  @override
+  String get surveyQuoteOk =>
+      'Có thể giới thiệu nhận xét này mà không kèm tên (màn hình giáo viên, tài liệu giới thiệu)';
+
+  @override
+  String get surveySend => 'Gửi';
+
+  @override
+  String get surveyThanks => 'Cảm ơn bạn! Ý kiến đã được gửi.';
+
+  @override
+  String get surveyMenu => 'Gửi ý kiến (khảo sát ngắn)';
+
+  @override
+  String get statsShareMenu => 'Gửi thống kê sử dụng';
+
+  @override
+  String get statsShareDesc =>
+      'Chỉ gửi các con số như số lần mở ứng dụng, số bài sai. Giáo viên chỉ xem tổng của cả lớp.';
+
+  @override
+  String get statsButton => 'Thống kê & khảo sát';
+
+  @override
+  String get statsIntro =>
+      'Chỉ hiển thị tổng và trung bình của lớp, không hiển thị từng học sinh. Nhấn [Sao chép tóm tắt] để lấy đoạn văn dùng cho hồ sơ, đề xuất.';
+
+  @override
+  String get statsAllClasses => 'Tất cả các lớp';
+
+  @override
+  String statsWeeks(int n) {
+    return '$n tuần gần nhất';
+  }
+
+  @override
+  String statsTooSmall(int n) {
+    return 'Cần ít nhất $n học sinh mới hiển thị số liệu (để không đoán ra ai).';
+  }
+
+  @override
+  String get statsActive => 'Học sinh đã dùng';
+
+  @override
+  String statsActiveValue(int a, int b) {
+    return '$a/$b';
+  }
+
+  @override
+  String get statsWeeklyActive => 'Học sinh dùng mỗi tuần (TB)';
+
+  @override
+  String get statsOpens => 'Số lần mở mỗi tuần / học sinh';
+
+  @override
+  String get statsDays => 'Số ngày dùng mỗi tuần (TB)';
+
+  @override
+  String get statsAdded => 'Bài sai đã thêm';
+
+  @override
+  String get statsReviewed => 'Bài sai đã ôn xong';
+
+  @override
+  String get statsRepeat => 'Tỉ lệ sai lại (cùng dạng)';
+
+  @override
+  String statsRepeatChange(String a, String b) {
+    return '2 tuần đầu $a% → 2 tuần gần nhất $b%';
+  }
+
+  @override
+  String get statsRepeatHint =>
+      'Tỉ lệ làm sai bài tương tự cùng dạng. Càng thấp càng tốt. Bỏ qua giai đoạn có dưới 5 bài.';
+
+  @override
+  String get statsHomework => 'Tỉ lệ nộp bài tập';
+
+  @override
+  String statsHomeworkLine(int n, int sub, int exp) {
+    return '$n bài tập · đã nộp $sub/$exp';
+  }
+
+  @override
+  String get statsSurvey => 'Kết quả khảo sát';
+
+  @override
+  String statsSurveyLine(int n, String sat, int want) {
+    return '$n phản hồi · hài lòng $sat/5 · muốn dùng tiếp $want%';
+  }
+
+  @override
+  String statsHelpedLine(String v) {
+    return 'Hữu ích $v/5';
+  }
+
+  @override
+  String get statsNoSurvey =>
+      'Chưa có phản hồi. Sau khoảng 2 tuần sử dụng, ứng dụng sẽ hỏi một lần, hoặc dùng [Gửi ý kiến] trong menu ngôn ngữ.';
+
+  @override
+  String get statsQuotes => 'Nhận xét (đồng ý giới thiệu không kèm tên)';
+
+  @override
+  String get statsWeekly => 'Theo tuần';
+
+  @override
+  String get statsColWeek => 'Tuần';
+
+  @override
+  String get statsColActive => 'HS';
+
+  @override
+  String get statsColOpens => 'Mở';
+
+  @override
+  String get statsColAdded => 'Bài sai';
+
+  @override
+  String get statsColReviewed => 'Ôn';
+
+  @override
+  String get statsColRepeat => 'Sai lại';
+
+  @override
+  String get statsCopy => 'Sao chép tóm tắt';
+
+  @override
+  String get statsCopied =>
+      'Đã sao chép tóm tắt. Hãy dán vào hồ sơ hoặc đề xuất.';
+
+  @override
+  String statsSummaryHeader(String start, int n, int students) {
+    return 'Kết quả dùng Sổ lỗi sai (từ $start, $n tuần, $students học sinh)';
+  }
+
+  @override
+  String get statsButtonDesc =>
+      'Số liệu sử dụng và khảo sát của lớp (chỉ tổng)';
 }
