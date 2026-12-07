@@ -720,4 +720,28 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get refresh => 'Refresh';
+
+  @override
+  String get classSubjectLabel => 'Subject (e.g. Math, English)';
+
+  @override
+  String get classSubjectHelp =>
+      'With a subject, you only see students\' shared problems in that subject. Leave empty to see all subjects.';
+
+  @override
+  String get allSubjects => 'All subjects';
+
+  @override
+  String subjectLine(String subject) {
+    return 'Subject: $subject · Only shared $subject problems appear here.';
+  }
+
+  @override
+  String get subjectLineAll =>
+      'Subject: all · Every shared problem appears here.';
+
+  @override
+  String sharedTo(String names) {
+    return 'Shared with $names.';
+  }
 }

@@ -203,5 +203,11 @@
   "markReviewed": "Tandai sudah diulang",
   "unmarkReviewed": "Batalkan tanda sudah diulang",
   "markedReviewed": "Ditandai sudah diulang.",
-  "refresh": "Muat ulang"
+  "refresh": "Muat ulang",
+  "classSubjectLabel": "Mata pelajaran (mis. Matematika, Bahasa Inggris)",
+  "classSubjectHelp": "Jika diisi, Anda hanya melihat soal yang dibagikan untuk mata pelajaran itu. Kosongkan untuk melihat semua.",
+  "allSubjects": "Semua mata pelajaran",
+  "subjectLine": "Mata pelajaran: {subject} · Hanya soal {subject} yang dibagikan yang tampil.",
+  "subjectLineAll": "Mata pelajaran: semua · Semua soal yang dibagikan tampil di sini.",
+  "sharedTo": "Dibagikan ke {names}."
 }

@@ -81,8 +81,9 @@ Future<bool> _confirm(BuildContext context, String body, String yes) async {
   return ok == true;
 }
 
-/// 칸 두 개짜리 입력 창. 둘 다 채워야 [ok]를 누를 수 있어요.
-Future<(String, String)?> _twoFieldDialog(
+/// 칸 두세 개짜리 입력 창. 앞의 두 칸을 채워야 [ok]를 누를 수 있어요.
+/// [label3]이 있으면 비워 둬도 되는 세 번째 칸(과목)이 생겨요.
+Future<(String, String, String)?> _twoFieldDialog(
   BuildContext context, {
   required String title,
   required String label1,
@@ -90,10 +91,13 @@ Future<(String, String)?> _twoFieldDialog(
   required String ok,
   String initial2 = '',
   bool digits1 = false,
+  String? label3,
+  String? help3,
 }) {
   final a = TextEditingController();
   final b = TextEditingController(text: initial2);
-  return showDialog<(String, String)>(
+  final c = TextEditingController();
+  return showDialog<(String, String, String)>(
     context: context,
     builder: (context) => StatefulBuilder(
       builder: (context, setState) {
@@ -127,6 +131,19 @@ Future<(String, String)?> _twoFieldDialog(
                 decoration: InputDecoration(labelText: label2, counterText: ''),
                 onChanged: (_) => setState(() {}),
               ),
+              if (label3 != null) ...[
+                const SizedBox(height: 8),
+                TextField(
+                  controller: c,
+                  maxLength: 30,
+                  decoration: InputDecoration(
+                    labelText: label3,
+                    helperText: help3,
+                    helperMaxLines: 3,
+                    counterText: '',
+                  ),
+                ),
+              ],
             ],
           ),
           actions: [
@@ -136,7 +153,11 @@ Future<(String, String)?> _twoFieldDialog(
             ),
             FilledButton(
               onPressed: ready
-                  ? () => Navigator.pop(context, (a.text.trim(), b.text.trim()))
+                  ? () => Navigator.pop(context, (
+                      a.text.trim(),
+                      b.text.trim(),
+                      c.text.trim(),
+                    ))
                   : null,
               child: Text(ok),
             ),
@@ -231,10 +252,12 @@ class _ClassHubScreenState extends State<ClassHubScreen> {
       label2: t.teacherNameLabel,
       ok: t.create,
       initial2: _svc.teacherName,
+      label3: t.classSubjectLabel,
+      help3: t.classSubjectHelp,
     );
     if (r == null) return;
     await _run(() async {
-      final c = await _svc.createClass(r.$1, r.$2);
+      final c = await _svc.createClass(r.$1, r.$2, r.$3);
       if (!mounted) return;
       _toast(context, t.classCreated(c.name, c.code ?? ''));
       await _load();
@@ -339,7 +362,10 @@ class _ClassHubScreenState extends State<ClassHubScreen> {
               _Row(
                 icon: Icons.groups_outlined,
                 title: c.name,
-                subtitle: t.teacherOf(c.teacherName),
+                subtitle: [
+                  t.teacherOf(c.teacherName),
+                  c.subject.isEmpty ? t.allSubjects : c.subject,
+                ].join(' · '),
                 trailing: TextButton(
                   onPressed: () => _leave(c),
                   child: Text(
@@ -405,8 +431,11 @@ class _ClassHubScreenState extends State<ClassHubScreen> {
             _Row(
               icon: Icons.school_outlined,
               title: c.name,
-              subtitle:
-                  '${t.studentCount(c.studentCount)} · ${t.classCodeLine(c.code ?? '')}',
+              subtitle: [
+                c.subject.isEmpty ? t.allSubjects : c.subject,
+                t.studentCount(c.studentCount),
+                t.classCodeLine(c.code ?? ''),
+              ].join(' · '),
               trailing: const Icon(Icons.chevron_right, color: _muted),
               onTap: () => _openClass(c),
             ),
@@ -605,7 +634,18 @@ class _TeacherClassScreenState extends State<TeacherClassScreen> {
                   padding: const EdgeInsets.fromLTRB(22, 18, 22, 40),
                   children: [
                     _CodeCard(code: _info.code ?? ''),
-                    const SizedBox(height: 22),
+                    const SizedBox(height: 14),
+                    Text(
+                      _info.subject.isEmpty
+                          ? t.subjectLineAll
+                          : t.subjectLine(_info.subject),
+                      style: const TextStyle(
+                        fontSize: 14,
+                        height: 1.5,
+                        color: _muted,
+                      ),
+                    ),
+                    const SizedBox(height: 18),
                     Text(
                       t.studentCount(students?.length ?? _info.studentCount),
                       style: const TextStyle(

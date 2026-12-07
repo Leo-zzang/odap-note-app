@@ -710,4 +710,28 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get refresh => 'Làm mới';
+
+  @override
+  String get classSubjectLabel => 'Môn học (vd: Toán, Tiếng Anh)';
+
+  @override
+  String get classSubjectHelp =>
+      'Nếu nhập môn, bạn chỉ thấy bài chia sẻ của môn đó. Để trống để xem tất cả các môn.';
+
+  @override
+  String get allSubjects => 'Tất cả các môn';
+
+  @override
+  String subjectLine(String subject) {
+    return 'Môn: $subject · Chỉ hiện bài $subject được chia sẻ.';
+  }
+
+  @override
+  String get subjectLineAll =>
+      'Môn: tất cả · Mọi bài được chia sẻ đều hiện ở đây.';
+
+  @override
+  String sharedTo(String names) {
+    return 'Đã chia sẻ với $names.';
+  }
 }

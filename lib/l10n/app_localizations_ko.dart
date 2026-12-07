@@ -699,4 +699,27 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get refresh => '새로 고침';
+
+  @override
+  String get classSubjectLabel => '과목 (예: 수학, 영어)';
+
+  @override
+  String get classSubjectHelp =>
+      '과목을 적으면 학생이 공유한 오답 중 그 과목 문제만 보여요. 비워 두면 모든 과목을 봐요.';
+
+  @override
+  String get allSubjects => '모든 과목';
+
+  @override
+  String subjectLine(String subject) {
+    return '과목: $subject · 학생이 공유한 $subject 오답만 보여요.';
+  }
+
+  @override
+  String get subjectLineAll => '과목: 모든 과목 · 학생이 공유한 오답이 모두 보여요.';
+
+  @override
+  String sharedTo(String names) {
+    return '$names에게 공유했어요.';
+  }
 }

@@ -203,5 +203,11 @@
   "markReviewed": "Đánh dấu đã ôn",
   "unmarkReviewed": "Bỏ đánh dấu đã ôn",
   "markedReviewed": "Đã đánh dấu đã ôn.",
-  "refresh": "Làm mới"
+  "refresh": "Làm mới",
+  "classSubjectLabel": "Môn học (vd: Toán, Tiếng Anh)",
+  "classSubjectHelp": "Nếu nhập môn, bạn chỉ thấy bài chia sẻ của môn đó. Để trống để xem tất cả các môn.",
+  "allSubjects": "Tất cả các môn",
+  "subjectLine": "Môn: {subject} · Chỉ hiện bài {subject} được chia sẻ.",
+  "subjectLineAll": "Môn: tất cả · Mọi bài được chia sẻ đều hiện ở đây.",
+  "sharedTo": "Đã chia sẻ với {names}."
 }

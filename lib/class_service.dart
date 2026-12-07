@@ -17,6 +17,7 @@ class ClassInfo {
     required this.id,
     required this.name,
     required this.teacherName,
+    this.subject = '',
     this.code,
     this.studentCount = 0,
   });
@@ -24,6 +25,9 @@ class ClassInfo {
   final String id;
   final String name;
   final String teacherName;
+
+  /// 반 과목 (비어 있으면 모든 과목). 학생 오답은 과목이 맞는 반 선생님에게만 보여요.
+  final String subject;
 
   /// 선생님에게만 보여요.
   final String? code;
@@ -33,6 +37,7 @@ class ClassInfo {
     id: j['id'] as String,
     name: j['name'] as String? ?? '',
     teacherName: j['teacherName'] as String? ?? '',
+    subject: j['subject'] as String? ?? '',
     code: j['code'] as String?,
     studentCount: (j['studentCount'] as num?)?.toInt() ?? 0,
   );
@@ -251,16 +256,22 @@ class ClassService {
   }
 
   /// 오답을 선생님에게 공유해요 (사진은 작게 줄여서 한 번만 보내요).
-  Future<void> share(Note note, NoteStore store) async {
+  /// 과목이 맞는 반의 선생님에게만 보여요. 받는 반 목록을 돌려줘요.
+  Future<List<ClassInfo>> share(Note note, NoteStore store) async {
     final image = await _smallJpeg(note.imagePath);
-    await call('shareNote', {
+    final r = await call('shareNote', {
       ..._fields(note),
+      'initial': true,
       if (image != null) 'imageBase64': base64Encode(image),
     });
     note.sharedWithTeacher = true;
     await store.update(note);
     // 방금 다 보냈으니 update가 예약한 동기화는 필요 없어요.
     _timers.remove(note.id)?.cancel();
+    return [
+      for (final e in (r['to'] as List?) ?? const [])
+        ClassInfo.fromJson(Map<String, dynamic>.from(e as Map)),
+    ];
   }
 
   Future<void> unshare(Note note, NoteStore store) async {
@@ -309,8 +320,16 @@ class ClassService {
 
   // ───────────── 선생님 ─────────────
 
-  Future<ClassInfo> createClass(String name, String teacher) async {
-    final r = await call('createClass', {'name': name, 'teacherName': teacher});
+  Future<ClassInfo> createClass(
+    String name,
+    String teacher,
+    String subject,
+  ) async {
+    final r = await call('createClass', {
+      'name': name,
+      'teacherName': teacher,
+      'subject': subject,
+    });
     teacherName = teacher;
     await _savePrefs();
     return ClassInfo.fromJson(r);

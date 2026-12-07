@@ -203,5 +203,11 @@
   "markReviewed": "Mark as reviewed",
   "unmarkReviewed": "Unmark reviewed",
   "markedReviewed": "Marked as reviewed.",
-  "refresh": "Refresh"
+  "refresh": "Refresh",
+  "classSubjectLabel": "Subject (e.g. Math, English)",
+  "classSubjectHelp": "With a subject, you only see students' shared problems in that subject. Leave empty to see all subjects.",
+  "allSubjects": "All subjects",
+  "subjectLine": "Subject: {subject} · Only shared {subject} problems appear here.",
+  "subjectLineAll": "Subject: all · Every shared problem appears here.",
+  "sharedTo": "Shared with {names}."
 }

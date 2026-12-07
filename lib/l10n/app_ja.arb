@@ -203,5 +203,11 @@
   "markReviewed": "復習済みにする",
   "unmarkReviewed": "復習済みを取り消す",
   "markedReviewed": "復習済みにしました。",
-  "refresh": "更新"
+  "refresh": "更新",
+  "classSubjectLabel": "教科(例: 数学、英語)",
+  "classSubjectHelp": "教科を入れると、生徒が共有した問題のうちその教科だけが表示されます。空欄ならすべての教科です。",
+  "allSubjects": "すべての教科",
+  "subjectLine": "教科: {subject} · 共有された{subject}の問題だけが表示されます。",
+  "subjectLineAll": "教科: すべて · 共有された問題がすべて表示されます。",
+  "sharedTo": "{names}に共有しました。"
 }

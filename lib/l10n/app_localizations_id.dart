@@ -717,4 +717,29 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get refresh => 'Muat ulang';
+
+  @override
+  String get classSubjectLabel =>
+      'Mata pelajaran (mis. Matematika, Bahasa Inggris)';
+
+  @override
+  String get classSubjectHelp =>
+      'Jika diisi, Anda hanya melihat soal yang dibagikan untuk mata pelajaran itu. Kosongkan untuk melihat semua.';
+
+  @override
+  String get allSubjects => 'Semua mata pelajaran';
+
+  @override
+  String subjectLine(String subject) {
+    return 'Mata pelajaran: $subject · Hanya soal $subject yang dibagikan yang tampil.';
+  }
+
+  @override
+  String get subjectLineAll =>
+      'Mata pelajaran: semua · Semua soal yang dibagikan tampil di sini.';
+
+  @override
+  String sharedTo(String names) {
+    return 'Dibagikan ke $names.';
+  }
 }

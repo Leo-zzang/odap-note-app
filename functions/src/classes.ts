@@ -8,7 +8,10 @@
  * 누가 무엇을 볼 수 있는지는 모두 여기서 확인해요.
  *
  * 저장 위치
- *   classes/{classId}                 반 이름, 선생님 uid·이름, 코드
+ *   classes/{classId}                 반 이름, 과목(비면 모든 과목), 선생님 uid·이름, 코드
+ *
+ * 과목: 반마다 과목을 정하면(예: 영어반) 그 반 선생님은 학생이 공유한 오답 중
+ *       과목이 맞는 문제만 봐요. 수학 오답은 수학 선생님에게, 영어 오답은 영어 선생님에게.
  *   classes/{classId}/members/{uid}   반에 들어온 학생 (이름)
  *   classCodes/{code}                 코드 → 반
  *   studentClasses/{uid}              학생이 들어간 반 목록
@@ -46,6 +49,13 @@ function langOf(v: unknown): Lang {
 const M = {
   login: { ko: "로그인이 필요해요.", en: "Please sign in.", ja: "ログインが必要です。", vi: "Bạn cần đăng nhập.", id: "Silakan masuk terlebih dahulu." },
   badInput: { ko: "입력한 내용을 확인해 주세요.", en: "Please check what you entered.", ja: "入力内容を確認してください。", vi: "Vui lòng kiểm tra thông tin đã nhập.", id: "Periksa kembali isian Anda." },
+  noSubjectClass: {
+    ko: "이 과목을 맡은 선생님 반이 없어요. 과목이 같은 반에 먼저 들어가 주세요.",
+    en: "None of your classes covers this subject. Join a class for this subject first.",
+    ja: "この教科のクラスがありません。先にこの教科のクラスに参加してください。",
+    vi: "Không có lớp nào của bạn dạy môn này. Hãy vào lớp của môn này trước.",
+    id: "Tidak ada kelas Anda untuk mata pelajaran ini. Gabung dulu ke kelas mata pelajaran ini.",
+  },
   noCode: {
     ko: "그 코드의 반이 없어요. 6자리 숫자를 다시 확인해 주세요.",
     en: "No class has that code. Please check the 6 digits.",
@@ -106,7 +116,25 @@ async function newCode(): Promise<string> {
   throw new HttpsError("unavailable", "code");
 }
 
-type ClassDoc = { name: string; teacherUid: string; teacherName: string; code: string };
+type ClassDoc = { name: string; subject?: string; teacherUid: string; teacherName: string; code: string };
+
+/** 과목 이름 비교용: 띄어쓰기·대소문자 무시 */
+function norm(v: unknown): string {
+  return typeof v === "string" ? v.replace(/\s+/g, "").toLowerCase() : "";
+}
+
+/**
+ * 이 반(과목)의 선생님이 이 오답을 볼 수 있는지.
+ * 반 과목이 비어 있으면 모든 과목. 아니면 오답 과목과 같아야 해요
+ * ("수학"반은 "수학", "수학Ⅰ" 오답도 봐요). 과목이 아직 없는(정리 전) 오답은 모든 과목 반만 봐요.
+ */
+function subjectMatches(classSubject: unknown, noteSubject: unknown): boolean {
+  const c = norm(classSubject);
+  if (!c) return true;
+  const n = norm(noteSubject);
+  if (!n) return false;
+  return n.includes(c) || c.includes(n);
+}
 
 async function getClass(classId: unknown, lang: Lang): Promise<{ id: string; data: ClassDoc }> {
   const id = text(classId, 64);
@@ -176,6 +204,7 @@ function noteOut(id: string, d: FirebaseFirestore.DocumentData) {
 async function createClass(uid: string, data: Record<string, unknown>, lang: Lang) {
   const name = text(data.name, 40);
   const teacherName = text(data.teacherName, 30);
+  const subject = text(data.subject, 30);
   if (!name || !teacherName) throw err("invalid-argument", "badInput", lang);
   const mine = await db().collection("classes").where("teacherUid", "==", uid).count().get();
   if (mine.data().count >= MAX_CLASSES_PER_TEACHER) throw err("resource-exhausted", "tooManyClasses", lang);
@@ -185,9 +214,9 @@ async function createClass(uid: string, data: Record<string, unknown>, lang: Lan
     const codeRef = db().doc(`classCodes/${code}`);
     if ((await tx.get(codeRef)).exists) throw new HttpsError("aborted", "code");
     tx.set(codeRef, { classId: ref.id });
-    tx.set(ref, { name, teacherName, teacherUid: uid, code, createdAt: FieldValue.serverTimestamp(), studentCount: 0 });
+    tx.set(ref, { name, subject, teacherName, teacherUid: uid, code, createdAt: FieldValue.serverTimestamp(), studentCount: 0 });
   });
-  return { id: ref.id, name, teacherName, code, studentCount: 0 };
+  return { id: ref.id, name, subject, teacherName, code, studentCount: 0 };
 }
 
 async function teacherClasses(uid: string) {
@@ -197,6 +226,7 @@ async function teacherClasses(uid: string) {
       .map((d) => ({
         id: d.id,
         name: d.get("name"),
+        subject: d.get("subject") ?? "",
         teacherName: d.get("teacherName"),
         code: d.get("code"),
         studentCount: d.get("studentCount") ?? 0,
@@ -231,7 +261,10 @@ async function classStudents(uid: string, data: Record<string, unknown>, lang: L
       let reviewed = 0;
       let neglected = 0;
       let lastSharedAt = 0;
+      let shared = 0;
       for (const n of notes.docs) {
+        if (!subjectMatches(cls.data.subject, n.get("subject"))) continue;
+        shared++;
         const s = status(n.data());
         if (s.reviewed) reviewed++;
         if (s.neglected) neglected++;
@@ -241,7 +274,7 @@ async function classStudents(uid: string, data: Record<string, unknown>, lang: L
         uid: m.id,
         name: m.get("name") ?? "",
         joinedAt: ms(m.get("joinedAt")),
-        shared: notes.size,
+        shared,
         reviewed,
         neglected,
         lastSharedAt: lastSharedAt || null,
@@ -250,22 +283,28 @@ async function classStudents(uid: string, data: Record<string, unknown>, lang: L
   );
   students.sort((a, b) => String(a.name).localeCompare(String(b.name), "ko"));
   return {
-    class: { id: cls.id, name: cls.data.name, teacherName: cls.data.teacherName, code: cls.data.code, studentCount: students.length },
+    class: { id: cls.id, name: cls.data.name, subject: cls.data.subject ?? "", teacherName: cls.data.teacherName, code: cls.data.code, studentCount: students.length },
     students,
   };
 }
 
 async function studentNotes(uid: string, data: Record<string, unknown>, lang: Lang) {
-  const { studentUid, studentName } = await teacherOfStudent(uid, data.classId, data.studentUid, lang);
+  const { cls, studentUid, studentName } = await teacherOfStudent(uid, data.classId, data.studentUid, lang);
   const snap = await db().collection("shared").where("studentUid", "==", studentUid).get();
-  const notes = snap.docs.map((d) => noteOut(d.id, d.data()));
+  const notes = snap.docs
+    .filter((d) => subjectMatches(cls.data.subject, d.get("subject")))
+    .map((d) => noteOut(d.id, d.data()));
   notes.sort((a, b) => (b.createdAt ?? 0) - (a.createdAt ?? 0));
   return { studentName, notes };
 }
 
 async function noteImage(uid: string, data: Record<string, unknown>, lang: Lang) {
-  const { studentUid } = await teacherOfStudent(uid, data.classId, data.studentUid, lang);
+  const { cls, studentUid } = await teacherOfStudent(uid, data.classId, data.studentUid, lang);
   const id = sharedId(studentUid, data.noteId, lang);
+  const note = await db().doc(`shared/${id}`).get();
+  if (!note.exists || !subjectMatches(cls.data.subject, note.get("subject"))) {
+    throw err("permission-denied", "notAllowed", lang);
+  }
   const snap = await db().doc(`sharedImages/${id}`).get();
   const bytes = snap.get("jpeg") as Buffer | undefined;
   return { imageBase64: bytes ? Buffer.from(bytes).toString("base64") : null };
@@ -286,6 +325,7 @@ async function addComment(uid: string, data: Record<string, unknown>, lang: Lang
   await db().runTransaction(async (tx) => {
     const snap = await tx.get(ref);
     if (!snap.exists) throw err("not-found", "notFound", lang);
+    if (!subjectMatches(cls.data.subject, snap.get("subject"))) throw err("permission-denied", "notAllowed", lang);
     const list = (snap.get("comments") as Comment[] | undefined) ?? [];
     if (list.length >= MAX_COMMENTS_PER_NOTE) throw err("resource-exhausted", "tooManyComments", lang);
     tx.update(ref, { comments: [...list, comment], lastCommentAt: comment.at });
@@ -352,7 +392,7 @@ async function joinClass(uid: string, data: Record<string, unknown>, lang: Lang)
     tx.set(mineRef, { classIds: [...joined, classId] }, { merge: true });
     return d;
   });
-  return { class: { id: classId, name: cls.name, teacherName: cls.teacherName } };
+  return { class: { id: classId, name: cls.name, subject: cls.subject ?? "", teacherName: cls.teacherName } };
 }
 
 /** 반에서 나가요 (학생이 나가기 / 선생님이 내보내기 같은 동작). */
@@ -385,18 +425,25 @@ async function myClassIds(uid: string): Promise<string[]> {
   return (snap.get("classIds") as string[] | undefined) ?? [];
 }
 
-async function myClasses(uid: string) {
+async function myClassList(uid: string) {
   const ids = await myClassIds(uid);
   const snaps = ids.length ? await db().getAll(...ids.map((id) => db().doc(`classes/${id}`))) : [];
-  return {
-    classes: snaps
-      .filter((s) => s.exists)
-      .map((s) => ({ id: s.id, name: s.get("name"), teacherName: s.get("teacherName") })),
-  };
+  return snaps
+    .filter((s) => s.exists)
+    .map((s) => ({ id: s.id, name: String(s.get("name") ?? ""), subject: String(s.get("subject") ?? ""), teacherName: String(s.get("teacherName") ?? "") }));
+}
+
+async function myClasses(uid: string) {
+  return { classes: await myClassList(uid) };
 }
 
 async function shareNote(uid: string, data: Record<string, unknown>, lang: Lang) {
-  if ((await myClassIds(uid)).length === 0) throw err("failed-precondition", "joinFirst", lang);
+  const classes = await myClassList(uid);
+  if (classes.length === 0) throw err("failed-precondition", "joinFirst", lang);
+  // 이 오답을 볼 선생님 = 과목이 맞는 반의 선생님만.
+  const to = classes.filter((c) => subjectMatches(c.subject, data.subject));
+  // 학생이 직접 [선생님에게 공유]를 눌렀는데 받을 선생님이 없으면 알려 줘요.
+  if (data.initial === true && to.length === 0) throw err("failed-precondition", "noSubjectClass", lang);
   const id = sharedId(uid, data.noteId, lang);
   const ref = db().doc(`shared/${id}`);
   const existing = await ref.get();
@@ -437,7 +484,7 @@ async function shareNote(uid: string, data: Record<string, unknown>, lang: Lang)
     fields.hasImage = true;
   }
   await ref.set(fields, { merge: true });
-  return { ok: true };
+  return { ok: true, to };
 }
 
 async function unshareNote(uid: string, data: Record<string, unknown>, lang: Lang) {

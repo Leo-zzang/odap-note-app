@@ -80,8 +80,20 @@ class _FolderScreenState extends State<FolderScreen> {
         await ClassService.instance.unshare(n, _store);
         messenger.showSnackBar(SnackBar(content: Text(t.stopSharingDone)));
       } else {
-        await ClassService.instance.share(n, _store);
-        messenger.showSnackBar(SnackBar(content: Text(t.sharedDone)));
+        final to = await ClassService.instance.share(n, _store);
+        final names = to
+            .map(
+              (c) => c.subject.isEmpty
+                  ? t.teacherOf(c.teacherName)
+                  : '${t.teacherOf(c.teacherName)}(${c.subject})',
+            )
+            .toSet()
+            .join(', ');
+        messenger.showSnackBar(
+          SnackBar(
+            content: Text(names.isEmpty ? t.sharedDone : t.sharedTo(names)),
+          ),
+        );
       }
     } catch (e) {
       messenger.showSnackBar(SnackBar(content: Text('$e')));

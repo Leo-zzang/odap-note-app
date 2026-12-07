@@ -698,4 +698,27 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get refresh => '更新';
+
+  @override
+  String get classSubjectLabel => '教科(例: 数学、英語)';
+
+  @override
+  String get classSubjectHelp =>
+      '教科を入れると、生徒が共有した問題のうちその教科だけが表示されます。空欄ならすべての教科です。';
+
+  @override
+  String get allSubjects => 'すべての教科';
+
+  @override
+  String subjectLine(String subject) {
+    return '教科: $subject · 共有された$subjectの問題だけが表示されます。';
+  }
+
+  @override
+  String get subjectLineAll => '教科: すべて · 共有された問題がすべて表示されます。';
+
+  @override
+  String sharedTo(String names) {
+    return '$namesに共有しました。';
+  }
 }
