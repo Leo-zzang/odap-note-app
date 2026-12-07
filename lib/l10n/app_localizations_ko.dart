@@ -497,4 +497,206 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get planPremiumLine4 => '틀린 문제마다 AI 유사문제 3개 (또 틀리면 쉬운 문제 2개 더)';
+
+  @override
+  String get classButton => '반';
+
+  @override
+  String get classNeedsInternet => '인터넷에 연결되어야 쓸 수 있어요.';
+
+  @override
+  String get classError => '처리하지 못했어요. 잠시 후 다시 해 주세요.';
+
+  @override
+  String get classTabStudent => '학생';
+
+  @override
+  String get classTabTeacher => '선생님 모드';
+
+  @override
+  String get joinClassIntro =>
+      '선생님께 받은 6자리 코드를 넣으면 반에 들어가요. 들어간 뒤에도 내가 고른 오답만 선생님이 볼 수 있어요.';
+
+  @override
+  String get joinClassButton => '코드로 반 들어가기';
+
+  @override
+  String get joinCodeLabel => '반 코드 (6자리 숫자)';
+
+  @override
+  String get myNameLabel => '내 이름 (선생님에게 보여요)';
+
+  @override
+  String get join => '들어가기';
+
+  @override
+  String joinedClass(String name) {
+    return '\"$name\" 반에 들어갔어요. 오답의 … 메뉴에서 \'선생님에게 공유\'를 눌러 보세요.';
+  }
+
+  @override
+  String get myClassesTitle => '내가 들어간 반';
+
+  @override
+  String get noJoinedClass => '아직 들어간 반이 없어요.';
+
+  @override
+  String teacherOf(String name) {
+    return '$name 선생님';
+  }
+
+  @override
+  String get leaveClass => '반 나가기';
+
+  @override
+  String leaveClassConfirm(String name) {
+    return '\"$name\" 반에서 나갈까요? 이 반 선생님은 내 오답을 더 이상 볼 수 없어요.';
+  }
+
+  @override
+  String sharedCount(int count) {
+    return '선생님에게 공유한 문제 $count개';
+  }
+
+  @override
+  String get teacherIntro =>
+      '반을 만들면 6자리 코드가 생겨요. 학생에게 코드를 알려 주면, 학생이 공유한 오답과 복습 현황을 보고 코멘트를 남길 수 있어요.';
+
+  @override
+  String get createClass => '새 반 만들기';
+
+  @override
+  String get classNameLabel => '반 이름 (예: 중2 수학 A반)';
+
+  @override
+  String get teacherNameLabel => '선생님 이름 (학생에게 보여요)';
+
+  @override
+  String classCreated(String name, String code) {
+    return '\"$name\" 반을 만들었어요. 코드: $code';
+  }
+
+  @override
+  String get myTeacherClasses => '내가 만든 반';
+
+  @override
+  String get noTeacherClass => '아직 만든 반이 없어요.';
+
+  @override
+  String studentCount(int count) {
+    return '학생 $count명';
+  }
+
+  @override
+  String classCodeLine(String code) {
+    return '코드 $code';
+  }
+
+  @override
+  String get classCodeTitle => '반 코드';
+
+  @override
+  String get copyCode => '코드 복사';
+
+  @override
+  String get codeCopied => '코드를 복사했어요. 학생에게 보내 주세요.';
+
+  @override
+  String get shareCodeHint => '학생은 앱 첫 화면의 [반] → 학생 → 코드로 반 들어가기에서 이 코드를 넣어요.';
+
+  @override
+  String get noStudentsYet => '아직 들어온 학생이 없어요. 위 코드를 학생에게 알려 주세요.';
+
+  @override
+  String studentStats(int shared, int reviewed) {
+    return '공유 $shared · 복습 완료 $reviewed';
+  }
+
+  @override
+  String neglectedCount(int count) {
+    return '오래 방치 $count';
+  }
+
+  @override
+  String get deleteClass => '반 없애기';
+
+  @override
+  String deleteClassConfirm(String name) {
+    return '\"$name\" 반을 없앨까요? 학생들은 반에서 나가고, 코드는 더 이상 쓸 수 없어요.';
+  }
+
+  @override
+  String get removeStudent => '반에서 내보내기';
+
+  @override
+  String removeStudentConfirm(String name) {
+    return '$name 학생을 반에서 내보낼까요?';
+  }
+
+  @override
+  String get filterAll => '전체';
+
+  @override
+  String get filterNotReviewed => '복습 전';
+
+  @override
+  String get filterNeglected => '오래 방치';
+
+  @override
+  String get filterReviewed => '복습 완료';
+
+  @override
+  String get noSharedNotes => '여기에 해당하는 공유 오답이 없어요.';
+
+  @override
+  String get statusNeglected => '오래 방치 (2주 넘게 복습 안 함)';
+
+  @override
+  String similarProgress(int correct, int total) {
+    return '유사문제 $total개 중 $correct개 맞힘';
+  }
+
+  @override
+  String get commentHint => '코멘트 남기기';
+
+  @override
+  String get send => '보내기';
+
+  @override
+  String get deleteComment => '코멘트 지우기';
+
+  @override
+  String get teacherComment => '선생님 코멘트';
+
+  @override
+  String savedOn(String date) {
+    return '$date 저장';
+  }
+
+  @override
+  String get shareWithTeacher => '선생님에게 공유';
+
+  @override
+  String get stopSharing => '선생님 공유 그만하기';
+
+  @override
+  String get sharedDone => '선생님에게 공유했어요.';
+
+  @override
+  String get stopSharingDone => '공유를 그만했어요.';
+
+  @override
+  String get sharedBadge => '선생님 공유 중';
+
+  @override
+  String get markReviewed => '복습 완료로 표시';
+
+  @override
+  String get unmarkReviewed => '복습 완료 취소';
+
+  @override
+  String get markedReviewed => '복습 완료로 표시했어요.';
+
+  @override
+  String get refresh => '새로 고침';
 }

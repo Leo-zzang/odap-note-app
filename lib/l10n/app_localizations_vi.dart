@@ -506,4 +506,208 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get planPremiumLine4 =>
       '3 bài tương tự do AI soạn cho mỗi bài sai (+2 bài dễ nếu lại sai)';
+
+  @override
+  String get classButton => 'Lớp';
+
+  @override
+  String get classNeedsInternet => 'Cần kết nối Internet.';
+
+  @override
+  String get classError => 'Đã xảy ra lỗi. Vui lòng thử lại sau.';
+
+  @override
+  String get classTabStudent => 'Học sinh';
+
+  @override
+  String get classTabTeacher => 'Chế độ giáo viên';
+
+  @override
+  String get joinClassIntro =>
+      'Nhập mã 6 chữ số giáo viên đưa để vào lớp. Giáo viên chỉ xem được những bài bạn chọn chia sẻ.';
+
+  @override
+  String get joinClassButton => 'Vào lớp bằng mã';
+
+  @override
+  String get joinCodeLabel => 'Mã lớp (6 chữ số)';
+
+  @override
+  String get myNameLabel => 'Tên của bạn (giáo viên sẽ thấy)';
+
+  @override
+  String get join => 'Vào lớp';
+
+  @override
+  String joinedClass(String name) {
+    return 'Bạn đã vào lớp \"$name\". Hãy chọn \'Chia sẻ với giáo viên\' trong menu … của bài.';
+  }
+
+  @override
+  String get myClassesTitle => 'Lớp của tôi';
+
+  @override
+  String get noJoinedClass => 'Bạn chưa vào lớp nào.';
+
+  @override
+  String teacherOf(String name) {
+    return 'Giáo viên: $name';
+  }
+
+  @override
+  String get leaveClass => 'Rời lớp';
+
+  @override
+  String leaveClassConfirm(String name) {
+    return 'Rời lớp \"$name\"? Giáo viên lớp này sẽ không còn xem được bài của bạn.';
+  }
+
+  @override
+  String sharedCount(int count) {
+    return 'Đã chia sẻ $count bài với giáo viên';
+  }
+
+  @override
+  String get teacherIntro =>
+      'Tạo lớp để nhận mã 6 chữ số. Đưa mã cho học sinh để xem bài các em chia sẻ, tiến độ ôn tập và để lại nhận xét.';
+
+  @override
+  String get createClass => 'Tạo lớp mới';
+
+  @override
+  String get classNameLabel => 'Tên lớp (vd: Toán lớp 8A)';
+
+  @override
+  String get teacherNameLabel => 'Tên giáo viên (học sinh sẽ thấy)';
+
+  @override
+  String classCreated(String name, String code) {
+    return 'Đã tạo lớp \"$name\". Mã: $code';
+  }
+
+  @override
+  String get myTeacherClasses => 'Lớp tôi dạy';
+
+  @override
+  String get noTeacherClass => 'Bạn chưa tạo lớp nào.';
+
+  @override
+  String studentCount(int count) {
+    return '$count học sinh';
+  }
+
+  @override
+  String classCodeLine(String code) {
+    return 'Mã $code';
+  }
+
+  @override
+  String get classCodeTitle => 'Mã lớp';
+
+  @override
+  String get copyCode => 'Sao chép mã';
+
+  @override
+  String get codeCopied => 'Đã sao chép mã. Hãy gửi cho học sinh.';
+
+  @override
+  String get shareCodeHint =>
+      'Học sinh nhập mã này ở màn hình chính: [Lớp] → Học sinh → Vào lớp bằng mã.';
+
+  @override
+  String get noStudentsYet =>
+      'Chưa có học sinh. Hãy đưa mã ở trên cho học sinh.';
+
+  @override
+  String studentStats(int shared, int reviewed) {
+    return 'Đã chia sẻ $shared · Đã ôn $reviewed';
+  }
+
+  @override
+  String neglectedCount(int count) {
+    return 'Bỏ quên $count';
+  }
+
+  @override
+  String get deleteClass => 'Xóa lớp';
+
+  @override
+  String deleteClassConfirm(String name) {
+    return 'Xóa lớp \"$name\"? Học sinh sẽ bị rời lớp và mã sẽ không dùng được nữa.';
+  }
+
+  @override
+  String get removeStudent => 'Xóa khỏi lớp';
+
+  @override
+  String removeStudentConfirm(String name) {
+    return 'Xóa $name khỏi lớp?';
+  }
+
+  @override
+  String get filterAll => 'Tất cả';
+
+  @override
+  String get filterNotReviewed => 'Chưa ôn';
+
+  @override
+  String get filterNeglected => 'Bỏ quên';
+
+  @override
+  String get filterReviewed => 'Đã ôn';
+
+  @override
+  String get noSharedNotes => 'Không có bài chia sẻ nào ở đây.';
+
+  @override
+  String get statusNeglected => 'Bỏ quên (hơn 2 tuần chưa ôn)';
+
+  @override
+  String similarProgress(int correct, int total) {
+    return 'Bài tương tự: đúng $correct/$total';
+  }
+
+  @override
+  String get commentHint => 'Viết nhận xét';
+
+  @override
+  String get send => 'Gửi';
+
+  @override
+  String get deleteComment => 'Xóa nhận xét';
+
+  @override
+  String get teacherComment => 'Nhận xét của giáo viên';
+
+  @override
+  String savedOn(String date) {
+    return 'Lưu $date';
+  }
+
+  @override
+  String get shareWithTeacher => 'Chia sẻ với giáo viên';
+
+  @override
+  String get stopSharing => 'Ngừng chia sẻ với giáo viên';
+
+  @override
+  String get sharedDone => 'Đã chia sẻ với giáo viên.';
+
+  @override
+  String get stopSharingDone => 'Đã ngừng chia sẻ.';
+
+  @override
+  String get sharedBadge => 'Đang chia sẻ';
+
+  @override
+  String get markReviewed => 'Đánh dấu đã ôn';
+
+  @override
+  String get unmarkReviewed => 'Bỏ đánh dấu đã ôn';
+
+  @override
+  String get markedReviewed => 'Đã đánh dấu đã ôn.';
+
+  @override
+  String get refresh => 'Làm mới';
 }

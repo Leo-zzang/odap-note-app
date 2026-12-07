@@ -513,4 +513,208 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get planPremiumLine4 =>
       '3 soal serupa dari AI untuk tiap soal salah (+2 lebih mudah jika salah lagi)';
+
+  @override
+  String get classButton => 'Kelas';
+
+  @override
+  String get classNeedsInternet => 'Perlu koneksi internet.';
+
+  @override
+  String get classError => 'Terjadi kesalahan. Coba lagi sebentar lagi.';
+
+  @override
+  String get classTabStudent => 'Siswa';
+
+  @override
+  String get classTabTeacher => 'Mode guru';
+
+  @override
+  String get joinClassIntro =>
+      'Masukkan kode 6 angka dari guru untuk bergabung ke kelas. Guru hanya bisa melihat soal yang Anda pilih untuk dibagikan.';
+
+  @override
+  String get joinClassButton => 'Gabung dengan kode';
+
+  @override
+  String get joinCodeLabel => 'Kode kelas (6 angka)';
+
+  @override
+  String get myNameLabel => 'Nama Anda (terlihat oleh guru)';
+
+  @override
+  String get join => 'Gabung';
+
+  @override
+  String joinedClass(String name) {
+    return 'Anda bergabung ke \"$name\". Pilih \'Bagikan ke guru\' di menu … pada soal.';
+  }
+
+  @override
+  String get myClassesTitle => 'Kelas saya';
+
+  @override
+  String get noJoinedClass => 'Anda belum bergabung ke kelas mana pun.';
+
+  @override
+  String teacherOf(String name) {
+    return 'Guru: $name';
+  }
+
+  @override
+  String get leaveClass => 'Keluar kelas';
+
+  @override
+  String leaveClassConfirm(String name) {
+    return 'Keluar dari \"$name\"? Guru kelas ini tidak bisa lagi melihat soal Anda.';
+  }
+
+  @override
+  String sharedCount(int count) {
+    return '$count soal dibagikan ke guru';
+  }
+
+  @override
+  String get teacherIntro =>
+      'Buat kelas untuk mendapat kode 6 angka. Berikan ke siswa untuk melihat soal yang mereka bagikan, progres mengulang, dan memberi komentar.';
+
+  @override
+  String get createClass => 'Buat kelas baru';
+
+  @override
+  String get classNameLabel => 'Nama kelas (mis. Matematika 8A)';
+
+  @override
+  String get teacherNameLabel => 'Nama guru (terlihat oleh siswa)';
+
+  @override
+  String classCreated(String name, String code) {
+    return 'Kelas \"$name\" dibuat. Kode: $code';
+  }
+
+  @override
+  String get myTeacherClasses => 'Kelas yang saya ajar';
+
+  @override
+  String get noTeacherClass => 'Anda belum membuat kelas.';
+
+  @override
+  String studentCount(int count) {
+    return '$count siswa';
+  }
+
+  @override
+  String classCodeLine(String code) {
+    return 'Kode $code';
+  }
+
+  @override
+  String get classCodeTitle => 'Kode kelas';
+
+  @override
+  String get copyCode => 'Salin kode';
+
+  @override
+  String get codeCopied => 'Kode disalin. Kirimkan ke siswa.';
+
+  @override
+  String get shareCodeHint =>
+      'Siswa memasukkan kode ini dari layar utama: [Kelas] → Siswa → Gabung dengan kode.';
+
+  @override
+  String get noStudentsYet => 'Belum ada siswa. Bagikan kode di atas ke siswa.';
+
+  @override
+  String studentStats(int shared, int reviewed) {
+    return 'Dibagikan $shared · Sudah diulang $reviewed';
+  }
+
+  @override
+  String neglectedCount(int count) {
+    return 'Terabaikan $count';
+  }
+
+  @override
+  String get deleteClass => 'Hapus kelas';
+
+  @override
+  String deleteClassConfirm(String name) {
+    return 'Hapus \"$name\"? Siswa akan dikeluarkan dan kode tidak bisa dipakai lagi.';
+  }
+
+  @override
+  String get removeStudent => 'Keluarkan dari kelas';
+
+  @override
+  String removeStudentConfirm(String name) {
+    return 'Keluarkan $name dari kelas?';
+  }
+
+  @override
+  String get filterAll => 'Semua';
+
+  @override
+  String get filterNotReviewed => 'Belum diulang';
+
+  @override
+  String get filterNeglected => 'Terabaikan';
+
+  @override
+  String get filterReviewed => 'Sudah diulang';
+
+  @override
+  String get noSharedNotes => 'Tidak ada soal yang dibagikan di sini.';
+
+  @override
+  String get statusNeglected =>
+      'Terabaikan (lebih dari 2 minggu belum diulang)';
+
+  @override
+  String similarProgress(int correct, int total) {
+    return 'Soal serupa: $correct dari $total benar';
+  }
+
+  @override
+  String get commentHint => 'Tulis komentar';
+
+  @override
+  String get send => 'Kirim';
+
+  @override
+  String get deleteComment => 'Hapus komentar';
+
+  @override
+  String get teacherComment => 'Komentar guru';
+
+  @override
+  String savedOn(String date) {
+    return 'Disimpan $date';
+  }
+
+  @override
+  String get shareWithTeacher => 'Bagikan ke guru';
+
+  @override
+  String get stopSharing => 'Berhenti berbagi ke guru';
+
+  @override
+  String get sharedDone => 'Dibagikan ke guru.';
+
+  @override
+  String get stopSharingDone => 'Berhenti berbagi.';
+
+  @override
+  String get sharedBadge => 'Dibagikan ke guru';
+
+  @override
+  String get markReviewed => 'Tandai sudah diulang';
+
+  @override
+  String get unmarkReviewed => 'Batalkan tanda sudah diulang';
+
+  @override
+  String get markedReviewed => 'Ditandai sudah diulang.';
+
+  @override
+  String get refresh => 'Muat ulang';
 }

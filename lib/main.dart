@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import 'ai_service.dart';
 import 'billing.dart';
 import 'capture_screen.dart';
+import 'class_screen.dart';
+import 'class_service.dart';
 import 'folder_screen.dart';
 import 'gold.dart';
 import 'lang.dart';
@@ -19,6 +21,8 @@ Future<void> main() async {
   await AiService.instance.init();
   // 구독 확인은 기다리지 않아요 (인터넷이 느려도 앱이 바로 켜지게).
   Billing.instance.init();
+  // 들어간 반·선생님 코멘트도 기다리지 않고 뒤에서 받아요.
+  ClassService.instance.init();
   runApp(const OdapNoteApp());
 }
 
@@ -196,6 +200,53 @@ class _HomeScreenState extends State<HomeScreen> {
                             const SizedBox(width: 6),
                             Text(
                               AppLang.code.toUpperCase(),
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 14,
+                                fontWeight: FontWeight.w700,
+                                shadows: textShadow,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              // 언어 버튼 아래 작은 금테 버튼: 반 (학생 참여 / 선생님 모드)
+              Positioned(
+                top: 62,
+                left: 16,
+                child: Semantics(
+                  button: true,
+                  label: context.l10n.classButton,
+                  child: Material(
+                    type: MaterialType.transparency,
+                    child: InkWell(
+                      onTap: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const ClassHubScreen(),
+                        ),
+                      ),
+                      borderRadius: BorderRadius.circular(20),
+                      child: Ink(
+                        height: 40,
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        decoration: goldGlass(20),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(
+                              Icons.groups_outlined,
+                              size: 20,
+                              color: Colors.white,
+                              shadows: textShadow,
+                            ),
+                            const SizedBox(width: 6),
+                            Text(
+                              context.l10n.classButton,
                               style: const TextStyle(
                                 color: Colors.white,
                                 fontSize: 14,

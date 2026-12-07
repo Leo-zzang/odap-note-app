@@ -516,4 +516,208 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get planPremiumLine4 =>
       '3 AI similar problems per mistake (+2 easier if you miss again)';
+
+  @override
+  String get classButton => 'Class';
+
+  @override
+  String get classNeedsInternet => 'This needs an internet connection.';
+
+  @override
+  String get classError => 'Something went wrong. Please try again shortly.';
+
+  @override
+  String get classTabStudent => 'Student';
+
+  @override
+  String get classTabTeacher => 'Teacher mode';
+
+  @override
+  String get joinClassIntro =>
+      'Enter the 6-digit code from your teacher to join their class. Your teacher only sees the problems you choose to share.';
+
+  @override
+  String get joinClassButton => 'Join with a code';
+
+  @override
+  String get joinCodeLabel => 'Class code (6 digits)';
+
+  @override
+  String get myNameLabel => 'Your name (shown to your teacher)';
+
+  @override
+  String get join => 'Join';
+
+  @override
+  String joinedClass(String name) {
+    return 'You joined \"$name\". Use \'Share with teacher\' in a problem\'s … menu.';
+  }
+
+  @override
+  String get myClassesTitle => 'My classes';
+
+  @override
+  String get noJoinedClass => 'You haven\'t joined a class yet.';
+
+  @override
+  String teacherOf(String name) {
+    return 'Teacher: $name';
+  }
+
+  @override
+  String get leaveClass => 'Leave class';
+
+  @override
+  String leaveClassConfirm(String name) {
+    return 'Leave \"$name\"? This class\'s teacher will no longer see your problems.';
+  }
+
+  @override
+  String sharedCount(int count) {
+    return '$count problems shared with your teacher';
+  }
+
+  @override
+  String get teacherIntro =>
+      'Create a class to get a 6-digit code. Give it to your students to see the problems they share, check their review progress, and leave comments.';
+
+  @override
+  String get createClass => 'Create a class';
+
+  @override
+  String get classNameLabel => 'Class name (e.g. Grade 8 Math A)';
+
+  @override
+  String get teacherNameLabel => 'Your name (shown to students)';
+
+  @override
+  String classCreated(String name, String code) {
+    return 'Created \"$name\". Code: $code';
+  }
+
+  @override
+  String get myTeacherClasses => 'Classes I teach';
+
+  @override
+  String get noTeacherClass => 'You haven\'t created a class yet.';
+
+  @override
+  String studentCount(int count) {
+    return '$count students';
+  }
+
+  @override
+  String classCodeLine(String code) {
+    return 'Code $code';
+  }
+
+  @override
+  String get classCodeTitle => 'Class code';
+
+  @override
+  String get copyCode => 'Copy code';
+
+  @override
+  String get codeCopied => 'Code copied. Send it to your students.';
+
+  @override
+  String get shareCodeHint =>
+      'Students enter this code from [Class] → Student → Join with a code on the home screen.';
+
+  @override
+  String get noStudentsYet =>
+      'No students yet. Share the code above with your students.';
+
+  @override
+  String studentStats(int shared, int reviewed) {
+    return 'Shared $shared · Reviewed $reviewed';
+  }
+
+  @override
+  String neglectedCount(int count) {
+    return 'Neglected $count';
+  }
+
+  @override
+  String get deleteClass => 'Delete class';
+
+  @override
+  String deleteClassConfirm(String name) {
+    return 'Delete \"$name\"? Students will be removed and the code will stop working.';
+  }
+
+  @override
+  String get removeStudent => 'Remove from class';
+
+  @override
+  String removeStudentConfirm(String name) {
+    return 'Remove $name from this class?';
+  }
+
+  @override
+  String get filterAll => 'All';
+
+  @override
+  String get filterNotReviewed => 'Not reviewed';
+
+  @override
+  String get filterNeglected => 'Neglected';
+
+  @override
+  String get filterReviewed => 'Reviewed';
+
+  @override
+  String get noSharedNotes => 'No shared problems here.';
+
+  @override
+  String get statusNeglected => 'Neglected (not reviewed for 2+ weeks)';
+
+  @override
+  String similarProgress(int correct, int total) {
+    return 'Similar problems: $correct of $total correct';
+  }
+
+  @override
+  String get commentHint => 'Leave a comment';
+
+  @override
+  String get send => 'Send';
+
+  @override
+  String get deleteComment => 'Delete comment';
+
+  @override
+  String get teacherComment => 'Teacher\'s comment';
+
+  @override
+  String savedOn(String date) {
+    return 'Saved $date';
+  }
+
+  @override
+  String get shareWithTeacher => 'Share with teacher';
+
+  @override
+  String get stopSharing => 'Stop sharing with teacher';
+
+  @override
+  String get sharedDone => 'Shared with your teacher.';
+
+  @override
+  String get stopSharingDone => 'Stopped sharing.';
+
+  @override
+  String get sharedBadge => 'Shared with teacher';
+
+  @override
+  String get markReviewed => 'Mark as reviewed';
+
+  @override
+  String get unmarkReviewed => 'Unmark reviewed';
+
+  @override
+  String get markedReviewed => 'Marked as reviewed.';
+
+  @override
+  String get refresh => 'Refresh';
 }

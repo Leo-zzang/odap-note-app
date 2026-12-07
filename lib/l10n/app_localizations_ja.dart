@@ -496,4 +496,206 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get planPremiumLine4 => '間違えた問題ごとにAI類題3つ（また間違えたらやさしい問題2つ）';
+
+  @override
+  String get classButton => 'クラス';
+
+  @override
+  String get classNeedsInternet => 'インターネット接続が必要です。';
+
+  @override
+  String get classError => '処理できませんでした。しばらくしてからもう一度お試しください。';
+
+  @override
+  String get classTabStudent => '生徒';
+
+  @override
+  String get classTabTeacher => '先生モード';
+
+  @override
+  String get joinClassIntro =>
+      '先生からもらった6桁のコードを入れるとクラスに参加できます。先生が見られるのは、あなたが選んで共有した問題だけです。';
+
+  @override
+  String get joinClassButton => 'コードで参加する';
+
+  @override
+  String get joinCodeLabel => 'クラスコード(6桁の数字)';
+
+  @override
+  String get myNameLabel => '名前(先生に表示されます)';
+
+  @override
+  String get join => '参加';
+
+  @override
+  String joinedClass(String name) {
+    return '「$name」に参加しました。問題の … メニューから「先生に共有」を押してください。';
+  }
+
+  @override
+  String get myClassesTitle => '参加中のクラス';
+
+  @override
+  String get noJoinedClass => 'まだ参加しているクラスはありません。';
+
+  @override
+  String teacherOf(String name) {
+    return '$name 先生';
+  }
+
+  @override
+  String get leaveClass => 'クラスを抜ける';
+
+  @override
+  String leaveClassConfirm(String name) {
+    return '「$name」を抜けますか?このクラスの先生はあなたの問題を見られなくなります。';
+  }
+
+  @override
+  String sharedCount(int count) {
+    return '先生に共有した問題 $count問';
+  }
+
+  @override
+  String get teacherIntro =>
+      'クラスを作ると6桁のコードができます。生徒にコードを伝えると、共有された問題と復習状況を見てコメントできます。';
+
+  @override
+  String get createClass => '新しいクラスを作る';
+
+  @override
+  String get classNameLabel => 'クラス名(例: 中2 数学 Aクラス)';
+
+  @override
+  String get teacherNameLabel => '先生の名前(生徒に表示されます)';
+
+  @override
+  String classCreated(String name, String code) {
+    return '「$name」を作りました。コード: $code';
+  }
+
+  @override
+  String get myTeacherClasses => '作ったクラス';
+
+  @override
+  String get noTeacherClass => 'まだクラスを作っていません。';
+
+  @override
+  String studentCount(int count) {
+    return '生徒 $count人';
+  }
+
+  @override
+  String classCodeLine(String code) {
+    return 'コード $code';
+  }
+
+  @override
+  String get classCodeTitle => 'クラスコード';
+
+  @override
+  String get copyCode => 'コードをコピー';
+
+  @override
+  String get codeCopied => 'コードをコピーしました。生徒に送ってください。';
+
+  @override
+  String get shareCodeHint => '生徒はホーム画面の[クラス] → 生徒 → コードで参加する からこのコードを入れます。';
+
+  @override
+  String get noStudentsYet => 'まだ生徒がいません。上のコードを生徒に伝えてください。';
+
+  @override
+  String studentStats(int shared, int reviewed) {
+    return '共有 $shared · 復習済み $reviewed';
+  }
+
+  @override
+  String neglectedCount(int count) {
+    return '放置 $count';
+  }
+
+  @override
+  String get deleteClass => 'クラスを削除';
+
+  @override
+  String deleteClassConfirm(String name) {
+    return '「$name」を削除しますか?生徒はクラスから外れ、コードは使えなくなります。';
+  }
+
+  @override
+  String get removeStudent => 'クラスから外す';
+
+  @override
+  String removeStudentConfirm(String name) {
+    return '$nameさんをクラスから外しますか?';
+  }
+
+  @override
+  String get filterAll => 'すべて';
+
+  @override
+  String get filterNotReviewed => '未復習';
+
+  @override
+  String get filterNeglected => '放置';
+
+  @override
+  String get filterReviewed => '復習済み';
+
+  @override
+  String get noSharedNotes => '該当する共有問題はありません。';
+
+  @override
+  String get statusNeglected => '放置(2週間以上復習なし)';
+
+  @override
+  String similarProgress(int correct, int total) {
+    return '類題 $total問中 $correct問正解';
+  }
+
+  @override
+  String get commentHint => 'コメントを書く';
+
+  @override
+  String get send => '送信';
+
+  @override
+  String get deleteComment => 'コメントを削除';
+
+  @override
+  String get teacherComment => '先生のコメント';
+
+  @override
+  String savedOn(String date) {
+    return '$date 保存';
+  }
+
+  @override
+  String get shareWithTeacher => '先生に共有';
+
+  @override
+  String get stopSharing => '先生への共有をやめる';
+
+  @override
+  String get sharedDone => '先生に共有しました。';
+
+  @override
+  String get stopSharingDone => '共有をやめました。';
+
+  @override
+  String get sharedBadge => '先生に共有中';
+
+  @override
+  String get markReviewed => '復習済みにする';
+
+  @override
+  String get unmarkReviewed => '復習済みを取り消す';
+
+  @override
+  String get markedReviewed => '復習済みにしました。';
+
+  @override
+  String get refresh => '更新';
 }

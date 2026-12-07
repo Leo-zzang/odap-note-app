@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
 
+import 'class_service.dart';
 import 'lang.dart';
 
 /// 저장된 문제가 바뀔 때마다 숫자가 올라가요. 화면들이 듣고 새로 불러와요.
@@ -51,7 +52,22 @@ class Note {
   /// 유사문제 (기본 3문제 + 또 틀리면 쉬운 문제 2개, 최대 5문제).
   List<SimilarProblem> similar = [];
 
+  /// 선생님에게 공유했는지 (선생님 반에 들어간 학생만 켤 수 있어요).
+  bool sharedWithTeacher = false;
+
+  /// 학생이 직접 "복습 완료"로 표시한 때.
+  DateTime? reviewedAt;
+
   bool get isOrganized => subject != null;
+
+  /// 복습 완료: 직접 표시했거나, 유사문제를 끝까지 풀어 마지막 단계를 모두 맞혔을 때.
+  bool get reviewed {
+    if (reviewedAt != null) return true;
+    if (similar.isEmpty || similar.any((p) => p.correct == null)) return false;
+    final easy = similar.where((p) => p.kind == 'easier').toList();
+    final last = easy.isNotEmpty ? easy : similar;
+    return last.every((p) => p.correct == true);
+  }
 
   /// 정답·해설 결과만 채워요.
   void applyExplain(Map<String, dynamic> d) {
@@ -66,8 +82,17 @@ class Note {
     final other = AppLang.t.levelOther;
     if (t.isEmpty) return other;
     const unknown = [
-      '알 수 없음', '알수없음', '미상', '불명', '모름', 'unknown', '판단 불가',
-      '不明', 'không rõ', 'không xác định', 'tidak diketahui',
+      '알 수 없음',
+      '알수없음',
+      '미상',
+      '불명',
+      '모름',
+      'unknown',
+      '판단 불가',
+      '不明',
+      'không rõ',
+      'không xác định',
+      'tidak diketahui',
     ];
     return unknown.any((u) => t.toLowerCase().contains(u)) ? other : t;
   }
@@ -95,22 +120,27 @@ class Note {
     'answerImagePath': answerImagePath,
     'explainImagePath': explainImagePath,
     'similar': similar.map((p) => p.toJson()).toList(),
+    'sharedWithTeacher': sharedWithTeacher,
+    'reviewedAt': reviewedAt?.toIso8601String(),
   };
 
-  factory Note.fromJson(Map<String, dynamic> json) => Note(
-    id: json['id'] as String,
-    imagePath: json['imagePath'] as String,
-    contextPath: json['contextPath'] as String?,
-    ocrText: json['ocrText'] as String? ?? '',
-    createdAt: DateTime.parse(json['createdAt'] as String),
-  )
-    ..apply(json)
-    ..answerImagePath = json['answerImagePath'] as String?
-    ..explainImagePath = json['explainImagePath'] as String?
-    ..similar = [
-      for (final p in (json['similar'] as List?) ?? const [])
-        SimilarProblem.fromJson(Map<String, dynamic>.from(p as Map)),
-    ];
+  factory Note.fromJson(Map<String, dynamic> json) =>
+      Note(
+          id: json['id'] as String,
+          imagePath: json['imagePath'] as String,
+          contextPath: json['contextPath'] as String?,
+          ocrText: json['ocrText'] as String? ?? '',
+          createdAt: DateTime.parse(json['createdAt'] as String),
+        )
+        ..apply(json)
+        ..answerImagePath = json['answerImagePath'] as String?
+        ..explainImagePath = json['explainImagePath'] as String?
+        ..sharedWithTeacher = json['sharedWithTeacher'] as bool? ?? false
+        ..reviewedAt = DateTime.tryParse(json['reviewedAt'] as String? ?? '')
+        ..similar = [
+          for (final p in (json['similar'] as List?) ?? const [])
+            SimilarProblem.fromJson(Map<String, dynamic>.from(p as Map)),
+        ];
 
   /// 저장된 값이나 AI 결과(같은 이름의 키)를 채워 넣어요.
   void apply(Map<String, dynamic> d) {
@@ -216,7 +246,8 @@ class NoteStore {
 
   /// 직접 만든 빈 폴더를 지워요.
   Future<void> removeFolder(String level, String subject) async {
-    final list = await customFolders()..remove((level, subject));
+    final list = await customFolders()
+      ..remove((level, subject));
     await (await _foldersFile()).writeAsString(
       jsonEncode([
         for (final (l, s) in list) {'level': l, 'subject': s},
@@ -243,6 +274,8 @@ class NoteStore {
     final i = notes.indexWhere((n) => n.id == note.id);
     if (i >= 0) notes[i] = note;
     await _write(notes);
+    // 선생님에게 공유한 문제면 바뀐 내용(해설·복습 상태)을 선생님 쪽에도 맞춰요.
+    if (note.sharedWithTeacher) ClassService.instance.syncLater(note);
   }
 
   /// 정답 또는 해설 사진을 저장해요. [kind]는 'answer' 또는 'explain'.
@@ -268,8 +301,10 @@ class NoteStore {
 
   /// 문제를 지우고 사진 파일도 함께 지워요.
   Future<void> delete(Note note) async {
-    final notes = await load()..removeWhere((n) => n.id == note.id);
+    final notes = await load()
+      ..removeWhere((n) => n.id == note.id);
     await _write(notes);
+    if (note.sharedWithTeacher) ClassService.instance.unshareQuietly(note.id);
     for (final path in [
       note.imagePath,
       note.contextPath,

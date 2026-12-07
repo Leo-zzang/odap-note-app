@@ -306,5 +306,163 @@
   "similarPremiumBody": "틀린 문제마다 AI가 비슷한 문제 3개를 만들어 줘요. 또 틀리면 쉬운 문제 2개를 더 줘요.",
   "similarSeePlans": "요금제 보기",
   "similarNeedsAi": "AI로 정리한 문제만 유사문제를 만들 수 있어요. … 메뉴에서 'AI로 다시 정리하기'를 먼저 눌러 주세요.",
-  "planPremiumLine4": "틀린 문제마다 AI 유사문제 3개 (또 틀리면 쉬운 문제 2개 더)"
+  "planPremiumLine4": "틀린 문제마다 AI 유사문제 3개 (또 틀리면 쉬운 문제 2개 더)",
+  "classButton": "반",
+  "classNeedsInternet": "인터넷에 연결되어야 쓸 수 있어요.",
+  "classError": "처리하지 못했어요. 잠시 후 다시 해 주세요.",
+  "classTabStudent": "학생",
+  "classTabTeacher": "선생님 모드",
+  "joinClassIntro": "선생님께 받은 6자리 코드를 넣으면 반에 들어가요. 들어간 뒤에도 내가 고른 오답만 선생님이 볼 수 있어요.",
+  "joinClassButton": "코드로 반 들어가기",
+  "joinCodeLabel": "반 코드 (6자리 숫자)",
+  "myNameLabel": "내 이름 (선생님에게 보여요)",
+  "join": "들어가기",
+  "joinedClass": "\"{name}\" 반에 들어갔어요. 오답의 … 메뉴에서 '선생님에게 공유'를 눌러 보세요.",
+  "@joinedClass": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "myClassesTitle": "내가 들어간 반",
+  "noJoinedClass": "아직 들어간 반이 없어요.",
+  "teacherOf": "{name} 선생님",
+  "@teacherOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "leaveClass": "반 나가기",
+  "leaveClassConfirm": "\"{name}\" 반에서 나갈까요? 이 반 선생님은 내 오답을 더 이상 볼 수 없어요.",
+  "@leaveClassConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sharedCount": "선생님에게 공유한 문제 {count}개",
+  "@sharedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "teacherIntro": "반을 만들면 6자리 코드가 생겨요. 학생에게 코드를 알려 주면, 학생이 공유한 오답과 복습 현황을 보고 코멘트를 남길 수 있어요.",
+  "createClass": "새 반 만들기",
+  "classNameLabel": "반 이름 (예: 중2 수학 A반)",
+  "teacherNameLabel": "선생님 이름 (학생에게 보여요)",
+  "classCreated": "\"{name}\" 반을 만들었어요. 코드: {code}",
+  "@classCreated": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "myTeacherClasses": "내가 만든 반",
+  "noTeacherClass": "아직 만든 반이 없어요.",
+  "studentCount": "학생 {count}명",
+  "@studentCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "classCodeLine": "코드 {code}",
+  "@classCodeLine": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "classCodeTitle": "반 코드",
+  "copyCode": "코드 복사",
+  "codeCopied": "코드를 복사했어요. 학생에게 보내 주세요.",
+  "shareCodeHint": "학생은 앱 첫 화면의 [반] → 학생 → 코드로 반 들어가기에서 이 코드를 넣어요.",
+  "noStudentsYet": "아직 들어온 학생이 없어요. 위 코드를 학생에게 알려 주세요.",
+  "studentStats": "공유 {shared} · 복습 완료 {reviewed}",
+  "@studentStats": {
+    "placeholders": {
+      "shared": {
+        "type": "int"
+      },
+      "reviewed": {
+        "type": "int"
+      }
+    }
+  },
+  "neglectedCount": "오래 방치 {count}",
+  "@neglectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deleteClass": "반 없애기",
+  "deleteClassConfirm": "\"{name}\" 반을 없앨까요? 학생들은 반에서 나가고, 코드는 더 이상 쓸 수 없어요.",
+  "@deleteClassConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "removeStudent": "반에서 내보내기",
+  "removeStudentConfirm": "{name} 학생을 반에서 내보낼까요?",
+  "@removeStudentConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "filterAll": "전체",
+  "filterNotReviewed": "복습 전",
+  "filterNeglected": "오래 방치",
+  "filterReviewed": "복습 완료",
+  "noSharedNotes": "여기에 해당하는 공유 오답이 없어요.",
+  "statusNeglected": "오래 방치 (2주 넘게 복습 안 함)",
+  "similarProgress": "유사문제 {total}개 중 {correct}개 맞힘",
+  "@similarProgress": {
+    "placeholders": {
+      "correct": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "commentHint": "코멘트 남기기",
+  "send": "보내기",
+  "deleteComment": "코멘트 지우기",
+  "teacherComment": "선생님 코멘트",
+  "savedOn": "{date} 저장",
+  "@savedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "shareWithTeacher": "선생님에게 공유",
+  "stopSharing": "선생님 공유 그만하기",
+  "sharedDone": "선생님에게 공유했어요.",
+  "stopSharingDone": "공유를 그만했어요.",
+  "sharedBadge": "선생님 공유 중",
+  "markReviewed": "복습 완료로 표시",
+  "unmarkReviewed": "복습 완료 취소",
+  "markedReviewed": "복습 완료로 표시했어요.",
+  "refresh": "새로 고침"
 }
