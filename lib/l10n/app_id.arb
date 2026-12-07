@@ -281,5 +281,8 @@
   "payHowPhone": "Tagihan operator (ditambahkan ke tagihan ponsel, jika tersedia)",
   "payHowParent": "Jika akun dikelola orang tua (Family Link), orang tua akan menerima permintaan persetujuan",
   "payHowCancel": "Bisa dibatalkan kapan saja di Google Play",
-  "classServerNotReady": "Server fitur kelas belum siap. Bisa dipakai setelah server diperbarui."
+  "classServerNotReady": "Server fitur kelas belum siap. Bisa dipakai setelah server diperbarui.",
+  "sendWrongAnswer": "Foto soal yang salah dan kirim ke guru",
+  "sendWrongAnswerHint": "Disimpan di folder Anda dan guru kelas bisa melihatnya",
+  "sendToWhichClass": "Kirim ke kelas mana?"
 }

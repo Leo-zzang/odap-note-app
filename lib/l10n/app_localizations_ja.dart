@@ -963,4 +963,13 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get classServerNotReady => 'クラス機能のサーバーがまだ準備できていません。サーバー更新後に使えます。';
+
+  @override
+  String get sendWrongAnswer => '間違えた問題を撮って先生に送る';
+
+  @override
+  String get sendWrongAnswerHint => '自分のフォルダに保存され、クラスの先生も見られます';
+
+  @override
+  String get sendToWhichClass => 'どのクラスの先生に送りますか?';
 }
