@@ -396,6 +396,36 @@ class ClassService {
     ];
   }
 
+  /// 오늘 챙길 학생: 오래 방치한 오답이 있거나 마감 지난 숙제를 안 낸 학생.
+  /// 서버에 아직 이 기능이 없으면 반마다 학생 목록을 받아 "오래 방치"만 봐요.
+  Future<List<CareStudent>> teacherToday(List<ClassInfo> classes) async {
+    try {
+      final r = await call('teacherToday');
+      return [
+        for (final e in (r['students'] as List?) ?? const [])
+          CareStudent.fromJson(Map<String, dynamic>.from(e as Map)),
+      ];
+    } catch (_) {
+      final out = <CareStudent>[];
+      for (final c in classes) {
+        final (_, list) = await students(c.id);
+        for (final s in list.where((s) => s.neglected > 0)) {
+          out.add(
+            CareStudent(
+              classId: c.id,
+              className: c.name,
+              uid: s.uid,
+              name: s.name,
+              neglected: s.neglected,
+            ),
+          );
+        }
+      }
+      out.sort((a, b) => b.neglected - a.neglected);
+      return out;
+    }
+  }
+
   Future<void> deleteClass(String classId) =>
       call('deleteClass', {'classId': classId});
 
@@ -636,9 +666,22 @@ class ChildSummary {
     required this.reviewed,
     required this.neglected,
     required this.thisWeek,
+    this.reviewedThisWeek,
+    this.days = const [],
+    this.hwTotal = 0,
+    this.hwSubmitted = 0,
   });
   final String uid, name;
   final int total, reviewed, neglected, thisWeek;
+
+  /// 이번 주 복습 완료한 오답 수 (서버가 아직 안 보내면 null).
+  final int? reviewedThisWeek;
+
+  /// 최근 7일 하루하루 오답 수 (6일 전 → 오늘). 첫 화면 그래프에 써요.
+  final List<int> days;
+
+  /// 최근 30일 숙제: 낼 숙제 수 / 낸 숙제 수.
+  final int hwTotal, hwSubmitted;
 
   factory ChildSummary.fromJson(Map<String, dynamic> j) => ChildSummary(
     uid: j['uid'] as String,
@@ -647,6 +690,37 @@ class ChildSummary {
     reviewed: (j['reviewed'] as num?)?.toInt() ?? 0,
     neglected: (j['neglected'] as num?)?.toInt() ?? 0,
     thisWeek: (j['thisWeek'] as num?)?.toInt() ?? 0,
+    reviewedThisWeek: (j['reviewedThisWeek'] as num?)?.toInt(),
+    days: [
+      for (final d in (j['days'] as List?) ?? const []) (d as num).toInt(),
+    ],
+    hwTotal: (j['hwTotal'] as num?)?.toInt() ?? 0,
+    hwSubmitted: (j['hwSubmitted'] as num?)?.toInt() ?? 0,
+  );
+}
+
+/// 선생님 첫 화면 "오늘 챙길 학생" 한 명.
+class CareStudent {
+  CareStudent({
+    required this.classId,
+    required this.className,
+    required this.uid,
+    required this.name,
+    this.neglected = 0,
+    this.missing = 0,
+  });
+  final String classId, className, uid, name;
+
+  /// 오래 방치한 오답 수 / 마감 지났는데 안 낸 숙제 수
+  final int neglected, missing;
+
+  factory CareStudent.fromJson(Map<String, dynamic> j) => CareStudent(
+    classId: j['classId'] as String,
+    className: j['className'] as String? ?? '',
+    uid: j['uid'] as String,
+    name: j['name'] as String? ?? '',
+    neglected: (j['neglected'] as num?)?.toInt() ?? 0,
+    missing: (j['missing'] as num?)?.toInt() ?? 0,
   );
 }
 

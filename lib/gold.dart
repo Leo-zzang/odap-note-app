@@ -78,7 +78,12 @@ class GoldIconButton extends StatelessWidget {
             child: Ink(
               decoration: goldGlass(26),
               child: Center(
-                child: Icon(icon, size: 34, color: Colors.white, shadows: _iconShadow),
+                child: Icon(
+                  icon,
+                  size: 34,
+                  color: Colors.white,
+                  shadows: _iconShadow,
+                ),
               ),
             ),
           ),
@@ -120,19 +125,30 @@ class GoldFolderRow extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Row(
                 children: [
-                  Icon(icon, size: 21, color: Colors.white, shadows: _iconShadow),
+                  Icon(
+                    icon,
+                    size: 21,
+                    color: Colors.white,
+                    shadows: _iconShadow,
+                  ),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
                       title,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: white.copyWith(fontSize: 16, fontWeight: FontWeight.w700),
+                      style: white.copyWith(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
                   Text(
                     context.l10n.problemCount(count),
-                    style: white.copyWith(fontSize: 14, fontWeight: FontWeight.w500),
+                    style: white.copyWith(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
                   const SizedBox(width: 6),
                   const Icon(
@@ -203,6 +219,145 @@ class GoldOutlineButton extends StatelessWidget {
               ? EdgeInsets.zero
               : const EdgeInsets.symmetric(vertical: 7, horizontal: 4),
           child: visual,
+        ),
+      ),
+    );
+  }
+}
+
+/// 금테 버튼 (아이콘 + 글자). 첫 화면의 [내 오답 폴더]·[숙제 내기] 같은 버튼.
+class GoldLabelButton extends StatelessWidget {
+  const GoldLabelButton({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: label,
+      excludeSemantics: true,
+      child: SizedBox(
+        height: 60,
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(22),
+            splashColor: gold.withValues(alpha: 0.25),
+            child: Ink(
+              decoration: goldGlass(22),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(
+                    icon,
+                    size: 26,
+                    color: Colors.white,
+                    shadows: _iconShadow,
+                  ),
+                  const SizedBox(width: 10),
+                  Flexible(
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 17,
+                        fontWeight: FontWeight.w800,
+                        shadows: textShadow,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// 첫 화면 한가운데의 큰 동그란 금테 버튼 (아이콘 + 글자). 학생 [오답 찍기].
+class GoldBigButton extends StatelessWidget {
+  const GoldBigButton({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    this.size = 168,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: label,
+      excludeSemantics: true,
+      child: SizedBox.square(
+        dimension: size,
+        child: Material(
+          type: MaterialType.transparency,
+          shape: const CircleBorder(),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onTap,
+            customBorder: const CircleBorder(),
+            splashColor: gold.withValues(alpha: 0.3),
+            child: Ink(
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: const Color(0x1AFFFFFF),
+                border: Border.all(color: gold, width: 2),
+                boxShadow: const [
+                  BoxShadow(
+                    color: Color(0x3308283C),
+                    blurRadius: 16,
+                    offset: Offset(0, 6),
+                  ),
+                ],
+                gradient: const RadialGradient(
+                  colors: [Color(0x33FFF0BE), Color(0x0AFFFFFF)],
+                ),
+              ),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(
+                    icon,
+                    size: size * 0.32,
+                    color: Colors.white,
+                    shadows: _iconShadow,
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    label,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 20,
+                      fontWeight: FontWeight.w800,
+                      shadows: textShadow,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
         ),
       ),
     );

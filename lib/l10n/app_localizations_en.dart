@@ -1009,4 +1009,62 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sendToWhichClass => 'Send to which class?';
+
+  @override
+  String get homeSnap => 'Snap a mistake';
+
+  @override
+  String get homeReviewToday => 'To review today';
+
+  @override
+  String get homeReviewEmpty => 'Nothing to review. Nice work!';
+
+  @override
+  String get homeHomeworkDue => 'Homework due';
+
+  @override
+  String get homeHomeworkNone => 'No homework to hand in.';
+
+  @override
+  String get homeDueToday => 'Due today';
+
+  @override
+  String homeDueIn(int count) {
+    return 'D-$count';
+  }
+
+  @override
+  String get homeCareToday => 'Students to check on';
+
+  @override
+  String get homeCareNone => 'Everyone is on track today.';
+
+  @override
+  String homeCareMissing(int count) {
+    return 'Missing homework $count';
+  }
+
+  @override
+  String get homeNoClasses => 'No classes yet. Tap [Create a class] to start.';
+
+  @override
+  String get homePickClass => 'Which class?';
+
+  @override
+  String get homeWeekWrong => 'Mistakes this week';
+
+  @override
+  String get homeWeekReviewed => 'Reviewed this week';
+
+  @override
+  String get homeHwRate => 'Homework handed in';
+
+  @override
+  String get homeLast7Days => 'Mistakes, last 7 days';
+
+  @override
+  String get homeToday => 'Today';
+
+  @override
+  String get homeSeeAll => 'See details';
 }

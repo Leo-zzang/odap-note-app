@@ -998,4 +998,62 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get sendToWhichClass => 'Gửi cho lớp nào?';
+
+  @override
+  String get homeSnap => 'Chụp câu sai';
+
+  @override
+  String get homeReviewToday => 'Ôn tập hôm nay';
+
+  @override
+  String get homeReviewEmpty => 'Không có câu nào cần ôn. Làm tốt lắm!';
+
+  @override
+  String get homeHomeworkDue => 'Hạn nộp bài tập';
+
+  @override
+  String get homeHomeworkNone => 'Không có bài tập cần nộp.';
+
+  @override
+  String get homeDueToday => 'Hạn hôm nay';
+
+  @override
+  String homeDueIn(int count) {
+    return 'Còn $count ngày';
+  }
+
+  @override
+  String get homeCareToday => 'Học sinh cần quan tâm';
+
+  @override
+  String get homeCareNone => 'Hôm nay mọi học sinh đều ổn.';
+
+  @override
+  String homeCareMissing(int count) {
+    return 'Chưa nộp bài $count';
+  }
+
+  @override
+  String get homeNoClasses => 'Chưa có lớp nào. Nhấn [Tạo lớp mới] để bắt đầu.';
+
+  @override
+  String get homePickClass => 'Giao cho lớp nào?';
+
+  @override
+  String get homeWeekWrong => 'Câu sai tuần này';
+
+  @override
+  String get homeWeekReviewed => 'Đã ôn tuần này';
+
+  @override
+  String get homeHwRate => 'Tỉ lệ nộp bài';
+
+  @override
+  String get homeLast7Days => 'Câu sai 7 ngày qua';
+
+  @override
+  String get homeToday => 'Hôm nay';
+
+  @override
+  String get homeSeeAll => 'Xem chi tiết';
 }

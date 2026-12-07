@@ -15,6 +15,7 @@ import 'plan.dart';
 import 'plan_sheet.dart';
 import 'silent_camera_screen.dart';
 
+part 'home_cards.dart';
 part 'homework_screen.dart';
 part 'parent_screen.dart';
 

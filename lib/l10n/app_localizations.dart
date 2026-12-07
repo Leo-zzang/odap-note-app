@@ -1810,6 +1810,114 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'어느 반 선생님께 보낼까요?'**
   String get sendToWhichClass;
+
+  /// No description provided for @homeSnap.
+  ///
+  /// In ko, this message translates to:
+  /// **'오답 찍기'**
+  String get homeSnap;
+
+  /// No description provided for @homeReviewToday.
+  ///
+  /// In ko, this message translates to:
+  /// **'오늘 복습할 문제'**
+  String get homeReviewToday;
+
+  /// No description provided for @homeReviewEmpty.
+  ///
+  /// In ko, this message translates to:
+  /// **'복습할 문제가 없어요. 잘하고 있어요!'**
+  String get homeReviewEmpty;
+
+  /// No description provided for @homeHomeworkDue.
+  ///
+  /// In ko, this message translates to:
+  /// **'숙제 마감'**
+  String get homeHomeworkDue;
+
+  /// No description provided for @homeHomeworkNone.
+  ///
+  /// In ko, this message translates to:
+  /// **'낼 숙제가 없어요.'**
+  String get homeHomeworkNone;
+
+  /// No description provided for @homeDueToday.
+  ///
+  /// In ko, this message translates to:
+  /// **'오늘 마감'**
+  String get homeDueToday;
+
+  /// No description provided for @homeDueIn.
+  ///
+  /// In ko, this message translates to:
+  /// **'D-{count}'**
+  String homeDueIn(int count);
+
+  /// No description provided for @homeCareToday.
+  ///
+  /// In ko, this message translates to:
+  /// **'오늘 챙길 학생'**
+  String get homeCareToday;
+
+  /// No description provided for @homeCareNone.
+  ///
+  /// In ko, this message translates to:
+  /// **'오늘은 챙길 학생이 없어요.'**
+  String get homeCareNone;
+
+  /// No description provided for @homeCareMissing.
+  ///
+  /// In ko, this message translates to:
+  /// **'숙제 안 냄 {count}'**
+  String homeCareMissing(int count);
+
+  /// No description provided for @homeNoClasses.
+  ///
+  /// In ko, this message translates to:
+  /// **'아직 만든 반이 없어요. [새 반 만들기]를 눌러 시작해요.'**
+  String get homeNoClasses;
+
+  /// No description provided for @homePickClass.
+  ///
+  /// In ko, this message translates to:
+  /// **'어느 반에 낼까요?'**
+  String get homePickClass;
+
+  /// No description provided for @homeWeekWrong.
+  ///
+  /// In ko, this message translates to:
+  /// **'이번 주 오답'**
+  String get homeWeekWrong;
+
+  /// No description provided for @homeWeekReviewed.
+  ///
+  /// In ko, this message translates to:
+  /// **'이번 주 복습'**
+  String get homeWeekReviewed;
+
+  /// No description provided for @homeHwRate.
+  ///
+  /// In ko, this message translates to:
+  /// **'숙제 제출률'**
+  String get homeHwRate;
+
+  /// No description provided for @homeLast7Days.
+  ///
+  /// In ko, this message translates to:
+  /// **'최근 7일 오답'**
+  String get homeLast7Days;
+
+  /// No description provided for @homeToday.
+  ///
+  /// In ko, this message translates to:
+  /// **'오늘'**
+  String get homeToday;
+
+  /// No description provided for @homeSeeAll.
+  ///
+  /// In ko, this message translates to:
+  /// **'자세히 보기'**
+  String get homeSeeAll;
 }
 
 class _AppLocalizationsDelegate

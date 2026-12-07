@@ -638,16 +638,103 @@ async function myChildren(uid: string) {
       let reviewed = 0;
       let neglected = 0;
       let thisWeek = 0;
+      let reviewedThisWeek = 0;
+      // 첫 화면 그래프: 최근 7일 하루하루 오답 수 (6일 전 → 오늘)
+      const days = [0, 0, 0, 0, 0, 0, 0];
+      const today = startOfDay(Date.now());
       for (const n of notes.docs) {
         const s = status(n.data());
         if (s.reviewed) reviewed++;
         if (s.neglected) neglected++;
-        if (Number(n.get("createdAt") ?? 0) > weekAgo) thisWeek++;
+        const created = Number(n.get("createdAt") ?? 0);
+        if (created > weekAgo) thisWeek++;
+        if (s.reviewed && Number(n.get("reviewedAt") ?? 0) > weekAgo) reviewedThisWeek++;
+        const ago = Math.floor((today - startOfDay(created)) / 86400_000);
+        if (created > 0 && ago >= 0 && ago < 7) days[6 - ago]++;
       }
-      return { uid: cid, name, total: notes.size, reviewed, neglected, thisWeek };
+      const hw = await homeworkRate(cid);
+      return { uid: cid, name, total: notes.size, reviewed, neglected, thisWeek, reviewedThisWeek, days, ...hw };
     }),
   );
   return { children: list.filter((c) => c !== null) };
+}
+
+/** 한국 시간 기준 그날 0시 (ms). */
+function startOfDay(at: number): number {
+  const kst = 9 * 3600_000;
+  return Math.floor((at + kst) / 86400_000) * 86400_000 - kst;
+}
+
+/** 학생의 최근 30일 숙제 중 몇 개를 냈는지 (마감이 지났거나 이미 낸 숙제만 셈). */
+async function homeworkRate(studentUid: string): Promise<{ hwTotal: number; hwSubmitted: number }> {
+  const since = Date.now() - 30 * 86400_000;
+  const classes = await myClassList(studentUid);
+  let hwTotal = 0;
+  let hwSubmitted = 0;
+  await Promise.all(
+    classes.map(async (c) => {
+      const hw = await db().collection(`classes/${c.id}/homework`).get();
+      await Promise.all(
+        hw.docs.map(async (d) => {
+          const created = ms(d.get("createdAt")) ?? 0;
+          if (created < since) return;
+          const due = d.get("dueAt") as number | null;
+          const sub = await d.ref.collection("subs").doc(studentUid).get();
+          if (sub.exists) {
+            hwTotal++;
+            hwSubmitted++;
+          } else if (due != null && due < Date.now()) {
+            hwTotal++;
+          }
+        }),
+      );
+    }),
+  );
+  return { hwTotal, hwSubmitted };
+}
+
+/** 선생님 첫 화면 "오늘 챙길 학생": 오래 방치한 오답이 있거나, 마감 지난 숙제(최근 14일)를 안 낸 학생. */
+async function teacherToday(uid: string) {
+  const classes = await db().collection("classes").where("teacherUid", "==", uid).get();
+  const since = Date.now() - 14 * 86400_000;
+  const out = (
+    await Promise.all(
+      classes.docs.map(async (c) => {
+        const [members, hw] = await Promise.all([
+          db().collection(`classes/${c.id}/members`).get(),
+          db().collection(`classes/${c.id}/homework`).get(),
+        ]);
+        const overdue = hw.docs.filter((d) => {
+          const due = d.get("dueAt") as number | null;
+          return due != null && due < Date.now() && due > since;
+        });
+        const subs = await Promise.all(overdue.map((d) => d.ref.collection("subs").get()));
+        const submitted = subs.map((s) => new Set(s.docs.map((x) => x.id)));
+        return Promise.all(
+          members.docs.map(async (m) => {
+            const notes = await db().collection("shared").where("studentUid", "==", m.id).get();
+            let neglected = 0;
+            for (const n of notes.docs) {
+              if (teacherSees(c.get("subject"), n) && status(n.data()).neglected) neglected++;
+            }
+            const missing = submitted.filter((set) => !set.has(m.id)).length;
+            return {
+              classId: c.id,
+              className: String(c.get("name") ?? ""),
+              uid: m.id,
+              name: String(m.get("name") ?? ""),
+              neglected,
+              missing,
+            };
+          }),
+        );
+      }),
+    )
+  )
+    .flat()
+    .filter((s) => s.neglected > 0 || s.missing > 0);
+  out.sort((a, b) => b.missing * 3 + b.neglected - (a.missing * 3 + a.neglected));
+  return { students: out.slice(0, 30) };
 }
 
 async function childNotes(uid: string, data: Record<string, unknown>, lang: Lang) {
@@ -886,6 +973,7 @@ const ACTIONS: Record<string, Handler> = {
   unlinkParents: (uid) => unlinkParents(uid),
   linkChild,
   myChildren: (uid) => myChildren(uid),
+  teacherToday: (uid) => teacherToday(uid),
   childNotes,
   childNoteImage,
   unlinkChild,
