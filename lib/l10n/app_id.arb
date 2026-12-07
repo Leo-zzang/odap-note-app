@@ -269,5 +269,16 @@
   "hwResubmit": "Foto ulang dan kumpulkan lagi",
   "hwAddPhoto": "Tambah foto",
   "hwSend": "Kumpulkan",
-  "hwSubmittedDone": "PR dikumpulkan."
+  "hwSubmittedDone": "PR dikumpulkan.",
+  "payIntroTitle": "Gratis dan Premium",
+  "payIntroFree": "Gratis",
+  "payIntroFreeClass": "Gabung kelas guru, bagikan kesalahan, kumpulkan PR",
+  "payIntroPremium": "Premium ({monthly}/bulan · {yearly}/tahun)",
+  "payIntroTeacherParent": "Mode guru (kelas, PR) dan fitur orang tua (catatan anak)",
+  "payHowTitle": "Cara bayar (Google Play)",
+  "payHowCard": "Kartu yang tersimpan di Google Play",
+  "payHowGiftCard": "Kartu hadiah Google Play (dijual di toko)",
+  "payHowPhone": "Tagihan operator (ditambahkan ke tagihan ponsel, jika tersedia)",
+  "payHowParent": "Jika akun dikelola orang tua (Family Link), orang tua akan menerima permintaan persetujuan",
+  "payHowCancel": "Bisa dibatalkan kapan saja di Google Play"
 }

@@ -269,5 +269,16 @@
   "hwResubmit": "Chụp lại và nộp lại",
   "hwAddPhoto": "Thêm ảnh",
   "hwSend": "Nộp",
-  "hwSubmittedDone": "Đã nộp bài tập."
+  "hwSubmittedDone": "Đã nộp bài tập.",
+  "payIntroTitle": "Miễn phí và Premium",
+  "payIntroFree": "Miễn phí",
+  "payIntroFreeClass": "Vào lớp, chia sẻ bài sai, nộp bài tập",
+  "payIntroPremium": "Premium ({monthly}/tháng · {yearly}/năm)",
+  "payIntroTeacherParent": "Chế độ giáo viên (lớp, bài tập), tính năng phụ huynh (xem bài sai của con)",
+  "payHowTitle": "Cách thanh toán (Google Play)",
+  "payHowCard": "Thẻ đã lưu trong Google Play",
+  "payHowGiftCard": "Thẻ quà tặng Google Play (bán ở cửa hàng)",
+  "payHowPhone": "Thanh toán qua nhà mạng (cộng vào cước điện thoại, nếu có)",
+  "payHowParent": "Nếu tài khoản do phụ huynh quản lý (Family Link), phụ huynh sẽ nhận yêu cầu duyệt khi mua",
+  "payHowCancel": "Có thể hủy bất cứ lúc nào trong Google Play"
 }

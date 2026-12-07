@@ -1720,6 +1720,72 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'숙제를 제출했어요.'**
   String get hwSubmittedDone;
+
+  /// No description provided for @payIntroTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'무료와 프리미엄'**
+  String get payIntroTitle;
+
+  /// No description provided for @payIntroFree.
+  ///
+  /// In ko, this message translates to:
+  /// **'무료로 할 수 있어요'**
+  String get payIntroFree;
+
+  /// No description provided for @payIntroFreeClass.
+  ///
+  /// In ko, this message translates to:
+  /// **'선생님 반에 들어가 오답 공유·숙제 제출'**
+  String get payIntroFreeClass;
+
+  /// No description provided for @payIntroPremium.
+  ///
+  /// In ko, this message translates to:
+  /// **'프리미엄 (월 {monthly} · 연 {yearly})'**
+  String payIntroPremium(String monthly, String yearly);
+
+  /// No description provided for @payIntroTeacherParent.
+  ///
+  /// In ko, this message translates to:
+  /// **'선생님 모드(반·숙제), 학부모 기능(자녀 오답 보기)'**
+  String get payIntroTeacherParent;
+
+  /// No description provided for @payHowTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'결제 방법 (구글 플레이)'**
+  String get payHowTitle;
+
+  /// No description provided for @payHowCard.
+  ///
+  /// In ko, this message translates to:
+  /// **'구글 플레이에 등록한 카드'**
+  String get payHowCard;
+
+  /// No description provided for @payHowGiftCard.
+  ///
+  /// In ko, this message translates to:
+  /// **'구글 플레이 기프트카드 (편의점에서 살 수 있어요)'**
+  String get payHowGiftCard;
+
+  /// No description provided for @payHowPhone.
+  ///
+  /// In ko, this message translates to:
+  /// **'휴대폰 소액결제 (통신사 요금에 합산)'**
+  String get payHowPhone;
+
+  /// No description provided for @payHowParent.
+  ///
+  /// In ko, this message translates to:
+  /// **'부모님이 관리하는 계정(패밀리 링크)이면 결제할 때 부모님께 승인 요청이 가요'**
+  String get payHowParent;
+
+  /// No description provided for @payHowCancel.
+  ///
+  /// In ko, this message translates to:
+  /// **'구독은 구글 플레이에서 언제든 해지할 수 있어요'**
+  String get payHowCancel;
 }
 
 class _AppLocalizationsDelegate

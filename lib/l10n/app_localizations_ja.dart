@@ -925,4 +925,39 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get hwSubmittedDone => '宿題を提出しました。';
+
+  @override
+  String get payIntroTitle => '無料とプレミアム';
+
+  @override
+  String get payIntroFree => '無料でできること';
+
+  @override
+  String get payIntroFreeClass => '先生のクラスに参加して問題共有・宿題提出';
+
+  @override
+  String payIntroPremium(String monthly, String yearly) {
+    return 'プレミアム(月 $monthly・年 $yearly)';
+  }
+
+  @override
+  String get payIntroTeacherParent => '先生モード(クラス・宿題)、保護者機能(子どもの間違いを見る)';
+
+  @override
+  String get payHowTitle => '支払い方法(Google Play)';
+
+  @override
+  String get payHowCard => 'Google Playに登録したカード';
+
+  @override
+  String get payHowGiftCard => 'Google Playギフトカード(コンビニで買えます)';
+
+  @override
+  String get payHowPhone => 'キャリア決済(携帯料金と合算、対応地域のみ)';
+
+  @override
+  String get payHowParent => '保護者が管理するアカウント(ファミリーリンク)なら、購入時に保護者へ承認リクエストが届きます';
+
+  @override
+  String get payHowCancel => '定期購入はGoogle Playでいつでも解約できます';
 }

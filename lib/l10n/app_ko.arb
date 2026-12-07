@@ -627,5 +627,26 @@
   "hwResubmit": "다시 찍어 제출하기",
   "hwAddPhoto": "사진 더 찍기",
   "hwSend": "제출하기",
-  "hwSubmittedDone": "숙제를 제출했어요."
+  "hwSubmittedDone": "숙제를 제출했어요.",
+  "payIntroTitle": "무료와 프리미엄",
+  "payIntroFree": "무료로 할 수 있어요",
+  "payIntroFreeClass": "선생님 반에 들어가 오답 공유·숙제 제출",
+  "payIntroPremium": "프리미엄 (월 {monthly} · 연 {yearly})",
+  "@payIntroPremium": {
+    "placeholders": {
+      "monthly": {
+        "type": "String"
+      },
+      "yearly": {
+        "type": "String"
+      }
+    }
+  },
+  "payIntroTeacherParent": "선생님 모드(반·숙제), 학부모 기능(자녀 오답 보기)",
+  "payHowTitle": "결제 방법 (구글 플레이)",
+  "payHowCard": "구글 플레이에 등록한 카드",
+  "payHowGiftCard": "구글 플레이 기프트카드 (편의점에서 살 수 있어요)",
+  "payHowPhone": "휴대폰 소액결제 (통신사 요금에 합산)",
+  "payHowParent": "부모님이 관리하는 계정(패밀리 링크)이면 결제할 때 부모님께 승인 요청이 가요",
+  "payHowCancel": "구독은 구글 플레이에서 언제든 해지할 수 있어요"
 }

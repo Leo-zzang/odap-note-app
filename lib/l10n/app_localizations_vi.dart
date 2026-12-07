@@ -946,4 +946,42 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get hwSubmittedDone => 'Đã nộp bài tập.';
+
+  @override
+  String get payIntroTitle => 'Miễn phí và Premium';
+
+  @override
+  String get payIntroFree => 'Miễn phí';
+
+  @override
+  String get payIntroFreeClass => 'Vào lớp, chia sẻ bài sai, nộp bài tập';
+
+  @override
+  String payIntroPremium(String monthly, String yearly) {
+    return 'Premium ($monthly/tháng · $yearly/năm)';
+  }
+
+  @override
+  String get payIntroTeacherParent =>
+      'Chế độ giáo viên (lớp, bài tập), tính năng phụ huynh (xem bài sai của con)';
+
+  @override
+  String get payHowTitle => 'Cách thanh toán (Google Play)';
+
+  @override
+  String get payHowCard => 'Thẻ đã lưu trong Google Play';
+
+  @override
+  String get payHowGiftCard => 'Thẻ quà tặng Google Play (bán ở cửa hàng)';
+
+  @override
+  String get payHowPhone =>
+      'Thanh toán qua nhà mạng (cộng vào cước điện thoại, nếu có)';
+
+  @override
+  String get payHowParent =>
+      'Nếu tài khoản do phụ huynh quản lý (Family Link), phụ huynh sẽ nhận yêu cầu duyệt khi mua';
+
+  @override
+  String get payHowCancel => 'Có thể hủy bất cứ lúc nào trong Google Play';
 }

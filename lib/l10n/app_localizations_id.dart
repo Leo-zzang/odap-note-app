@@ -954,4 +954,43 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get hwSubmittedDone => 'PR dikumpulkan.';
+
+  @override
+  String get payIntroTitle => 'Gratis dan Premium';
+
+  @override
+  String get payIntroFree => 'Gratis';
+
+  @override
+  String get payIntroFreeClass =>
+      'Gabung kelas guru, bagikan kesalahan, kumpulkan PR';
+
+  @override
+  String payIntroPremium(String monthly, String yearly) {
+    return 'Premium ($monthly/bulan · $yearly/tahun)';
+  }
+
+  @override
+  String get payIntroTeacherParent =>
+      'Mode guru (kelas, PR) dan fitur orang tua (catatan anak)';
+
+  @override
+  String get payHowTitle => 'Cara bayar (Google Play)';
+
+  @override
+  String get payHowCard => 'Kartu yang tersimpan di Google Play';
+
+  @override
+  String get payHowGiftCard => 'Kartu hadiah Google Play (dijual di toko)';
+
+  @override
+  String get payHowPhone =>
+      'Tagihan operator (ditambahkan ke tagihan ponsel, jika tersedia)';
+
+  @override
+  String get payHowParent =>
+      'Jika akun dikelola orang tua (Family Link), orang tua akan menerima permintaan persetujuan';
+
+  @override
+  String get payHowCancel => 'Bisa dibatalkan kapan saja di Google Play';
 }

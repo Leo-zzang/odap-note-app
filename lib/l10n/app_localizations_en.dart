@@ -956,4 +956,43 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get hwSubmittedDone => 'Homework submitted.';
+
+  @override
+  String get payIntroTitle => 'Free and Premium';
+
+  @override
+  String get payIntroFree => 'Free';
+
+  @override
+  String get payIntroFreeClass =>
+      'Join your teacher\'s class, share mistakes, hand in homework';
+
+  @override
+  String payIntroPremium(String monthly, String yearly) {
+    return 'Premium ($monthly/month · $yearly/year)';
+  }
+
+  @override
+  String get payIntroTeacherParent =>
+      'Teacher mode (classes, homework) and parent features (child\'s notes)';
+
+  @override
+  String get payHowTitle => 'How to pay (Google Play)';
+
+  @override
+  String get payHowCard => 'A card saved in Google Play';
+
+  @override
+  String get payHowGiftCard => 'Google Play gift card (sold in stores)';
+
+  @override
+  String get payHowPhone =>
+      'Carrier billing (added to your phone bill, where available)';
+
+  @override
+  String get payHowParent =>
+      'If your account is managed by a parent (Family Link), they get a request to approve the purchase';
+
+  @override
+  String get payHowCancel => 'Cancel anytime in Google Play';
 }

@@ -269,5 +269,16 @@
   "hwResubmit": "Retake and resubmit",
   "hwAddPhoto": "Add a photo",
   "hwSend": "Submit",
-  "hwSubmittedDone": "Homework submitted."
+  "hwSubmittedDone": "Homework submitted.",
+  "payIntroTitle": "Free and Premium",
+  "payIntroFree": "Free",
+  "payIntroFreeClass": "Join your teacher's class, share mistakes, hand in homework",
+  "payIntroPremium": "Premium ({monthly}/month · {yearly}/year)",
+  "payIntroTeacherParent": "Teacher mode (classes, homework) and parent features (child's notes)",
+  "payHowTitle": "How to pay (Google Play)",
+  "payHowCard": "A card saved in Google Play",
+  "payHowGiftCard": "Google Play gift card (sold in stores)",
+  "payHowPhone": "Carrier billing (added to your phone bill, where available)",
+  "payHowParent": "If your account is managed by a parent (Family Link), they get a request to approve the purchase",
+  "payHowCancel": "Cancel anytime in Google Play"
 }

@@ -6,6 +6,8 @@ import 'package:path_provider/path_provider.dart';
 
 import 'gold.dart';
 import 'lang.dart';
+import 'plan.dart';
+import 'plan_sheet.dart';
 
 /// 앱을 쓰는 사람: 학생 / 선생님 / 학부모. 처음 열 때 한 번 고르고, 언어 메뉴에서 바꿀 수 있어요.
 /// 학생: 오답 찍기 + 코드로 반 참여 + 숙제 제출 + 부모님 연결 코드
@@ -23,6 +25,9 @@ class AppRole {
 
   static bool get isStudent => role.value == student;
 
+  /// 처음 역할을 고른 뒤 결제 안내를 봤는지 (한 번만 보여요).
+  static final payIntroSeen = ValueNotifier<bool>(false);
+
   static Future<File> _file() async {
     final dir = await getApplicationDocumentsDirectory();
     return File('${dir.path}/role.json');
@@ -35,13 +40,26 @@ class AppRole {
       final m = jsonDecode(await f.readAsString()) as Map<String, dynamic>;
       final r = m['role'];
       if (r == student || r == teacher || r == parent) role.value = r as String;
+      // 이전 버전에서 이미 역할을 고른 사람은 안내를 다시 보지 않아요.
+      payIntroSeen.value = m['payIntroSeen'] as bool? ?? role.value != null;
     } catch (_) {}
   }
 
   static Future<void> set(String? r) async {
     role.value = r;
+    await _save();
+  }
+
+  static Future<void> markPayIntroSeen() async {
+    payIntroSeen.value = true;
+    await _save();
+  }
+
+  static Future<void> _save() async {
     try {
-      await (await _file()).writeAsString(jsonEncode({'role': r}));
+      await (await _file()).writeAsString(
+        jsonEncode({'role': role.value, 'payIntroSeen': payIntroSeen.value}),
+      );
     } catch (_) {}
   }
 
@@ -190,4 +208,158 @@ class _RoleButton extends StatelessWidget {
       ),
     ),
   );
+}
+
+/// 역할을 고른 다음 한 번 보여 주는 결제 안내 (한 화면, [나중에]로 건너뛰기).
+class PaymentIntroScreen extends StatelessWidget {
+  const PaymentIntroScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.l10n;
+    final student = AppRole.isStudent;
+    const head = TextStyle(
+      color: Colors.white,
+      fontSize: 16,
+      fontWeight: FontWeight.w900,
+      shadows: textShadow,
+    );
+    Widget line(String text) => Padding(
+      padding: const EdgeInsets.only(top: 5),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            '·  ',
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 15,
+              shadows: textShadow,
+            ),
+          ),
+          Expanded(
+            child: Text(
+              text,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 15,
+                height: 1.45,
+                shadows: textShadow,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+    Widget box(List<Widget> children) => Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.fromLTRB(18, 14, 18, 16),
+      decoration: goldGlass(20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: children,
+      ),
+    );
+    return Scaffold(
+      body: OceanBackground(
+        child: SafeArea(
+          child: Column(
+            children: [
+              Expanded(
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(22, 28, 22, 12),
+                  children: [
+                    Text(
+                      t.payIntroTitle,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 24,
+                        fontWeight: FontWeight.w900,
+                        shadows: textShadow,
+                      ),
+                    ),
+                    const SizedBox(height: 18),
+                    if (student)
+                      box([
+                        Text(t.payIntroFree, style: head),
+                        line(t.planFreeLimitLine(Plan.freeDailyLimit)),
+                        line(t.planFreeLine2),
+                        line(t.payIntroFreeClass),
+                      ]),
+                    box([
+                      Text(
+                        t.payIntroPremium(
+                          t.priceMonthlyDefault,
+                          t.priceYearlyDefault,
+                        ),
+                        style: head,
+                      ),
+                      if (student) ...[
+                        line(t.planPremiumLine1),
+                        line(t.planPremiumLine3),
+                        line(t.planPremiumLine4),
+                      ],
+                      line(t.payIntroTeacherParent),
+                    ]),
+                    box([
+                      Text(t.payHowTitle, style: head),
+                      line(t.payHowCard),
+                      line(t.payHowGiftCard),
+                      line(t.payHowPhone),
+                      if (student) line(t.payHowParent),
+                      line(t.payHowCancel),
+                    ]),
+                  ],
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(22, 4, 22, 24),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: TextButton(
+                        onPressed: AppRole.markPayIntroSeen,
+                        child: Text(
+                          t.later,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w700,
+                            shadows: textShadow,
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: FilledButton(
+                        style: FilledButton.styleFrom(
+                          backgroundColor: gold,
+                          foregroundColor: const Color(0xFF1A1F26),
+                          minimumSize: const Size.fromHeight(50),
+                        ),
+                        onPressed: () async {
+                          await showPlanSheet(context);
+                          await AppRole.markPayIntroSeen();
+                        },
+                        child: Text(
+                          t.similarSeePlans,
+                          style: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }

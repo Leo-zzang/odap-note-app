@@ -48,11 +48,15 @@ class OdapNoteApp extends StatelessWidget {
           scaffoldBackgroundColor: Colors.white,
         ),
         // 처음 열면 학생 / 선생님 / 학부모를 골라요.
-        home: ValueListenableBuilder<String?>(
-          valueListenable: AppRole.role,
-          builder: (context, role, _) => role == null
-              ? const RoleScreen()
-              : HomeScreen(key: ValueKey(role)),
+        // 역할을 고른 다음에는 결제 안내를 한 번 보여 줘요 ([나중에]로 건너뛰기).
+        home: ListenableBuilder(
+          listenable: Listenable.merge([AppRole.role, AppRole.payIntroSeen]),
+          builder: (context, _) {
+            final role = AppRole.role.value;
+            if (role == null) return const RoleScreen();
+            if (!AppRole.payIntroSeen.value) return const PaymentIntroScreen();
+            return HomeScreen(key: ValueKey(role));
+          },
         ),
       ),
     );

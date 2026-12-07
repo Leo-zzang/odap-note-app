@@ -927,4 +927,39 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get hwSubmittedDone => '숙제를 제출했어요.';
+
+  @override
+  String get payIntroTitle => '무료와 프리미엄';
+
+  @override
+  String get payIntroFree => '무료로 할 수 있어요';
+
+  @override
+  String get payIntroFreeClass => '선생님 반에 들어가 오답 공유·숙제 제출';
+
+  @override
+  String payIntroPremium(String monthly, String yearly) {
+    return '프리미엄 (월 $monthly · 연 $yearly)';
+  }
+
+  @override
+  String get payIntroTeacherParent => '선생님 모드(반·숙제), 학부모 기능(자녀 오답 보기)';
+
+  @override
+  String get payHowTitle => '결제 방법 (구글 플레이)';
+
+  @override
+  String get payHowCard => '구글 플레이에 등록한 카드';
+
+  @override
+  String get payHowGiftCard => '구글 플레이 기프트카드 (편의점에서 살 수 있어요)';
+
+  @override
+  String get payHowPhone => '휴대폰 소액결제 (통신사 요금에 합산)';
+
+  @override
+  String get payHowParent => '부모님이 관리하는 계정(패밀리 링크)이면 결제할 때 부모님께 승인 요청이 가요';
+
+  @override
+  String get payHowCancel => '구독은 구글 플레이에서 언제든 해지할 수 있어요';
 }
