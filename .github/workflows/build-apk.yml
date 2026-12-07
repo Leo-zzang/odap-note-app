@@ -4,6 +4,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      publish_release:
+        description: "만든 APK를 '테스트 빌드 (최신)'으로 게시할까요?"
+        type: boolean
+        default: true
 
 permissions:
   contents: write
@@ -40,7 +45,17 @@ jobs:
             echo "::warning::ANDROID_KEYSTORE_BASE64 시크릿이 없어 디버그 키로 서명해요. 이 빌드는 기존 앱 위에 업데이트되지 않아요."
           fi
 
-      - run: flutter build apk --release --target-platform android-arm64 --build-number=${{ github.run_number }}
+      # 테스트용 APK: 요금제 창에 "결제 없이 프리미엄 켜기" 스위치가 있어요.
+      - run: flutter build apk --release --target-platform android-arm64 --build-number=${{ github.run_number }} --dart-define=TEST_PREMIUM_SWITCH=true
+
+      # 플레이 스토어에 올릴 파일(.aab): 테스트 스위치 없음, 진짜 결제만.
+      - run: flutter build appbundle --release --build-number=${{ github.run_number }}
+
+      - name: 플레이 스토어용 AAB 올리기
+        uses: actions/upload-artifact@v4
+        with:
+          name: odap-note-aab
+          path: build/app/outputs/bundle/release/app-release.aab
 
       - name: 빌드한 APK 올리기
         uses: actions/upload-artifact@v4
@@ -49,6 +64,7 @@ jobs:
           path: build/app/outputs/flutter-apk/app-release.apk
 
       - name: 최신 테스트 버전으로 게시
+        if: github.event_name != 'workflow_dispatch' || inputs.publish_release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: test-build

@@ -127,15 +127,10 @@
   },
   "planFreeLine1": "문제를 찍으면 어느 과목에 저장할지 물어봐요",
   "planFreeLine2": "정답·해설은 책이나 답지를 직접 찍어서 붙여요",
-  "planFreeLine3": "모든 사진은 내 폰에만 저장돼요",
   "planPremiumTitle": "프리미엄 (AI)",
   "planPremiumLine1": "AI가 학년·과목 폴더를 알아서 정리해요",
   "planPremiumLine2": "문제를 깔끔한 글씨로 다시 써 줘요",
   "planPremiumLine3": "[정답]·[해설]을 누르면 AI가 풀이를 써 줘요",
-  "planSwitchedPremium": "프리미엄으로 바꿨어요. (테스트 기간이라 무료예요)",
-  "planSwitchedPremiumNoAi": "프리미엄으로 바꿨어요. AI 서버에 연결되면 AI 기능이 켜져요.",
-  "planSwitchToPremium": "프리미엄으로 바꾸기 (테스트 기간 무료)",
-  "planBackToFree": "무료 버전으로 돌아가기",
   "inUse": "사용 중",
   "moveToWhichFolder": "어느 폴더로 옮길까요?",
   "currentFolder": "지금 폴더",
@@ -214,5 +209,445 @@
         "type": "int"
       }
     }
-  }
+  },
+  "planFreeLimitLine": "하루 {count}장까지 문제 등록",
+  "@planFreeLimitLine": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "buyMonthly": "1개월 {price}",
+  "@buyMonthly": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "buyYearly": "1년 {price}",
+  "@buyYearly": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "yearlySave": "가장 알뜰",
+  "priceMonthlyDefault": "4,900원",
+  "priceYearlyDefault": "39,000원",
+  "subscriptionNote": "구독은 구글 플레이에서 언제든 해지할 수 있어요. 해지해도 결제한 기간이 끝날 때까지 프리미엄을 쓸 수 있어요.",
+  "restorePurchase": "이미 구독했어요 (구매 복원)",
+  "manageSubscription": "구독 관리·해지 (구글 플레이)",
+  "testPremiumSwitch": "테스트용: 결제 없이 프리미엄 켜기",
+  "freeLimitTitle": "오늘 무료 등록을 다 썼어요",
+  "freeLimitBody": "무료 버전은 하루 {count}장까지 등록할 수 있어요. 내일 다시 등록하거나, 프리미엄으로 무제한 등록해 보세요.",
+  "@freeLimitBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "seePremium": "프리미엄 보기",
+  "billingNotReady": "지금은 결제할 수 없어요. 구글 플레이 스토어에서 받은 앱인지, 인터넷이 연결됐는지 확인해 주세요.",
+  "billingFailed": "결제하지 못했어요. {error}",
+  "@billingFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "billingPending": "결제를 처리하고 있어요. 끝나면 프리미엄이 켜져요.",
+  "billingThanks": "프리미엄이 시작됐어요. 고마워요!",
+  "billingRestored": "프리미엄 구독을 되찾았어요.",
+  "billingNothingToRestore": "이 구글 계정에는 프리미엄 구독이 없어요.",
+  "planPremiumMonthlyLine": "한 달 {count}장까지 문제 등록",
+  "@planPremiumMonthlyLine": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "monthlyLimitTitle": "이번 달 등록을 다 썼어요",
+  "monthlyLimitBody": "프리미엄은 한 달 {count}장까지 등록할 수 있어요. 다음 달 1일에 다시 채워져요.",
+  "@monthlyLimitBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "similarButton": "유사문제",
+  "similarTitle": "유사문제 풀기",
+  "similarMaking": "AI가 비슷한 문제 3개를 만들고 있어요…",
+  "similarMakingEasy": "AI가 쉬운 문제 2개를 만들고 있어요…",
+  "similarError": "유사문제를 만들지 못했어요.",
+  "similarOriginal": "내가 틀린 문제",
+  "similarKindTwin": "숫자만 바꾼 쌍둥이 문제",
+  "similarKindVariant": "조건을 바꾼 문제",
+  "similarKindHarder": "한 단계 어려운 문제",
+  "similarKindEasier": "쉬운 문제",
+  "similarShowAnswer": "정답 보기",
+  "similarIGotIt": "맞았어요",
+  "similarIMissed": "틀렸어요",
+  "similarCorrect": "정답이에요!",
+  "similarWrong": "아쉬워요. 풀이를 읽어 보세요.",
+  "similarAllCorrect": "모두 맞혔어요! 이 개념은 이제 내 거예요.",
+  "similarSomeWrong": "또 틀린 문제가 있어요. 쉬운 문제 2개로 다시 잡아 볼까요?",
+  "similarMoreEasy": "쉬운 문제 2개 더 풀기",
+  "similarFinished": "끝까지 풀었어요. 해설을 한 번 더 읽고, 내가 틀린 문제를 다시 풀어 보세요.",
+  "similarRestart": "처음부터 다시 풀기",
+  "similarRetry": "다시 시도",
+  "similarPremiumTitle": "유사문제는 프리미엄 기능이에요",
+  "similarPremiumBody": "틀린 문제마다 AI가 비슷한 문제 3개를 만들어 줘요. 또 틀리면 쉬운 문제 2개를 더 줘요.",
+  "similarSeePlans": "요금제 보기",
+  "similarNeedsAi": "AI로 정리한 문제만 유사문제를 만들 수 있어요. … 메뉴에서 'AI로 다시 정리하기'를 먼저 눌러 주세요.",
+  "planPremiumLine4": "틀린 문제마다 AI 유사문제 3개 (또 틀리면 쉬운 문제 2개 더)",
+  "classButton": "반",
+  "classNeedsInternet": "인터넷에 연결되어야 쓸 수 있어요.",
+  "classError": "처리하지 못했어요. 잠시 후 다시 해 주세요.",
+  "classTabStudent": "학생",
+  "classTabTeacher": "선생님 모드",
+  "joinClassIntro": "선생님께 받은 6자리 코드를 넣으면 반에 들어가요. 들어간 뒤에도 내가 고른 오답만 선생님이 볼 수 있어요.",
+  "joinClassButton": "코드로 반 들어가기",
+  "joinCodeLabel": "반 코드 (6자리 숫자)",
+  "myNameLabel": "내 이름 (선생님에게 보여요)",
+  "join": "들어가기",
+  "joinedClass": "\"{name}\" 반에 들어갔어요. 오답의 … 메뉴에서 '선생님에게 공유'를 눌러 보세요.",
+  "@joinedClass": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "myClassesTitle": "내가 들어간 반",
+  "noJoinedClass": "아직 들어간 반이 없어요.",
+  "teacherOf": "{name} 선생님",
+  "@teacherOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "leaveClass": "반 나가기",
+  "leaveClassConfirm": "\"{name}\" 반에서 나갈까요? 이 반 선생님은 내 오답을 더 이상 볼 수 없어요.",
+  "@leaveClassConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sharedCount": "선생님에게 공유한 문제 {count}개",
+  "@sharedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "teacherIntro": "반을 만들면 6자리 코드가 생겨요. 학생에게 코드를 알려 주면, 학생이 공유한 오답과 복습 현황을 보고 코멘트를 남길 수 있어요.",
+  "createClass": "새 반 만들기",
+  "classNameLabel": "반 이름 (예: 중2 수학 A반)",
+  "teacherNameLabel": "선생님 이름 (학생에게 보여요)",
+  "classCreated": "\"{name}\" 반을 만들었어요. 코드: {code}",
+  "@classCreated": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "myTeacherClasses": "내가 만든 반",
+  "noTeacherClass": "아직 만든 반이 없어요.",
+  "studentCount": "학생 {count}명",
+  "@studentCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "classCodeLine": "코드 {code}",
+  "@classCodeLine": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "classCodeTitle": "반 코드",
+  "copyCode": "코드 복사",
+  "codeCopied": "코드를 복사했어요. 학생에게 보내 주세요.",
+  "shareCodeHint": "학생은 앱 첫 화면의 [반] → 학생 → 코드로 반 들어가기에서 이 코드를 넣어요.",
+  "noStudentsYet": "아직 들어온 학생이 없어요. 위 코드를 학생에게 알려 주세요.",
+  "studentStats": "공유 {shared} · 복습 완료 {reviewed}",
+  "@studentStats": {
+    "placeholders": {
+      "shared": {
+        "type": "int"
+      },
+      "reviewed": {
+        "type": "int"
+      }
+    }
+  },
+  "neglectedCount": "오래 방치 {count}",
+  "@neglectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deleteClass": "반 없애기",
+  "deleteClassConfirm": "\"{name}\" 반을 없앨까요? 학생들은 반에서 나가고, 코드는 더 이상 쓸 수 없어요.",
+  "@deleteClassConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "removeStudent": "반에서 내보내기",
+  "removeStudentConfirm": "{name} 학생을 반에서 내보낼까요?",
+  "@removeStudentConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "filterAll": "전체",
+  "filterNotReviewed": "복습 전",
+  "filterNeglected": "오래 방치",
+  "filterReviewed": "복습 완료",
+  "noSharedNotes": "여기에 해당하는 공유 오답이 없어요.",
+  "statusNeglected": "오래 방치 (2주 넘게 복습 안 함)",
+  "similarProgress": "유사문제 {total}개 중 {correct}개 맞힘",
+  "@similarProgress": {
+    "placeholders": {
+      "correct": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "commentHint": "코멘트 남기기",
+  "send": "보내기",
+  "deleteComment": "코멘트 지우기",
+  "teacherComment": "선생님 코멘트",
+  "savedOn": "{date} 저장",
+  "@savedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "shareWithTeacher": "선생님에게 공유",
+  "stopSharing": "선생님 공유 그만하기",
+  "sharedDone": "선생님에게 공유했어요.",
+  "stopSharingDone": "공유를 그만했어요.",
+  "sharedBadge": "선생님 공유 중",
+  "markReviewed": "복습 완료로 표시",
+  "unmarkReviewed": "복습 완료 취소",
+  "markedReviewed": "복습 완료로 표시했어요.",
+  "refresh": "새로 고침",
+  "classSubjectLabel": "과목 (예: 수학, 영어)",
+  "classSubjectHelp": "과목을 적으면 학생이 공유한 오답 중 그 과목 문제만 보여요. 비워 두면 모든 과목을 봐요.",
+  "allSubjects": "모든 과목",
+  "subjectLine": "과목: {subject} · 학생이 공유한 {subject} 오답만 보여요.",
+  "@subjectLine": {
+    "placeholders": {
+      "subject": {
+        "type": "String"
+      }
+    }
+  },
+  "subjectLineAll": "과목: 모든 과목 · 학생이 공유한 오답이 모두 보여요.",
+  "sharedTo": "{names}에게 공유했어요.",
+  "@sharedTo": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "roleQuestion": "어떻게 쓰실 건가요?",
+  "roleStudent": "학생",
+  "roleStudentDesc": "틀린 문제를 찍어 모으고, 선생님 반에 들어가 숙제를 내요",
+  "roleTeacher": "선생님",
+  "roleTeacherDesc": "반을 만들어 학생 오답을 보고, 숙제를 내고 확인해요 (유료)",
+  "roleParent": "학부모",
+  "roleParentDesc": "자녀의 오답과 복습 현황을 봐요 (유료)",
+  "roleChangeLater": "나중에 왼쪽 위 언어 버튼에서 바꿀 수 있어요.",
+  "roleChange": "역할 바꾸기 (학생 · 선생님 · 학부모)",
+  "roleNow": "지금: {role}",
+  "@roleNow": {
+    "placeholders": {
+      "role": {
+        "type": "String"
+      }
+    }
+  },
+  "teacherHomeButton": "내 반",
+  "parentHomeButton": "자녀 오답",
+  "teacherPaidTitle": "선생님 모드는 유료예요",
+  "teacherPaidBody": "프리미엄을 쓰면 반을 만들고, 학생 오답과 숙제를 확인할 수 있어요.",
+  "parentPaidTitle": "학부모 기능은 유료예요",
+  "parentPaidBody": "프리미엄을 쓰면 자녀의 오답과 복습 현황을 볼 수 있어요.",
+  "parentLinkTitle": "부모님 연결",
+  "parentLinkIntro": "부모님 앱에 연결 코드를 넣으면 부모님이 내 오답과 복습 현황을 볼 수 있어요. 코드는 24시간 동안 한 번만 쓸 수 있어요.",
+  "makeParentCode": "부모님 연결 코드 만들기",
+  "parentCodeHint": "부모님 앱 → 학부모 → 자녀 오답 → 자녀 연결하기에서 이 코드를 넣어요.",
+  "parentsLinked": "부모님 {count}명과 연결되어 있어요.",
+  "@parentsLinked": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "unlinkParents": "부모님 연결 끊기",
+  "unlinkParentsConfirm": "부모님 연결을 모두 끊을까요? 부모님은 내 오답을 더 이상 볼 수 없어요.",
+  "parentIntro": "자녀 앱의 [반] → 부모님 연결에서 만든 6자리 코드를 넣으면 자녀의 오답과 복습 현황을 볼 수 있어요.",
+  "linkChild": "자녀 연결하기",
+  "parentCodeLabel": "연결 코드 (6자리 숫자)",
+  "childNameLabel": "자녀 이름",
+  "linkedChild": "{name} 연결했어요.",
+  "@linkedChild": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "noChildren": "아직 연결한 자녀가 없어요.",
+  "childStats": "오답 {total} · 복습 완료 {reviewed}",
+  "@childStats": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      },
+      "reviewed": {
+        "type": "int"
+      }
+    }
+  },
+  "thisWeek": "이번 주 {count}문제",
+  "@thisWeek": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "unlinkChild": "연결 끊기",
+  "unlinkChildConfirm": "{name} 연결을 끊을까요?",
+  "@unlinkChildConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeworkTitle": "숙제",
+  "myHomework": "내 숙제",
+  "addHomework": "숙제 내기",
+  "hwAdded": "숙제를 냈어요. 반 학생들 앱에 보여요.",
+  "hwTitleLabel": "제목",
+  "hwBodyLabel": "내용 (예: 교재 32~35쪽 풀기)",
+  "hwNoDue": "마감일 없음",
+  "hwPickDue": "마감일",
+  "dueOn": "{date}까지",
+  "@dueOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "hwSubmitted": "제출 {done}/{total}명",
+  "@hwSubmitted": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "noHomework": "아직 숙제가 없어요.",
+  "deleteHomework": "숙제 지우기",
+  "hwDeleteConfirm": "\"{title}\" 숙제를 지울까요? 학생들이 낸 사진도 함께 지워져요.",
+  "@hwDeleteConfirm": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "hwNotSubmitted": "안 냄",
+  "hwDone": "냄",
+  "hwSubmittedAt": "{date} 제출",
+  "@hwSubmittedAt": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "hwLate": "늦게 냄",
+  "hwOverdue": "마감 지남",
+  "hwChecked": "확인함",
+  "hwCheck": "확인했어요",
+  "hwStudentChecked": "선생님이 확인했어요",
+  "hwPhotoCount": "사진 {count}장",
+  "@hwPhotoCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hwSubmit": "사진 찍어 제출하기",
+  "hwResubmit": "다시 찍어 제출하기",
+  "hwAddPhoto": "사진 더 찍기",
+  "hwSend": "제출하기",
+  "hwSubmittedDone": "숙제를 제출했어요.",
+  "payIntroTitle": "무료와 프리미엄",
+  "payIntroFree": "무료로 할 수 있어요",
+  "payIntroFreeClass": "선생님 반에 들어가 오답 공유·숙제 제출",
+  "payIntroPremium": "프리미엄 (월 {monthly} · 연 {yearly})",
+  "@payIntroPremium": {
+    "placeholders": {
+      "monthly": {
+        "type": "String"
+      },
+      "yearly": {
+        "type": "String"
+      }
+    }
+  },
+  "payIntroTeacherParent": "선생님 모드(반·숙제), 학부모 기능(자녀 오답 보기)",
+  "payHowTitle": "결제 방법 (구글 플레이)",
+  "payHowCard": "구글 플레이에 등록한 카드",
+  "payHowGiftCard": "구글 플레이 기프트카드 (편의점에서 살 수 있어요)",
+  "payHowPhone": "휴대폰 소액결제 (통신사 요금에 합산)",
+  "payHowParent": "부모님이 관리하는 계정(패밀리 링크)이면 결제할 때 부모님께 승인 요청이 가요",
+  "payHowCancel": "구독은 구글 플레이에서 언제든 해지할 수 있어요",
+  "classServerNotReady": "반 기능 서버가 아직 준비되지 않았어요. 서버 업데이트 후에 쓸 수 있어요."
 }
