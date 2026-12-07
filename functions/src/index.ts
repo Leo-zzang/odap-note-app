@@ -6,7 +6,12 @@
  * 2) explainProblem (학생이 [정답]/[해설]을 누를 때, 이용권 1회 / 프리미엄은 차감 없음):
  *    난이도에 맞는 모델로 정답·해설을 만들어요.
  *      쉬움·보통 → Haiku, 어려움 → Sonnet (한 사람당 한 달 예산 안에서만).
- * 3) verifySubscription: 구글 플레이 구독 영수증 확인.
+ * 3) similarProblems (학생이 [유사문제]를 누를 때, 이용권 1회 / 프리미엄은 차감 없음):
+ *    싼 Haiku가 한 번에 3문제(숫자만 바꾼 쌍둥이·조건을 바꾼 문제·한 단계 어려운 문제)를 만들어요.
+ *    학생이 또 틀리면 쉬운 문제 2개를 한 번 더 만들어요 (최대 5문제).
+ *    같은 문제의 유사문제는 저장해 두었다가 다른 학생에게도 다시 써요 (AI 비용 0원).
+ * 4) verifySubscription: 구글 플레이 구독 영수증 확인.
+ * 5) classroom: 선생님 모드 (반 만들기·참여, 공유한 오답 보기, 코멘트) → classes.ts
  *
  * 한 사람당 한 달 등록 300장, 해설 300회, 실제 AI 비용을 users/{uid}.usage 에 기록해요.
  *    사진은 그림이 있는 문제만 보내고, 나머지는 글자만 보내요.
@@ -26,6 +31,9 @@ import { GoogleAuth } from "google-auth-library";
 initializeApp();
 const db = getFirestore();
 const anthropicKey = defineSecret("ANTHROPIC_API_KEY");
+
+// 선생님 모드 (반). AI를 쓰지 않아서 비용이 거의 없어요.
+export { classroom } from "./classes";
 
 /** 새 사용자에게 주는 무료 해설 횟수 */
 const FREE_CREDITS = 20; // 테스트 기간: 넉넉하게. 출시 전 3회로 되돌리기
@@ -47,6 +55,15 @@ const MONTHLY_EXPLAIN_LIMIT = 300;
  */
 const LOW_PRICE_REGIONS = new Set(["VN", "ID", "IN", "PH", "BD", "PK", "LK", "NP", "KH", "MM", "LA", "EG", "NG", "KE"]);
 const LOW_PRICE_MONTHLY_LIMIT = 100;
+/** 한 달 유사문제 묶음 상한 (3문제 묶음 1번 + 쉬운 2문제 1번 = 2회). 저장된 유사문제는 세지 않아요. */
+const MONTHLY_SIMILAR_LIMIT = 300;
+/**
+ * 이번 달 이 사람의 실제 AI 비용이 이만큼(달러)을 넘으면 새 유사문제는 만들지 않아요(저장된 것은 계속 줘요).
+ * 등록·해설을 300장 모두 써도 약 1.6달러(약 2,300원)라서, 연 구독 실수령(월 약 2,762원) 안에서 끝나요.
+ * 구독료가 싼 나라는 등록·해설이 100장이라 0.6달러 (베트남 월 49,000동 ≈ 1.9달러의 약 3분의 1).
+ */
+const SIMILAR_COST_CEILING_USD = 1.6;
+const LOW_PRICE_SIMILAR_COST_CEILING_USD = 0.6;
 /** 어려운 문제에 Sonnet을 쓰는 한 달 예산(달러). 넘으면 그 달은 Haiku로만 해설해요. */
 const MONTHLY_ADVANCED_BUDGET_USD = 0.6;
 
@@ -150,6 +167,13 @@ const MSG = {
     ja: "今月のAI解説の回数を使い切りました。来月1日にリセットされます。",
     vi: "Bạn đã dùng hết lượt giải thích AI của tháng này. Lượt sẽ được làm mới vào ngày 1 tháng sau.",
     id: "Jatah penjelasan AI bulan ini sudah habis. Akan diisi ulang tanggal 1 bulan depan.",
+  },
+  monthlySimilars: {
+    ko: "이번 달 유사문제 만들기 횟수를 다 썼어요. 다음 달 1일에 다시 채워져요.",
+    en: "You've used this month's similar-problem sets. They reset on the 1st of next month.",
+    ja: "今月の類題作成の回数を使い切りました。来月1日にリセットされます。",
+    vi: "Bạn đã dùng hết lượt tạo bài tương tự của tháng này. Lượt sẽ được làm mới vào ngày 1 tháng sau.",
+    id: "Jatah soal serupa bulan ini sudah habis. Akan diisi ulang tanggal 1 bulan depan.",
   },
   noCredits: {
     ko: "무료 AI 해설 횟수를 다 썼어요. 프리미엄을 구독하면 무제한으로 쓸 수 있어요.",
@@ -369,6 +393,7 @@ interface MonthUsage {
   lowPrice?: boolean;
   registers: number;
   explains: number;
+  similars: number;
   costUsd: number;
   advancedUsd: number;
 }
@@ -376,14 +401,17 @@ interface MonthUsage {
 function monthUsage(snap: FirebaseFirestore.DocumentSnapshot): MonthUsage {
   const m = snap.exists ? snap.get("usage") : undefined;
   const num = (v: unknown) => (typeof v === "number" ? v : 0);
-  if (!m || m.month !== thisMonth()) return { registers: 0, explains: 0, costUsd: 0, advancedUsd: 0 };
-  return { registers: num(m.registers), explains: num(m.explains), costUsd: num(m.costUsd), advancedUsd: num(m.advancedUsd) };
+  if (!m || m.month !== thisMonth()) return { registers: 0, explains: 0, similars: 0, costUsd: 0, advancedUsd: 0 };
+  return {
+    registers: num(m.registers), explains: num(m.explains), similars: num(m.similars),
+    costUsd: num(m.costUsd), advancedUsd: num(m.advancedUsd),
+  };
 }
 
 /** 이번 달 사용량을 늘려요. limit을 주면 넘을 때 거절해요. */
 async function bumpMonth(
   uid: string,
-  key: "registers" | "explains",
+  key: "registers" | "explains" | "similars",
   limit: number,
   lang: Lang,
 ): Promise<MonthUsage> {
@@ -394,7 +422,8 @@ async function bumpMonth(
     const lowPrice = LOW_PRICE_REGIONS.has(String(snap.get("region") ?? ""));
     if (lowPrice) limit = Math.min(limit, LOW_PRICE_MONTHLY_LIMIT);
     if (u[key] >= limit) {
-      throw new HttpsError("resource-exhausted", msg(key === "registers" ? "monthlyRegisters" : "monthlyExplains", lang));
+      const limitMsg = { registers: "monthlyRegisters", explains: "monthlyExplains", similars: "monthlySimilars" } as const;
+      throw new HttpsError("resource-exhausted", msg(limitMsg[key], lang));
     }
     u[key] += 1;
     tx.set(ref, { usage: { month: thisMonth(), ...u } }, { merge: true });
@@ -650,6 +679,230 @@ export const explainProblem = onCall(
       throw toHttpsError(err, "해설을 만들", lang);
     } finally {
       await addCost(uid, meter.usd, model === SONNET ? meter.usd : 0);
+    }
+  },
+);
+
+// ───────────────────────── 3) 유사문제 (누를 때만) ─────────────────────────
+// 오답 1문제당 기본 3문제를 한 번의 AI 호출(Haiku)로 만들어요.
+//   1번 twin: 숫자만 바꾼 쌍둥이 문제 (같은 방법을 바로 다시 써 보기)
+//   2번 variant: 조건을 조금 바꾼 문제 (진짜 이해했는지 확인)
+//   3번 harder: 한 단계 어려운 문제 (실력 올리기)
+// 학생이 그중 하나라도 또 틀리면 stage "easy"로 쉬운 문제 2개를 더 만들어요 (최대 5문제).
+// 묶음 하나에 약 2~5원. 같은 문제는 similars 컬렉션에 저장해 두고 모든 학생이 다시 써요.
+
+type SimilarStage = "core" | "easy";
+
+interface SimilarRequest {
+  stem: string;
+  choices?: string[];
+  level?: string;
+  subject?: string;
+  unit?: string;
+  difficulty?: Difficulty;
+  imageBase64?: string; // 그림이 있는 문제만
+  stage?: string; // core(기본 3문제) | easy(또 틀렸을 때 쉬운 2문제)
+  lang?: string;
+}
+
+interface SimilarProblem {
+  kind: "twin" | "variant" | "harder" | "easier";
+  stem: string;
+  choices: string[];
+  /** 객관식이면 정답 보기 번호(0부터), 주관식이면 -1 */
+  answerIndex: number;
+  answer: string;
+  explanation: string;
+}
+
+interface SimilarResult {
+  problems: SimilarProblem[];
+  creditsLeft: number | null;
+  cached: boolean;
+}
+
+function similarSchemaFor(lang: Lang): object {
+  const ko = lang === "ko";
+  const L = LANGS[lang];
+  return {
+    type: "object",
+    additionalProperties: false,
+    required: ["problems"],
+    properties: {
+      problems: {
+        type: "array",
+        items: {
+          type: "object",
+          additionalProperties: false,
+          required: ["kind", "stem", "choices", "answerIndex", "answer", "explanation"],
+          properties: {
+            kind: { type: "string", enum: ["twin", "variant", "harder", "easier"] },
+            stem: {
+              type: "string",
+              description: ko
+                ? "새 문제 본문(보기 제외). 그림 없이 글만으로 풀 수 있게. 수식은 $...$"
+                : `New problem text (without choices) in ${L.name}, solvable from text alone (no figure). Math as $...$`,
+            },
+            choices: {
+              type: "array",
+              items: { type: "string" },
+              description: ko
+                ? "원래 문제가 객관식이면 보기 5개(또는 원래와 같은 개수)를 번호 기호 없이. 주관식이면 빈 배열"
+                : "If the original is multiple choice, the same number of options without labels. Otherwise an empty array",
+            },
+            answerIndex: {
+              type: "integer",
+              description: ko ? "객관식이면 정답 보기의 위치(0부터), 주관식이면 -1" : "0-based index of the correct option, or -1 if not multiple choice",
+            },
+            answer: {
+              type: "string",
+              description: ko ? "정답 (객관식이면 '③ 내용')" : "Final answer (for multiple choice: '③ option text')",
+            },
+            explanation: {
+              type: "string",
+              description: ko
+                ? "짧은 단계별 풀이 (3~6줄). 수식은 $...$"
+                : `Short step-by-step solution in ${L.name} (3-6 lines). Math as $...$`,
+            },
+          },
+        },
+      },
+    },
+  };
+}
+
+function similarSystemFor(lang: Lang, stage: SimilarStage): string {
+  if (lang === "ko") {
+    return (
+      "당신은 한국 학생과 자격증 수험생의 오답노트를 돕는 선생님이에요. 학생이 틀린 문제를 보고 " +
+      "같은 개념을 연습할 새 문제를 만들어요(현행 한국 교육과정, 그 학년·시험 수준). " +
+      (stage === "core"
+        ? "정확히 3문제를 이 순서로 만드세요: (1) kind=twin: 풀이 방법은 똑같고 숫자·이름만 바꾼 쌍둥이 문제, " +
+          "(2) kind=variant: 조건을 조금 바꿔 진짜 이해했는지 확인하는 문제, (3) kind=harder: 한 단계 더 어려운 문제. "
+        : "학생이 유사문제를 또 틀렸어요. 개념을 다시 잡도록 원래 문제보다 쉬운 문제 정확히 2개를 만드세요(kind=easier). " +
+          "첫 문제는 핵심 개념 한 가지만 묻고, 둘째 문제는 원래 문제로 가는 중간 단계예요. ") +
+      "원래 문제를 그대로 베끼지 말고, 그림 없이 글만으로 풀 수 있게 쓰세요. 원래 문제가 객관식이면 객관식으로, 주관식이면 주관식으로 만드세요. " +
+      "문제마다 직접 끝까지 풀어서 정답이 하나뿐이고 보기 중에 정확히 있는지 확인한 뒤 answer와 answerIndex를 쓰세요. " +
+      "모든 글은 한국어로 써요."
+    );
+  }
+  const L = LANGS[lang];
+  return (
+    "You are a teacher helping students and exam takers with their mistake notebook. Looking at a problem the student got wrong, " +
+    `you write new practice problems on the same concept (${L.curriculum}, at that grade or exam level). ` +
+    (stage === "core"
+      ? "Write exactly 3 problems in this order: (1) kind=twin: same method, only numbers/names changed, " +
+        "(2) kind=variant: slightly changed conditions to check real understanding, (3) kind=harder: one step harder. "
+      : "The student got a similar problem wrong again. Write exactly 2 problems that are easier than the original (kind=easier): " +
+        "the first asks only the single key concept, the second is an intermediate step toward the original. ") +
+    "Do not copy the original, and make every problem solvable from text alone (no figure). Keep the same format: multiple choice if the original is, otherwise free response. " +
+    "Solve each problem yourself to the end, make sure it has exactly one correct answer that appears among the options, then fill in answer and answerIndex. " +
+    `Write everything in ${L.name}.`
+  );
+}
+
+/** AI가 만든 문제를 검사해서 쓸 수 있는 것만 남겨요. */
+function cleanProblems(raw: unknown, stage: SimilarStage, multipleChoice: boolean): SimilarProblem[] {
+  const list = Array.isArray(raw) ? raw : [];
+  const want = stage === "core" ? 3 : 2;
+  const out: SimilarProblem[] = [];
+  for (const p of list) {
+    if (!p || typeof p !== "object") continue;
+    const q = p as Partial<SimilarProblem>;
+    const stem = typeof q.stem === "string" ? q.stem.trim() : "";
+    const choices = Array.isArray(q.choices) ? q.choices.filter((c): c is string => typeof c === "string") : [];
+    let answerIndex = typeof q.answerIndex === "number" ? Math.trunc(q.answerIndex) : -1;
+    if (stem.length < 2 || typeof q.answer !== "string" || typeof q.explanation !== "string") continue;
+    if (multipleChoice && (choices.length < 2 || answerIndex < 0 || answerIndex >= choices.length)) continue;
+    if (!multipleChoice || choices.length < 2) answerIndex = -1;
+    out.push({
+      kind: stage === "easy" ? "easier" : (["twin", "variant", "harder"][out.length] as SimilarProblem["kind"]),
+      stem,
+      choices: answerIndex >= 0 ? choices : [],
+      answerIndex,
+      answer: q.answer,
+      explanation: q.explanation,
+    });
+    if (out.length === want) break;
+  }
+  return out;
+}
+
+export const similarProblems = onCall(
+  { secrets: [anthropicKey], region: "asia-northeast3", timeoutSeconds: 300, memory: "512MiB" },
+  async (request): Promise<SimilarResult> => {
+    const data = request.data as SimilarRequest;
+    const lang = langOf(data?.lang);
+    const stage: SimilarStage = data?.stage === "easy" ? "easy" : "core";
+    const uid = request.auth?.uid;
+    if (!uid) throw new HttpsError("unauthenticated", msg("login", lang));
+    const stem = typeof data?.stem === "string" ? data.stem.slice(0, 6000) : "";
+    if (stem.trim().length < 2) throw new HttpsError("invalid-argument", msg("needText", lang));
+    const choices = (Array.isArray(data.choices) ? data.choices : [])
+      .filter((c): c is string => typeof c === "string")
+      .slice(0, 10)
+      .map((c) => c.slice(0, 500));
+    if ((data.imageBase64?.length ?? 0) > 7_000_000) {
+      throw new HttpsError("invalid-argument", msg("photoTooBig", lang));
+    }
+
+    // 같은 문제(그림 없는 문제)는 저장해 둔 유사문제를 그대로 줘요. 이용권·횟수도 안 써요.
+    const key = data.imageBase64 ? null : `${cacheKey(stem, choices, lang)}_${stage}`;
+    if (key) {
+      const hit = await db.collection("similars").doc(key).get();
+      const saved = hit.exists ? hit.get("problems") : null;
+      if (Array.isArray(saved) && saved.length > 0) {
+        return { problems: saved as SimilarProblem[], creditsLeft: null, cached: true };
+      }
+    }
+
+    // 이번 달 실제 AI 비용이 상한을 넘었으면 새로 만들지 않아요 (구독료 안에서 이익 지키기).
+    const userSnap = await db.collection("users").doc(uid).get();
+    const lowPrice = LOW_PRICE_REGIONS.has(String(userSnap.get("region") ?? ""));
+    const ceiling = lowPrice ? LOW_PRICE_SIMILAR_COST_CEILING_USD : SIMILAR_COST_CEILING_USD;
+    if (monthUsage(userSnap).costUsd >= ceiling) {
+      throw new HttpsError("resource-exhausted", msg("monthlySimilars", lang));
+    }
+
+    await bumpMonth(uid, "similars", MONTHLY_SIMILAR_LIMIT, lang);
+    const creditsLeft = await useCredit(uid, lang);
+    const meter = { usd: 0 };
+    const client = new Anthropic({ apiKey: anthropicKey.value() });
+    const marks = ["①", "②", "③", "④", "⑤", "⑥", "⑦", "⑧", "⑨", "⑩"];
+    const problemText =
+      `[${data.level ?? ""} ${data.subject ?? ""} / ${data.unit ?? ""}]\n${stem}` +
+      (choices.length ? "\n\n" + choices.map((c, i) => `${marks[i]} ${c}`).join("\n") : "");
+
+    try {
+      const ask =
+        lang === "ko"
+          ? stage === "core"
+            ? "학생이 틀린 문제예요. 유사문제 3개를 만들어 주세요."
+            : "학생이 틀린 문제예요. 더 쉬운 문제 2개를 만들어 주세요."
+          : stage === "core"
+            ? "The student got this problem wrong. Please write 3 similar problems."
+            : "The student got this problem wrong. Please write 2 easier problems.";
+      const result = await callJson<{ problems: unknown }>(client, {
+        model: HAIKU, effort: "medium", schema: similarSchemaFor(lang), system: similarSystemFor(lang, stage),
+        maxTokens: 16000, lang, meter,
+        content: [
+          ...(data.imageBase64 ? [jpeg(data.imageBase64)] : []),
+          { type: "text", text: `${ask}\n\n${problemText}` },
+        ],
+      });
+      const problems = cleanProblems(result.problems, stage, choices.length >= 2);
+      if (problems.length === 0) throw new HttpsError("internal", msg("noAnswer", lang));
+      if (key && problems.length === (stage === "core" ? 3 : 2)) {
+        await db.collection("similars").doc(key).set({
+          problems, model: HAIKU, createdAt: FieldValue.serverTimestamp(),
+        });
+      }
+      return { problems, creditsLeft, cached: false };
+    } catch (err) {
+      if (creditsLeft !== null) await refundCredit(uid);
+      throw toHttpsError(err, "유사문제를 만들", lang);
+    } finally {
+      await addCost(uid, meter.usd);
     }
   },
 );

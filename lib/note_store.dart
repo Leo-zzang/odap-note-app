@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
 
+import 'class_service.dart';
 import 'lang.dart';
 
 /// 저장된 문제가 바뀔 때마다 숫자가 올라가요. 화면들이 듣고 새로 불러와요.
@@ -48,7 +49,25 @@ class Note {
   String? answerImagePath;
   String? explainImagePath;
 
+  /// 유사문제 (기본 3문제 + 또 틀리면 쉬운 문제 2개, 최대 5문제).
+  List<SimilarProblem> similar = [];
+
+  /// 선생님에게 공유했는지 (선생님 반에 들어간 학생만 켤 수 있어요).
+  bool sharedWithTeacher = false;
+
+  /// 학생이 직접 "복습 완료"로 표시한 때.
+  DateTime? reviewedAt;
+
   bool get isOrganized => subject != null;
+
+  /// 복습 완료: 직접 표시했거나, 유사문제를 끝까지 풀어 마지막 단계를 모두 맞혔을 때.
+  bool get reviewed {
+    if (reviewedAt != null) return true;
+    if (similar.isEmpty || similar.any((p) => p.correct == null)) return false;
+    final easy = similar.where((p) => p.kind == 'easier').toList();
+    final last = easy.isNotEmpty ? easy : similar;
+    return last.every((p) => p.correct == true);
+  }
 
   /// 정답·해설 결과만 채워요.
   void applyExplain(Map<String, dynamic> d) {
@@ -63,8 +82,17 @@ class Note {
     final other = AppLang.t.levelOther;
     if (t.isEmpty) return other;
     const unknown = [
-      '알 수 없음', '알수없음', '미상', '불명', '모름', 'unknown', '판단 불가',
-      '不明', 'không rõ', 'không xác định', 'tidak diketahui',
+      '알 수 없음',
+      '알수없음',
+      '미상',
+      '불명',
+      '모름',
+      'unknown',
+      '판단 불가',
+      '不明',
+      'không rõ',
+      'không xác định',
+      'tidak diketahui',
     ];
     return unknown.any((u) => t.toLowerCase().contains(u)) ? other : t;
   }
@@ -91,18 +119,28 @@ class Note {
     'confident': confident,
     'answerImagePath': answerImagePath,
     'explainImagePath': explainImagePath,
+    'similar': similar.map((p) => p.toJson()).toList(),
+    'sharedWithTeacher': sharedWithTeacher,
+    'reviewedAt': reviewedAt?.toIso8601String(),
   };
 
-  factory Note.fromJson(Map<String, dynamic> json) => Note(
-    id: json['id'] as String,
-    imagePath: json['imagePath'] as String,
-    contextPath: json['contextPath'] as String?,
-    ocrText: json['ocrText'] as String? ?? '',
-    createdAt: DateTime.parse(json['createdAt'] as String),
-  )
-    ..apply(json)
-    ..answerImagePath = json['answerImagePath'] as String?
-    ..explainImagePath = json['explainImagePath'] as String?;
+  factory Note.fromJson(Map<String, dynamic> json) =>
+      Note(
+          id: json['id'] as String,
+          imagePath: json['imagePath'] as String,
+          contextPath: json['contextPath'] as String?,
+          ocrText: json['ocrText'] as String? ?? '',
+          createdAt: DateTime.parse(json['createdAt'] as String),
+        )
+        ..apply(json)
+        ..answerImagePath = json['answerImagePath'] as String?
+        ..explainImagePath = json['explainImagePath'] as String?
+        ..sharedWithTeacher = json['sharedWithTeacher'] as bool? ?? false
+        ..reviewedAt = DateTime.tryParse(json['reviewedAt'] as String? ?? '')
+        ..similar = [
+          for (final p in (json['similar'] as List?) ?? const [])
+            SimilarProblem.fromJson(Map<String, dynamic>.from(p as Map)),
+        ];
 
   /// 저장된 값이나 AI 결과(같은 이름의 키)를 채워 넣어요.
   void apply(Map<String, dynamic> d) {
@@ -171,6 +209,10 @@ class NoteStore {
       createdAt: DateTime.now(),
     );
     await _write((await load())..insert(0, note));
+    // 부모님과 연결된 학생이면 새 오답도 사진과 함께 올려요.
+    if (ClassService.instance.parentCount.value > 0) {
+      ClassService.instance.syncAll().ignore();
+    }
     return note;
   }
 
@@ -208,7 +250,8 @@ class NoteStore {
 
   /// 직접 만든 빈 폴더를 지워요.
   Future<void> removeFolder(String level, String subject) async {
-    final list = await customFolders()..remove((level, subject));
+    final list = await customFolders()
+      ..remove((level, subject));
     await (await _foldersFile()).writeAsString(
       jsonEncode([
         for (final (l, s) in list) {'level': l, 'subject': s},
@@ -235,6 +278,11 @@ class NoteStore {
     final i = notes.indexWhere((n) => n.id == note.id);
     if (i >= 0) notes[i] = note;
     await _write(notes);
+    // 선생님에게 공유한 문제면 바뀐 내용(해설·복습 상태)을 선생님 쪽에도 맞춰요.
+    // 부모님과 연결된 학생은 모든 오답을 맞춰요.
+    if (ClassService.instance.needsSync(note)) {
+      ClassService.instance.syncLater(note);
+    }
   }
 
   /// 정답 또는 해설 사진을 저장해요. [kind]는 'answer' 또는 'explain'.
@@ -260,8 +308,12 @@ class NoteStore {
 
   /// 문제를 지우고 사진 파일도 함께 지워요.
   Future<void> delete(Note note) async {
-    final notes = await load()..removeWhere((n) => n.id == note.id);
+    final notes = await load()
+      ..removeWhere((n) => n.id == note.id);
     await _write(notes);
+    if (ClassService.instance.needsSync(note)) {
+      ClassService.instance.unshareQuietly(note.id);
+    }
     for (final path in [
       note.imagePath,
       note.contextPath,
@@ -274,4 +326,58 @@ class NoteStore {
       } catch (_) {}
     }
   }
+}
+
+/// AI가 만든 유사문제 하나와 학생이 푼 결과.
+class SimilarProblem {
+  SimilarProblem({
+    required this.kind,
+    required this.stem,
+    required this.choices,
+    required this.answerIndex,
+    required this.answer,
+    required this.explanation,
+    this.picked,
+    this.correct,
+  });
+
+  /// twin(숫자만 바꾼 쌍둥이) | variant(조건 바꾼 문제) | harder(한 단계 어려운) | easier(쉬운 문제)
+  final String kind;
+  final String stem;
+  final List<String> choices;
+
+  /// 객관식이면 정답 보기 번호(0부터), 주관식이면 -1.
+  final int answerIndex;
+  final String answer;
+  final String explanation;
+
+  /// 학생이 고른 보기 (객관식).
+  int? picked;
+
+  /// 맞았는지 (null이면 아직 안 풂).
+  bool? correct;
+
+  bool get multipleChoice => answerIndex >= 0 && choices.length >= 2;
+
+  factory SimilarProblem.fromJson(Map<String, dynamic> j) => SimilarProblem(
+    kind: j['kind'] as String? ?? 'twin',
+    stem: j['stem'] as String? ?? '',
+    choices: ((j['choices'] as List?) ?? const []).cast<String>(),
+    answerIndex: (j['answerIndex'] as num?)?.toInt() ?? -1,
+    answer: j['answer'] as String? ?? '',
+    explanation: j['explanation'] as String? ?? '',
+    picked: (j['picked'] as num?)?.toInt(),
+    correct: j['correct'] as bool?,
+  );
+
+  Map<String, dynamic> toJson() => {
+    'kind': kind,
+    'stem': stem,
+    'choices': choices,
+    'answerIndex': answerIndex,
+    'answer': answer,
+    'explanation': explanation,
+    'picked': picked,
+    'correct': correct,
+  };
 }

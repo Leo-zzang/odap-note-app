@@ -416,4 +416,551 @@ class AppLocalizationsJa extends AppLocalizations {
   String monthlyLimitBody(int count) {
     return 'プレミアムは1か月$count問まで登録できます。来月1日にリセットされます。';
   }
+
+  @override
+  String get similarButton => '類題';
+
+  @override
+  String get similarTitle => '類題を解く';
+
+  @override
+  String get similarMaking => 'AIが似た問題を3つ作っています…';
+
+  @override
+  String get similarMakingEasy => 'AIがやさしい問題を2つ作っています…';
+
+  @override
+  String get similarError => '類題を作れませんでした。';
+
+  @override
+  String get similarOriginal => '間違えた問題';
+
+  @override
+  String get similarKindTwin => '数字だけ変えた問題';
+
+  @override
+  String get similarKindVariant => '条件を変えた問題';
+
+  @override
+  String get similarKindHarder => '一段階むずかしい問題';
+
+  @override
+  String get similarKindEasier => 'やさしい問題';
+
+  @override
+  String get similarShowAnswer => '正解を見る';
+
+  @override
+  String get similarIGotIt => '正解した';
+
+  @override
+  String get similarIMissed => '間違えた';
+
+  @override
+  String get similarCorrect => '正解！';
+
+  @override
+  String get similarWrong => 'おしい！解説を読んでみよう。';
+
+  @override
+  String get similarAllCorrect => '全問正解！この考え方はもう大丈夫。';
+
+  @override
+  String get similarSomeWrong => 'また間違えた問題があります。やさしい問題2つで確認しよう。';
+
+  @override
+  String get similarMoreEasy => 'やさしい問題を2つ解く';
+
+  @override
+  String get similarFinished => '最後まで解きました。解説をもう一度読んで、元の問題を解き直そう。';
+
+  @override
+  String get similarRestart => '最初から解き直す';
+
+  @override
+  String get similarRetry => 'もう一度';
+
+  @override
+  String get similarPremiumTitle => '類題はプレミアム機能です';
+
+  @override
+  String get similarPremiumBody =>
+      '間違えた問題ごとにAIが類題を3つ作ります。また間違えたら、やさしい問題をさらに2つ。';
+
+  @override
+  String get similarSeePlans => 'プランを見る';
+
+  @override
+  String get similarNeedsAi =>
+      'AIで整理した問題だけ類題を作れます。…メニューの「AIでもう一度整理」を先に押してください。';
+
+  @override
+  String get planPremiumLine4 => '間違えた問題ごとにAI類題3つ（また間違えたらやさしい問題2つ）';
+
+  @override
+  String get classButton => 'クラス';
+
+  @override
+  String get classNeedsInternet => 'インターネット接続が必要です。';
+
+  @override
+  String get classError => '処理できませんでした。しばらくしてからもう一度お試しください。';
+
+  @override
+  String get classTabStudent => '生徒';
+
+  @override
+  String get classTabTeacher => '先生モード';
+
+  @override
+  String get joinClassIntro =>
+      '先生からもらった6桁のコードを入れるとクラスに参加できます。先生が見られるのは、あなたが選んで共有した問題だけです。';
+
+  @override
+  String get joinClassButton => 'コードで参加する';
+
+  @override
+  String get joinCodeLabel => 'クラスコード(6桁の数字)';
+
+  @override
+  String get myNameLabel => '名前(先生に表示されます)';
+
+  @override
+  String get join => '参加';
+
+  @override
+  String joinedClass(String name) {
+    return '「$name」に参加しました。問題の … メニューから「先生に共有」を押してください。';
+  }
+
+  @override
+  String get myClassesTitle => '参加中のクラス';
+
+  @override
+  String get noJoinedClass => 'まだ参加しているクラスはありません。';
+
+  @override
+  String teacherOf(String name) {
+    return '$name 先生';
+  }
+
+  @override
+  String get leaveClass => 'クラスを抜ける';
+
+  @override
+  String leaveClassConfirm(String name) {
+    return '「$name」を抜けますか?このクラスの先生はあなたの問題を見られなくなります。';
+  }
+
+  @override
+  String sharedCount(int count) {
+    return '先生に共有した問題 $count問';
+  }
+
+  @override
+  String get teacherIntro =>
+      'クラスを作ると6桁のコードができます。生徒にコードを伝えると、共有された問題と復習状況を見てコメントできます。';
+
+  @override
+  String get createClass => '新しいクラスを作る';
+
+  @override
+  String get classNameLabel => 'クラス名(例: 中2 数学 Aクラス)';
+
+  @override
+  String get teacherNameLabel => '先生の名前(生徒に表示されます)';
+
+  @override
+  String classCreated(String name, String code) {
+    return '「$name」を作りました。コード: $code';
+  }
+
+  @override
+  String get myTeacherClasses => '作ったクラス';
+
+  @override
+  String get noTeacherClass => 'まだクラスを作っていません。';
+
+  @override
+  String studentCount(int count) {
+    return '生徒 $count人';
+  }
+
+  @override
+  String classCodeLine(String code) {
+    return 'コード $code';
+  }
+
+  @override
+  String get classCodeTitle => 'クラスコード';
+
+  @override
+  String get copyCode => 'コードをコピー';
+
+  @override
+  String get codeCopied => 'コードをコピーしました。生徒に送ってください。';
+
+  @override
+  String get shareCodeHint => '生徒はホーム画面の[クラス] → 生徒 → コードで参加する からこのコードを入れます。';
+
+  @override
+  String get noStudentsYet => 'まだ生徒がいません。上のコードを生徒に伝えてください。';
+
+  @override
+  String studentStats(int shared, int reviewed) {
+    return '共有 $shared · 復習済み $reviewed';
+  }
+
+  @override
+  String neglectedCount(int count) {
+    return '放置 $count';
+  }
+
+  @override
+  String get deleteClass => 'クラスを削除';
+
+  @override
+  String deleteClassConfirm(String name) {
+    return '「$name」を削除しますか?生徒はクラスから外れ、コードは使えなくなります。';
+  }
+
+  @override
+  String get removeStudent => 'クラスから外す';
+
+  @override
+  String removeStudentConfirm(String name) {
+    return '$nameさんをクラスから外しますか?';
+  }
+
+  @override
+  String get filterAll => 'すべて';
+
+  @override
+  String get filterNotReviewed => '未復習';
+
+  @override
+  String get filterNeglected => '放置';
+
+  @override
+  String get filterReviewed => '復習済み';
+
+  @override
+  String get noSharedNotes => '該当する共有問題はありません。';
+
+  @override
+  String get statusNeglected => '放置(2週間以上復習なし)';
+
+  @override
+  String similarProgress(int correct, int total) {
+    return '類題 $total問中 $correct問正解';
+  }
+
+  @override
+  String get commentHint => 'コメントを書く';
+
+  @override
+  String get send => '送信';
+
+  @override
+  String get deleteComment => 'コメントを削除';
+
+  @override
+  String get teacherComment => '先生のコメント';
+
+  @override
+  String savedOn(String date) {
+    return '$date 保存';
+  }
+
+  @override
+  String get shareWithTeacher => '先生に共有';
+
+  @override
+  String get stopSharing => '先生への共有をやめる';
+
+  @override
+  String get sharedDone => '先生に共有しました。';
+
+  @override
+  String get stopSharingDone => '共有をやめました。';
+
+  @override
+  String get sharedBadge => '先生に共有中';
+
+  @override
+  String get markReviewed => '復習済みにする';
+
+  @override
+  String get unmarkReviewed => '復習済みを取り消す';
+
+  @override
+  String get markedReviewed => '復習済みにしました。';
+
+  @override
+  String get refresh => '更新';
+
+  @override
+  String get classSubjectLabel => '教科(例: 数学、英語)';
+
+  @override
+  String get classSubjectHelp =>
+      '教科を入れると、生徒が共有した問題のうちその教科だけが表示されます。空欄ならすべての教科です。';
+
+  @override
+  String get allSubjects => 'すべての教科';
+
+  @override
+  String subjectLine(String subject) {
+    return '教科: $subject · 共有された$subjectの問題だけが表示されます。';
+  }
+
+  @override
+  String get subjectLineAll => '教科: すべて · 共有された問題がすべて表示されます。';
+
+  @override
+  String sharedTo(String names) {
+    return '$namesに共有しました。';
+  }
+
+  @override
+  String get roleQuestion => 'どのように使いますか?';
+
+  @override
+  String get roleStudent => '生徒';
+
+  @override
+  String get roleStudentDesc => '間違えた問題を集め、先生のクラスに参加して宿題を出します';
+
+  @override
+  String get roleTeacher => '先生';
+
+  @override
+  String get roleTeacherDesc => 'クラスを作り、生徒の間違いを見て、宿題を出して確認します(有料)';
+
+  @override
+  String get roleParent => '保護者';
+
+  @override
+  String get roleParentDesc => 'お子さまの間違いと復習状況を見ます(有料)';
+
+  @override
+  String get roleChangeLater => 'あとで左上の言語ボタンから変更できます。';
+
+  @override
+  String get roleChange => '役割を変更(生徒・先生・保護者)';
+
+  @override
+  String roleNow(String role) {
+    return '現在: $role';
+  }
+
+  @override
+  String get teacherHomeButton => 'マイクラス';
+
+  @override
+  String get parentHomeButton => '子どもの間違いノート';
+
+  @override
+  String get teacherPaidTitle => '先生モードは有料です';
+
+  @override
+  String get teacherPaidBody => 'プレミアムでクラスを作り、生徒の間違いと宿題を確認できます。';
+
+  @override
+  String get parentPaidTitle => '保護者機能は有料です';
+
+  @override
+  String get parentPaidBody => 'プレミアムでお子さまの間違いと復習状況を見られます。';
+
+  @override
+  String get parentLinkTitle => '保護者と連携';
+
+  @override
+  String get parentLinkIntro =>
+      '保護者がアプリにコードを入れると、あなたの間違いと復習状況を見られます。コードは24時間以内に1回だけ使えます。';
+
+  @override
+  String get makeParentCode => '保護者用コードを作る';
+
+  @override
+  String get parentCodeHint => '保護者アプリの 保護者 → 子どもの間違いノート → 子どもと連携 で入力します。';
+
+  @override
+  String parentsLinked(int count) {
+    return '保護者 $count人と連携中です。';
+  }
+
+  @override
+  String get unlinkParents => '保護者との連携を解除';
+
+  @override
+  String get unlinkParentsConfirm => '保護者との連携をすべて解除しますか?保護者はあなたの問題を見られなくなります。';
+
+  @override
+  String get parentIntro =>
+      'お子さまのアプリの[クラス] → 保護者と連携 で作った6桁のコードを入れると、間違いと復習状況が見られます。';
+
+  @override
+  String get linkChild => '子どもと連携';
+
+  @override
+  String get parentCodeLabel => '連携コード(6桁の数字)';
+
+  @override
+  String get childNameLabel => 'お子さまの名前';
+
+  @override
+  String linkedChild(String name) {
+    return '$nameと連携しました。';
+  }
+
+  @override
+  String get noChildren => 'まだ連携したお子さまはいません。';
+
+  @override
+  String childStats(int total, int reviewed) {
+    return '間違い $total · 復習済み $reviewed';
+  }
+
+  @override
+  String thisWeek(int count) {
+    return '今週 $count問';
+  }
+
+  @override
+  String get unlinkChild => '連携を解除';
+
+  @override
+  String unlinkChildConfirm(String name) {
+    return '$nameとの連携を解除しますか?';
+  }
+
+  @override
+  String get homeworkTitle => '宿題';
+
+  @override
+  String get myHomework => '私の宿題';
+
+  @override
+  String get addHomework => '宿題を出す';
+
+  @override
+  String get hwAdded => '宿題を出しました。生徒のアプリに表示されます。';
+
+  @override
+  String get hwTitleLabel => 'タイトル';
+
+  @override
+  String get hwBodyLabel => '内容(例: 教材32~35ページを解く)';
+
+  @override
+  String get hwNoDue => '締め切りなし';
+
+  @override
+  String get hwPickDue => '締め切り';
+
+  @override
+  String dueOn(String date) {
+    return '$dateまで';
+  }
+
+  @override
+  String hwSubmitted(int done, int total) {
+    return '提出 $done/$total人';
+  }
+
+  @override
+  String get noHomework => 'まだ宿題はありません。';
+
+  @override
+  String get deleteHomework => '宿題を削除';
+
+  @override
+  String hwDeleteConfirm(String title) {
+    return '「$title」を削除しますか?生徒が出した写真も削除されます。';
+  }
+
+  @override
+  String get hwNotSubmitted => '未提出';
+
+  @override
+  String get hwDone => '提出済み';
+
+  @override
+  String hwSubmittedAt(String date) {
+    return '$date 提出';
+  }
+
+  @override
+  String get hwLate => '遅れて提出';
+
+  @override
+  String get hwOverdue => '締め切り超過';
+
+  @override
+  String get hwChecked => '確認済み';
+
+  @override
+  String get hwCheck => '確認しました';
+
+  @override
+  String get hwStudentChecked => '先生が確認しました';
+
+  @override
+  String hwPhotoCount(int count) {
+    return '写真 $count枚';
+  }
+
+  @override
+  String get hwSubmit => '写真を撮って提出';
+
+  @override
+  String get hwResubmit => '撮り直して再提出';
+
+  @override
+  String get hwAddPhoto => '写真を追加';
+
+  @override
+  String get hwSend => '提出する';
+
+  @override
+  String get hwSubmittedDone => '宿題を提出しました。';
+
+  @override
+  String get payIntroTitle => '無料とプレミアム';
+
+  @override
+  String get payIntroFree => '無料でできること';
+
+  @override
+  String get payIntroFreeClass => '先生のクラスに参加して問題共有・宿題提出';
+
+  @override
+  String payIntroPremium(String monthly, String yearly) {
+    return 'プレミアム(月 $monthly・年 $yearly)';
+  }
+
+  @override
+  String get payIntroTeacherParent => '先生モード(クラス・宿題)、保護者機能(子どもの間違いを見る)';
+
+  @override
+  String get payHowTitle => '支払い方法(Google Play)';
+
+  @override
+  String get payHowCard => 'Google Playに登録したカード';
+
+  @override
+  String get payHowGiftCard => 'Google Playギフトカード(コンビニで買えます)';
+
+  @override
+  String get payHowPhone => 'キャリア決済(携帯料金と合算、対応地域のみ)';
+
+  @override
+  String get payHowParent => '保護者が管理するアカウント(ファミリーリンク)なら、購入時に保護者へ承認リクエストが届きます';
+
+  @override
+  String get payHowCancel => '定期購入はGoogle Playでいつでも解約できます';
+
+  @override
+  String get classServerNotReady => 'クラス機能のサーバーがまだ準備できていません。サーバー更新後に使えます。';
 }

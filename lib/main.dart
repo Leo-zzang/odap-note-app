@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import 'ai_service.dart';
 import 'billing.dart';
 import 'capture_screen.dart';
+import 'class_screen.dart';
+import 'class_service.dart';
 import 'folder_screen.dart';
 import 'gold.dart';
 import 'lang.dart';
@@ -10,15 +12,19 @@ import 'move_folder_sheet.dart';
 import 'note_store.dart';
 import 'plan.dart';
 import 'plan_sheet.dart';
+import 'role.dart';
 import 'silent_camera_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Plan.instance.load();
   await AppLang.load();
+  await AppRole.load();
   await AiService.instance.init();
   // 구독 확인은 기다리지 않아요 (인터넷이 느려도 앱이 바로 켜지게).
   Billing.instance.init();
+  // 들어간 반·선생님 코멘트도 기다리지 않고 뒤에서 받아요.
+  ClassService.instance.init();
   runApp(const OdapNoteApp());
 }
 
@@ -41,7 +47,17 @@ class OdapNoteApp extends StatelessWidget {
           useMaterial3: true,
           scaffoldBackgroundColor: Colors.white,
         ),
-        home: const HomeScreen(),
+        // 처음 열면 학생 / 선생님 / 학부모를 골라요.
+        // 역할을 고른 다음에는 결제 안내를 한 번 보여 줘요 ([나중에]로 건너뛰기).
+        home: ListenableBuilder(
+          listenable: Listenable.merge([AppRole.role, AppRole.payIntroSeen]),
+          builder: (context, _) {
+            final role = AppRole.role.value;
+            if (role == null) return const RoleScreen();
+            if (!AppRole.payIntroSeen.value) return const PaymentIntroScreen();
+            return HomeScreen(key: ValueKey(role));
+          },
+        ),
       ),
     );
   }
@@ -210,6 +226,55 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ),
               ),
+              // 언어 버튼 아래 작은 금테 버튼: 반 (학생: 반 참여·숙제·부모님 연결)
+              if (AppRole.isStudent)
+                Positioned(
+                  top: 62,
+                  left: 16,
+                  child: Semantics(
+                    button: true,
+                    label: context.l10n.classButton,
+                    child: Material(
+                      type: MaterialType.transparency,
+                      child: InkWell(
+                        onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) =>
+                                const ClassHubScreen(teacher: false),
+                          ),
+                        ),
+                        borderRadius: BorderRadius.circular(20),
+                        child: Ink(
+                          height: 40,
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                          decoration: goldGlass(20),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(
+                                Icons.groups_outlined,
+                                size: 20,
+                                color: Colors.white,
+                                shadows: textShadow,
+                              ),
+                              const SizedBox(width: 6),
+                              Text(
+                                context.l10n.classButton,
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w700,
+                                  shadows: textShadow,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
               // 오른쪽 위 작은 금테 버튼: 무료 ↔ 프리미엄 바꾸기
               Positioned(
                 top: 12,
@@ -261,31 +326,42 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ),
               ),
-              Align(
-                alignment: Alignment.bottomCenter,
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(24, 0, 24, 36),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: GoldIconButton(
-                          icon: Icons.folder_outlined,
-                          label: context.l10n.myFolders,
-                          onTap: _openFolders,
-                        ),
-                      ),
-                      const SizedBox(width: 14),
-                      Expanded(
-                        child: GoldIconButton(
-                          icon: Icons.photo_camera_outlined,
-                          label: context.l10n.takePhoto,
-                          onTap: _takePhoto,
-                        ),
-                      ),
-                    ],
+              if (!AppRole.isStudent)
+                Align(
+                  alignment: Alignment.bottomCenter,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(24, 0, 24, 36),
+                    child: _RoleHomeButton(
+                      teacher: AppRole.role.value == AppRole.teacher,
+                    ),
                   ),
                 ),
-              ),
+              if (AppRole.isStudent)
+                Align(
+                  alignment: Alignment.bottomCenter,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(24, 0, 24, 36),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: GoldIconButton(
+                            icon: Icons.folder_outlined,
+                            label: context.l10n.myFolders,
+                            onTap: _openFolders,
+                          ),
+                        ),
+                        const SizedBox(width: 14),
+                        Expanded(
+                          child: GoldIconButton(
+                            icon: Icons.photo_camera_outlined,
+                            label: context.l10n.takePhoto,
+                            onTap: _takePhoto,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
             ],
           ),
         ),
@@ -335,6 +411,17 @@ Future<void> _pickLanguage(BuildContext context) async {
                 trailing: current == e.key ? const Icon(Icons.check) : null,
                 onTap: () => Navigator.pop(context, e.key),
               ),
+            const Divider(),
+            ListTile(
+              leading: const Icon(Icons.switch_account_outlined),
+              title: Text(context.l10n.roleChange),
+              subtitle: Text(
+                context.l10n.roleNow(
+                  AppRole.label(context, AppRole.role.value),
+                ),
+              ),
+              onTap: () => Navigator.pop(context, '__role'),
+            ),
             const SizedBox(height: 8),
           ],
         ),
@@ -342,7 +429,85 @@ Future<void> _pickLanguage(BuildContext context) async {
     ),
   );
   if (picked == null) return;
+  if (picked == '__role') {
+    await AppRole.set(null);
+    return;
+  }
   await AppLang.set(picked.isEmpty ? null : picked);
+}
+
+/// 무료 사용자가 선생님 모드·학부모 기능을 누르면: 유료 안내 → 요금제 보기.
+Future<void> showPaidOnlyDialog(
+  BuildContext context, {
+  required bool teacher,
+}) async {
+  final t = context.l10n;
+  final ok = await showDialog<bool>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: Text(teacher ? t.teacherPaidTitle : t.parentPaidTitle),
+      content: Text(teacher ? t.teacherPaidBody : t.parentPaidBody),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context, false),
+          child: Text(t.later),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.pop(context, true),
+          child: Text(t.similarSeePlans),
+        ),
+      ],
+    ),
+  );
+  if (ok == true && context.mounted) await showPlanSheet(context);
+}
+
+/// 선생님·학부모 첫 화면의 큰 버튼 하나 (선생님: 내 반, 학부모: 자녀 오답).
+class _RoleHomeButton extends StatelessWidget {
+  const _RoleHomeButton({required this.teacher});
+  final bool teacher;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.l10n;
+    final label = teacher ? t.teacherHomeButton : t.parentHomeButton;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        GoldIconButton(
+          icon: teacher ? Icons.groups_outlined : Icons.family_restroom,
+          label: label,
+          width: 164,
+          onTap: () async {
+            // 선생님 모드·학부모 기능은 유료(프리미엄)일 때만 써요.
+            if (!Plan.instance.premium.value) {
+              await showPaidOnlyDialog(context, teacher: teacher);
+              return;
+            }
+            if (!context.mounted) return;
+            await Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => teacher
+                    ? const ClassHubScreen(teacher: true)
+                    : const ParentScreen(),
+              ),
+            );
+          },
+        ),
+        const SizedBox(height: 8),
+        Text(
+          label,
+          style: const TextStyle(
+            color: Colors.white,
+            fontSize: 15,
+            fontWeight: FontWeight.w700,
+            shadows: textShadow,
+          ),
+        ),
+      ],
+    );
+  }
 }
 
 /// 내 폴더: 학년(시험)별 제목 아래 과목 폴더 줄 + 카메라 버튼.

@@ -430,4 +430,571 @@ class AppLocalizationsId extends AppLocalizations {
   String monthlyLimitBody(int count) {
     return 'Premium mencakup $count simpan per bulan. Akan diisi ulang tanggal 1 bulan depan.';
   }
+
+  @override
+  String get similarButton => 'Soal serupa';
+
+  @override
+  String get similarTitle => 'Latihan soal serupa';
+
+  @override
+  String get similarMaking => 'AI sedang membuat 3 soal serupa…';
+
+  @override
+  String get similarMakingEasy => 'AI sedang membuat 2 soal yang lebih mudah…';
+
+  @override
+  String get similarError => 'Gagal membuat soal serupa.';
+
+  @override
+  String get similarOriginal => 'Soal yang salah';
+
+  @override
+  String get similarKindTwin => 'Soal kembar, angka diganti';
+
+  @override
+  String get similarKindVariant => 'Syarat diubah';
+
+  @override
+  String get similarKindHarder => 'Satu tingkat lebih sulit';
+
+  @override
+  String get similarKindEasier => 'Soal lebih mudah';
+
+  @override
+  String get similarShowAnswer => 'Lihat jawaban';
+
+  @override
+  String get similarIGotIt => 'Saya benar';
+
+  @override
+  String get similarIMissed => 'Saya salah';
+
+  @override
+  String get similarCorrect => 'Benar!';
+
+  @override
+  String get similarWrong => 'Belum tepat. Baca pembahasannya.';
+
+  @override
+  String get similarAllCorrect => 'Semua benar! Konsep ini sudah kamu kuasai.';
+
+  @override
+  String get similarSomeWrong =>
+      'Masih ada yang salah. Coba 2 soal yang lebih mudah?';
+
+  @override
+  String get similarMoreEasy => 'Kerjakan 2 soal lebih mudah';
+
+  @override
+  String get similarFinished =>
+      'Selesai! Baca lagi pembahasannya, lalu kerjakan ulang soal aslinya.';
+
+  @override
+  String get similarRestart => 'Ulangi dari awal';
+
+  @override
+  String get similarRetry => 'Coba lagi';
+
+  @override
+  String get similarPremiumTitle => 'Soal serupa adalah fitur Premium';
+
+  @override
+  String get similarPremiumBody =>
+      'Untuk setiap soal yang salah, AI membuat 3 soal serupa, dan 2 soal lebih mudah jika salah lagi.';
+
+  @override
+  String get similarSeePlans => 'Lihat paket';
+
+  @override
+  String get similarNeedsAi =>
+      'Hanya soal yang dirapikan AI yang bisa dibuatkan soal serupa. Pilih \'Atur ulang dengan AI\' di menu … dulu.';
+
+  @override
+  String get planPremiumLine4 =>
+      '3 soal serupa dari AI untuk tiap soal salah (+2 lebih mudah jika salah lagi)';
+
+  @override
+  String get classButton => 'Kelas';
+
+  @override
+  String get classNeedsInternet => 'Perlu koneksi internet.';
+
+  @override
+  String get classError => 'Terjadi kesalahan. Coba lagi sebentar lagi.';
+
+  @override
+  String get classTabStudent => 'Siswa';
+
+  @override
+  String get classTabTeacher => 'Mode guru';
+
+  @override
+  String get joinClassIntro =>
+      'Masukkan kode 6 angka dari guru untuk bergabung ke kelas. Guru hanya bisa melihat soal yang Anda pilih untuk dibagikan.';
+
+  @override
+  String get joinClassButton => 'Gabung dengan kode';
+
+  @override
+  String get joinCodeLabel => 'Kode kelas (6 angka)';
+
+  @override
+  String get myNameLabel => 'Nama Anda (terlihat oleh guru)';
+
+  @override
+  String get join => 'Gabung';
+
+  @override
+  String joinedClass(String name) {
+    return 'Anda bergabung ke \"$name\". Pilih \'Bagikan ke guru\' di menu … pada soal.';
+  }
+
+  @override
+  String get myClassesTitle => 'Kelas saya';
+
+  @override
+  String get noJoinedClass => 'Anda belum bergabung ke kelas mana pun.';
+
+  @override
+  String teacherOf(String name) {
+    return 'Guru: $name';
+  }
+
+  @override
+  String get leaveClass => 'Keluar kelas';
+
+  @override
+  String leaveClassConfirm(String name) {
+    return 'Keluar dari \"$name\"? Guru kelas ini tidak bisa lagi melihat soal Anda.';
+  }
+
+  @override
+  String sharedCount(int count) {
+    return '$count soal dibagikan ke guru';
+  }
+
+  @override
+  String get teacherIntro =>
+      'Buat kelas untuk mendapat kode 6 angka. Berikan ke siswa untuk melihat soal yang mereka bagikan, progres mengulang, dan memberi komentar.';
+
+  @override
+  String get createClass => 'Buat kelas baru';
+
+  @override
+  String get classNameLabel => 'Nama kelas (mis. Matematika 8A)';
+
+  @override
+  String get teacherNameLabel => 'Nama guru (terlihat oleh siswa)';
+
+  @override
+  String classCreated(String name, String code) {
+    return 'Kelas \"$name\" dibuat. Kode: $code';
+  }
+
+  @override
+  String get myTeacherClasses => 'Kelas yang saya ajar';
+
+  @override
+  String get noTeacherClass => 'Anda belum membuat kelas.';
+
+  @override
+  String studentCount(int count) {
+    return '$count siswa';
+  }
+
+  @override
+  String classCodeLine(String code) {
+    return 'Kode $code';
+  }
+
+  @override
+  String get classCodeTitle => 'Kode kelas';
+
+  @override
+  String get copyCode => 'Salin kode';
+
+  @override
+  String get codeCopied => 'Kode disalin. Kirimkan ke siswa.';
+
+  @override
+  String get shareCodeHint =>
+      'Siswa memasukkan kode ini dari layar utama: [Kelas] → Siswa → Gabung dengan kode.';
+
+  @override
+  String get noStudentsYet => 'Belum ada siswa. Bagikan kode di atas ke siswa.';
+
+  @override
+  String studentStats(int shared, int reviewed) {
+    return 'Dibagikan $shared · Sudah diulang $reviewed';
+  }
+
+  @override
+  String neglectedCount(int count) {
+    return 'Terabaikan $count';
+  }
+
+  @override
+  String get deleteClass => 'Hapus kelas';
+
+  @override
+  String deleteClassConfirm(String name) {
+    return 'Hapus \"$name\"? Siswa akan dikeluarkan dan kode tidak bisa dipakai lagi.';
+  }
+
+  @override
+  String get removeStudent => 'Keluarkan dari kelas';
+
+  @override
+  String removeStudentConfirm(String name) {
+    return 'Keluarkan $name dari kelas?';
+  }
+
+  @override
+  String get filterAll => 'Semua';
+
+  @override
+  String get filterNotReviewed => 'Belum diulang';
+
+  @override
+  String get filterNeglected => 'Terabaikan';
+
+  @override
+  String get filterReviewed => 'Sudah diulang';
+
+  @override
+  String get noSharedNotes => 'Tidak ada soal yang dibagikan di sini.';
+
+  @override
+  String get statusNeglected =>
+      'Terabaikan (lebih dari 2 minggu belum diulang)';
+
+  @override
+  String similarProgress(int correct, int total) {
+    return 'Soal serupa: $correct dari $total benar';
+  }
+
+  @override
+  String get commentHint => 'Tulis komentar';
+
+  @override
+  String get send => 'Kirim';
+
+  @override
+  String get deleteComment => 'Hapus komentar';
+
+  @override
+  String get teacherComment => 'Komentar guru';
+
+  @override
+  String savedOn(String date) {
+    return 'Disimpan $date';
+  }
+
+  @override
+  String get shareWithTeacher => 'Bagikan ke guru';
+
+  @override
+  String get stopSharing => 'Berhenti berbagi ke guru';
+
+  @override
+  String get sharedDone => 'Dibagikan ke guru.';
+
+  @override
+  String get stopSharingDone => 'Berhenti berbagi.';
+
+  @override
+  String get sharedBadge => 'Dibagikan ke guru';
+
+  @override
+  String get markReviewed => 'Tandai sudah diulang';
+
+  @override
+  String get unmarkReviewed => 'Batalkan tanda sudah diulang';
+
+  @override
+  String get markedReviewed => 'Ditandai sudah diulang.';
+
+  @override
+  String get refresh => 'Muat ulang';
+
+  @override
+  String get classSubjectLabel =>
+      'Mata pelajaran (mis. Matematika, Bahasa Inggris)';
+
+  @override
+  String get classSubjectHelp =>
+      'Jika diisi, Anda hanya melihat soal yang dibagikan untuk mata pelajaran itu. Kosongkan untuk melihat semua.';
+
+  @override
+  String get allSubjects => 'Semua mata pelajaran';
+
+  @override
+  String subjectLine(String subject) {
+    return 'Mata pelajaran: $subject · Hanya soal $subject yang dibagikan yang tampil.';
+  }
+
+  @override
+  String get subjectLineAll =>
+      'Mata pelajaran: semua · Semua soal yang dibagikan tampil di sini.';
+
+  @override
+  String sharedTo(String names) {
+    return 'Dibagikan ke $names.';
+  }
+
+  @override
+  String get roleQuestion => 'Bagaimana Anda akan memakai aplikasi ini?';
+
+  @override
+  String get roleStudent => 'Siswa';
+
+  @override
+  String get roleStudentDesc =>
+      'Kumpulkan soal yang salah, gabung kelas guru, dan kumpulkan PR';
+
+  @override
+  String get roleTeacher => 'Guru';
+
+  @override
+  String get roleTeacherDesc =>
+      'Buat kelas, lihat kesalahan siswa, beri dan periksa PR (berbayar)';
+
+  @override
+  String get roleParent => 'Orang tua';
+
+  @override
+  String get roleParentDesc =>
+      'Lihat kesalahan dan progres mengulang anak (berbayar)';
+
+  @override
+  String get roleChangeLater =>
+      'Anda bisa menggantinya nanti dari tombol bahasa di kiri atas.';
+
+  @override
+  String get roleChange => 'Ganti peran (siswa · guru · orang tua)';
+
+  @override
+  String roleNow(String role) {
+    return 'Sekarang: $role';
+  }
+
+  @override
+  String get teacherHomeButton => 'Kelas saya';
+
+  @override
+  String get parentHomeButton => 'Catatan anak';
+
+  @override
+  String get teacherPaidTitle => 'Mode guru adalah fitur berbayar';
+
+  @override
+  String get teacherPaidBody =>
+      'Dengan Premium Anda bisa membuat kelas dan memeriksa kesalahan serta PR siswa.';
+
+  @override
+  String get parentPaidTitle => 'Fitur orang tua berbayar';
+
+  @override
+  String get parentPaidBody =>
+      'Dengan Premium Anda bisa melihat kesalahan dan progres mengulang anak.';
+
+  @override
+  String get parentLinkTitle => 'Hubungkan orang tua';
+
+  @override
+  String get parentLinkIntro =>
+      'Saat orang tua memasukkan kode di aplikasinya, mereka bisa melihat kesalahan dan progres Anda. Kode berlaku sekali dalam 24 jam.';
+
+  @override
+  String get makeParentCode => 'Buat kode orang tua';
+
+  @override
+  String get parentCodeHint =>
+      'Orang tua memasukkan kode di: Orang tua → Catatan anak → Hubungkan anak.';
+
+  @override
+  String parentsLinked(int count) {
+    return 'Terhubung dengan $count orang tua.';
+  }
+
+  @override
+  String get unlinkParents => 'Putuskan orang tua';
+
+  @override
+  String get unlinkParentsConfirm =>
+      'Putuskan semua orang tua? Mereka tidak bisa lagi melihat soal Anda.';
+
+  @override
+  String get parentIntro =>
+      'Masukkan kode 6 angka yang dibuat anak di aplikasinya ([Kelas] → Hubungkan orang tua) untuk melihat kesalahan dan progresnya.';
+
+  @override
+  String get linkChild => 'Hubungkan anak';
+
+  @override
+  String get parentCodeLabel => 'Kode penghubung (6 angka)';
+
+  @override
+  String get childNameLabel => 'Nama anak';
+
+  @override
+  String linkedChild(String name) {
+    return 'Terhubung dengan $name.';
+  }
+
+  @override
+  String get noChildren => 'Belum ada anak yang terhubung.';
+
+  @override
+  String childStats(int total, int reviewed) {
+    return 'Kesalahan $total · Sudah diulang $reviewed';
+  }
+
+  @override
+  String thisWeek(int count) {
+    return 'Minggu ini $count soal';
+  }
+
+  @override
+  String get unlinkChild => 'Putuskan';
+
+  @override
+  String unlinkChildConfirm(String name) {
+    return 'Putuskan $name?';
+  }
+
+  @override
+  String get homeworkTitle => 'PR';
+
+  @override
+  String get myHomework => 'PR saya';
+
+  @override
+  String get addHomework => 'Beri PR';
+
+  @override
+  String get hwAdded => 'PR diberikan. Siswa akan melihatnya di aplikasi.';
+
+  @override
+  String get hwTitleLabel => 'Judul';
+
+  @override
+  String get hwBodyLabel => 'Isi (mis. kerjakan halaman 32–35)';
+
+  @override
+  String get hwNoDue => 'Tanpa tenggat';
+
+  @override
+  String get hwPickDue => 'Tenggat';
+
+  @override
+  String dueOn(String date) {
+    return 'Tenggat $date';
+  }
+
+  @override
+  String hwSubmitted(int done, int total) {
+    return 'Terkumpul $done/$total';
+  }
+
+  @override
+  String get noHomework => 'Belum ada PR.';
+
+  @override
+  String get deleteHomework => 'Hapus PR';
+
+  @override
+  String hwDeleteConfirm(String title) {
+    return 'Hapus \"$title\"? Foto yang dikumpulkan siswa juga terhapus.';
+  }
+
+  @override
+  String get hwNotSubmitted => 'Belum';
+
+  @override
+  String get hwDone => 'Sudah';
+
+  @override
+  String hwSubmittedAt(String date) {
+    return 'Dikumpulkan $date';
+  }
+
+  @override
+  String get hwLate => 'Terlambat';
+
+  @override
+  String get hwOverdue => 'Lewat tenggat';
+
+  @override
+  String get hwChecked => 'Diperiksa';
+
+  @override
+  String get hwCheck => 'Tandai diperiksa';
+
+  @override
+  String get hwStudentChecked => 'Guru sudah memeriksa';
+
+  @override
+  String hwPhotoCount(int count) {
+    return '$count foto';
+  }
+
+  @override
+  String get hwSubmit => 'Foto untuk mengumpulkan';
+
+  @override
+  String get hwResubmit => 'Foto ulang dan kumpulkan lagi';
+
+  @override
+  String get hwAddPhoto => 'Tambah foto';
+
+  @override
+  String get hwSend => 'Kumpulkan';
+
+  @override
+  String get hwSubmittedDone => 'PR dikumpulkan.';
+
+  @override
+  String get payIntroTitle => 'Gratis dan Premium';
+
+  @override
+  String get payIntroFree => 'Gratis';
+
+  @override
+  String get payIntroFreeClass =>
+      'Gabung kelas guru, bagikan kesalahan, kumpulkan PR';
+
+  @override
+  String payIntroPremium(String monthly, String yearly) {
+    return 'Premium ($monthly/bulan · $yearly/tahun)';
+  }
+
+  @override
+  String get payIntroTeacherParent =>
+      'Mode guru (kelas, PR) dan fitur orang tua (catatan anak)';
+
+  @override
+  String get payHowTitle => 'Cara bayar (Google Play)';
+
+  @override
+  String get payHowCard => 'Kartu yang tersimpan di Google Play';
+
+  @override
+  String get payHowGiftCard => 'Kartu hadiah Google Play (dijual di toko)';
+
+  @override
+  String get payHowPhone =>
+      'Tagihan operator (ditambahkan ke tagihan ponsel, jika tersedia)';
+
+  @override
+  String get payHowParent =>
+      'Jika akun dikelola orang tua (Family Link), orang tua akan menerima permintaan persetujuan';
+
+  @override
+  String get payHowCancel => 'Bisa dibatalkan kapan saja di Google Play';
+
+  @override
+  String get classServerNotReady =>
+      'Server fitur kelas belum siap. Bisa dipakai setelah server diperbarui.';
 }

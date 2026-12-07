@@ -417,4 +417,553 @@ class AppLocalizationsKo extends AppLocalizations {
   String monthlyLimitBody(int count) {
     return '프리미엄은 한 달 $count장까지 등록할 수 있어요. 다음 달 1일에 다시 채워져요.';
   }
+
+  @override
+  String get similarButton => '유사문제';
+
+  @override
+  String get similarTitle => '유사문제 풀기';
+
+  @override
+  String get similarMaking => 'AI가 비슷한 문제 3개를 만들고 있어요…';
+
+  @override
+  String get similarMakingEasy => 'AI가 쉬운 문제 2개를 만들고 있어요…';
+
+  @override
+  String get similarError => '유사문제를 만들지 못했어요.';
+
+  @override
+  String get similarOriginal => '내가 틀린 문제';
+
+  @override
+  String get similarKindTwin => '숫자만 바꾼 쌍둥이 문제';
+
+  @override
+  String get similarKindVariant => '조건을 바꾼 문제';
+
+  @override
+  String get similarKindHarder => '한 단계 어려운 문제';
+
+  @override
+  String get similarKindEasier => '쉬운 문제';
+
+  @override
+  String get similarShowAnswer => '정답 보기';
+
+  @override
+  String get similarIGotIt => '맞았어요';
+
+  @override
+  String get similarIMissed => '틀렸어요';
+
+  @override
+  String get similarCorrect => '정답이에요!';
+
+  @override
+  String get similarWrong => '아쉬워요. 풀이를 읽어 보세요.';
+
+  @override
+  String get similarAllCorrect => '모두 맞혔어요! 이 개념은 이제 내 거예요.';
+
+  @override
+  String get similarSomeWrong => '또 틀린 문제가 있어요. 쉬운 문제 2개로 다시 잡아 볼까요?';
+
+  @override
+  String get similarMoreEasy => '쉬운 문제 2개 더 풀기';
+
+  @override
+  String get similarFinished => '끝까지 풀었어요. 해설을 한 번 더 읽고, 내가 틀린 문제를 다시 풀어 보세요.';
+
+  @override
+  String get similarRestart => '처음부터 다시 풀기';
+
+  @override
+  String get similarRetry => '다시 시도';
+
+  @override
+  String get similarPremiumTitle => '유사문제는 프리미엄 기능이에요';
+
+  @override
+  String get similarPremiumBody =>
+      '틀린 문제마다 AI가 비슷한 문제 3개를 만들어 줘요. 또 틀리면 쉬운 문제 2개를 더 줘요.';
+
+  @override
+  String get similarSeePlans => '요금제 보기';
+
+  @override
+  String get similarNeedsAi =>
+      'AI로 정리한 문제만 유사문제를 만들 수 있어요. … 메뉴에서 \'AI로 다시 정리하기\'를 먼저 눌러 주세요.';
+
+  @override
+  String get planPremiumLine4 => '틀린 문제마다 AI 유사문제 3개 (또 틀리면 쉬운 문제 2개 더)';
+
+  @override
+  String get classButton => '반';
+
+  @override
+  String get classNeedsInternet => '인터넷에 연결되어야 쓸 수 있어요.';
+
+  @override
+  String get classError => '처리하지 못했어요. 잠시 후 다시 해 주세요.';
+
+  @override
+  String get classTabStudent => '학생';
+
+  @override
+  String get classTabTeacher => '선생님 모드';
+
+  @override
+  String get joinClassIntro =>
+      '선생님께 받은 6자리 코드를 넣으면 반에 들어가요. 들어간 뒤에도 내가 고른 오답만 선생님이 볼 수 있어요.';
+
+  @override
+  String get joinClassButton => '코드로 반 들어가기';
+
+  @override
+  String get joinCodeLabel => '반 코드 (6자리 숫자)';
+
+  @override
+  String get myNameLabel => '내 이름 (선생님에게 보여요)';
+
+  @override
+  String get join => '들어가기';
+
+  @override
+  String joinedClass(String name) {
+    return '\"$name\" 반에 들어갔어요. 오답의 … 메뉴에서 \'선생님에게 공유\'를 눌러 보세요.';
+  }
+
+  @override
+  String get myClassesTitle => '내가 들어간 반';
+
+  @override
+  String get noJoinedClass => '아직 들어간 반이 없어요.';
+
+  @override
+  String teacherOf(String name) {
+    return '$name 선생님';
+  }
+
+  @override
+  String get leaveClass => '반 나가기';
+
+  @override
+  String leaveClassConfirm(String name) {
+    return '\"$name\" 반에서 나갈까요? 이 반 선생님은 내 오답을 더 이상 볼 수 없어요.';
+  }
+
+  @override
+  String sharedCount(int count) {
+    return '선생님에게 공유한 문제 $count개';
+  }
+
+  @override
+  String get teacherIntro =>
+      '반을 만들면 6자리 코드가 생겨요. 학생에게 코드를 알려 주면, 학생이 공유한 오답과 복습 현황을 보고 코멘트를 남길 수 있어요.';
+
+  @override
+  String get createClass => '새 반 만들기';
+
+  @override
+  String get classNameLabel => '반 이름 (예: 중2 수학 A반)';
+
+  @override
+  String get teacherNameLabel => '선생님 이름 (학생에게 보여요)';
+
+  @override
+  String classCreated(String name, String code) {
+    return '\"$name\" 반을 만들었어요. 코드: $code';
+  }
+
+  @override
+  String get myTeacherClasses => '내가 만든 반';
+
+  @override
+  String get noTeacherClass => '아직 만든 반이 없어요.';
+
+  @override
+  String studentCount(int count) {
+    return '학생 $count명';
+  }
+
+  @override
+  String classCodeLine(String code) {
+    return '코드 $code';
+  }
+
+  @override
+  String get classCodeTitle => '반 코드';
+
+  @override
+  String get copyCode => '코드 복사';
+
+  @override
+  String get codeCopied => '코드를 복사했어요. 학생에게 보내 주세요.';
+
+  @override
+  String get shareCodeHint => '학생은 앱 첫 화면의 [반] → 학생 → 코드로 반 들어가기에서 이 코드를 넣어요.';
+
+  @override
+  String get noStudentsYet => '아직 들어온 학생이 없어요. 위 코드를 학생에게 알려 주세요.';
+
+  @override
+  String studentStats(int shared, int reviewed) {
+    return '공유 $shared · 복습 완료 $reviewed';
+  }
+
+  @override
+  String neglectedCount(int count) {
+    return '오래 방치 $count';
+  }
+
+  @override
+  String get deleteClass => '반 없애기';
+
+  @override
+  String deleteClassConfirm(String name) {
+    return '\"$name\" 반을 없앨까요? 학생들은 반에서 나가고, 코드는 더 이상 쓸 수 없어요.';
+  }
+
+  @override
+  String get removeStudent => '반에서 내보내기';
+
+  @override
+  String removeStudentConfirm(String name) {
+    return '$name 학생을 반에서 내보낼까요?';
+  }
+
+  @override
+  String get filterAll => '전체';
+
+  @override
+  String get filterNotReviewed => '복습 전';
+
+  @override
+  String get filterNeglected => '오래 방치';
+
+  @override
+  String get filterReviewed => '복습 완료';
+
+  @override
+  String get noSharedNotes => '여기에 해당하는 공유 오답이 없어요.';
+
+  @override
+  String get statusNeglected => '오래 방치 (2주 넘게 복습 안 함)';
+
+  @override
+  String similarProgress(int correct, int total) {
+    return '유사문제 $total개 중 $correct개 맞힘';
+  }
+
+  @override
+  String get commentHint => '코멘트 남기기';
+
+  @override
+  String get send => '보내기';
+
+  @override
+  String get deleteComment => '코멘트 지우기';
+
+  @override
+  String get teacherComment => '선생님 코멘트';
+
+  @override
+  String savedOn(String date) {
+    return '$date 저장';
+  }
+
+  @override
+  String get shareWithTeacher => '선생님에게 공유';
+
+  @override
+  String get stopSharing => '선생님 공유 그만하기';
+
+  @override
+  String get sharedDone => '선생님에게 공유했어요.';
+
+  @override
+  String get stopSharingDone => '공유를 그만했어요.';
+
+  @override
+  String get sharedBadge => '선생님 공유 중';
+
+  @override
+  String get markReviewed => '복습 완료로 표시';
+
+  @override
+  String get unmarkReviewed => '복습 완료 취소';
+
+  @override
+  String get markedReviewed => '복습 완료로 표시했어요.';
+
+  @override
+  String get refresh => '새로 고침';
+
+  @override
+  String get classSubjectLabel => '과목 (예: 수학, 영어)';
+
+  @override
+  String get classSubjectHelp =>
+      '과목을 적으면 학생이 공유한 오답 중 그 과목 문제만 보여요. 비워 두면 모든 과목을 봐요.';
+
+  @override
+  String get allSubjects => '모든 과목';
+
+  @override
+  String subjectLine(String subject) {
+    return '과목: $subject · 학생이 공유한 $subject 오답만 보여요.';
+  }
+
+  @override
+  String get subjectLineAll => '과목: 모든 과목 · 학생이 공유한 오답이 모두 보여요.';
+
+  @override
+  String sharedTo(String names) {
+    return '$names에게 공유했어요.';
+  }
+
+  @override
+  String get roleQuestion => '어떻게 쓰실 건가요?';
+
+  @override
+  String get roleStudent => '학생';
+
+  @override
+  String get roleStudentDesc => '틀린 문제를 찍어 모으고, 선생님 반에 들어가 숙제를 내요';
+
+  @override
+  String get roleTeacher => '선생님';
+
+  @override
+  String get roleTeacherDesc => '반을 만들어 학생 오답을 보고, 숙제를 내고 확인해요 (유료)';
+
+  @override
+  String get roleParent => '학부모';
+
+  @override
+  String get roleParentDesc => '자녀의 오답과 복습 현황을 봐요 (유료)';
+
+  @override
+  String get roleChangeLater => '나중에 왼쪽 위 언어 버튼에서 바꿀 수 있어요.';
+
+  @override
+  String get roleChange => '역할 바꾸기 (학생 · 선생님 · 학부모)';
+
+  @override
+  String roleNow(String role) {
+    return '지금: $role';
+  }
+
+  @override
+  String get teacherHomeButton => '내 반';
+
+  @override
+  String get parentHomeButton => '자녀 오답';
+
+  @override
+  String get teacherPaidTitle => '선생님 모드는 유료예요';
+
+  @override
+  String get teacherPaidBody => '프리미엄을 쓰면 반을 만들고, 학생 오답과 숙제를 확인할 수 있어요.';
+
+  @override
+  String get parentPaidTitle => '학부모 기능은 유료예요';
+
+  @override
+  String get parentPaidBody => '프리미엄을 쓰면 자녀의 오답과 복습 현황을 볼 수 있어요.';
+
+  @override
+  String get parentLinkTitle => '부모님 연결';
+
+  @override
+  String get parentLinkIntro =>
+      '부모님 앱에 연결 코드를 넣으면 부모님이 내 오답과 복습 현황을 볼 수 있어요. 코드는 24시간 동안 한 번만 쓸 수 있어요.';
+
+  @override
+  String get makeParentCode => '부모님 연결 코드 만들기';
+
+  @override
+  String get parentCodeHint => '부모님 앱 → 학부모 → 자녀 오답 → 자녀 연결하기에서 이 코드를 넣어요.';
+
+  @override
+  String parentsLinked(int count) {
+    return '부모님 $count명과 연결되어 있어요.';
+  }
+
+  @override
+  String get unlinkParents => '부모님 연결 끊기';
+
+  @override
+  String get unlinkParentsConfirm =>
+      '부모님 연결을 모두 끊을까요? 부모님은 내 오답을 더 이상 볼 수 없어요.';
+
+  @override
+  String get parentIntro =>
+      '자녀 앱의 [반] → 부모님 연결에서 만든 6자리 코드를 넣으면 자녀의 오답과 복습 현황을 볼 수 있어요.';
+
+  @override
+  String get linkChild => '자녀 연결하기';
+
+  @override
+  String get parentCodeLabel => '연결 코드 (6자리 숫자)';
+
+  @override
+  String get childNameLabel => '자녀 이름';
+
+  @override
+  String linkedChild(String name) {
+    return '$name 연결했어요.';
+  }
+
+  @override
+  String get noChildren => '아직 연결한 자녀가 없어요.';
+
+  @override
+  String childStats(int total, int reviewed) {
+    return '오답 $total · 복습 완료 $reviewed';
+  }
+
+  @override
+  String thisWeek(int count) {
+    return '이번 주 $count문제';
+  }
+
+  @override
+  String get unlinkChild => '연결 끊기';
+
+  @override
+  String unlinkChildConfirm(String name) {
+    return '$name 연결을 끊을까요?';
+  }
+
+  @override
+  String get homeworkTitle => '숙제';
+
+  @override
+  String get myHomework => '내 숙제';
+
+  @override
+  String get addHomework => '숙제 내기';
+
+  @override
+  String get hwAdded => '숙제를 냈어요. 반 학생들 앱에 보여요.';
+
+  @override
+  String get hwTitleLabel => '제목';
+
+  @override
+  String get hwBodyLabel => '내용 (예: 교재 32~35쪽 풀기)';
+
+  @override
+  String get hwNoDue => '마감일 없음';
+
+  @override
+  String get hwPickDue => '마감일';
+
+  @override
+  String dueOn(String date) {
+    return '$date까지';
+  }
+
+  @override
+  String hwSubmitted(int done, int total) {
+    return '제출 $done/$total명';
+  }
+
+  @override
+  String get noHomework => '아직 숙제가 없어요.';
+
+  @override
+  String get deleteHomework => '숙제 지우기';
+
+  @override
+  String hwDeleteConfirm(String title) {
+    return '\"$title\" 숙제를 지울까요? 학생들이 낸 사진도 함께 지워져요.';
+  }
+
+  @override
+  String get hwNotSubmitted => '안 냄';
+
+  @override
+  String get hwDone => '냄';
+
+  @override
+  String hwSubmittedAt(String date) {
+    return '$date 제출';
+  }
+
+  @override
+  String get hwLate => '늦게 냄';
+
+  @override
+  String get hwOverdue => '마감 지남';
+
+  @override
+  String get hwChecked => '확인함';
+
+  @override
+  String get hwCheck => '확인했어요';
+
+  @override
+  String get hwStudentChecked => '선생님이 확인했어요';
+
+  @override
+  String hwPhotoCount(int count) {
+    return '사진 $count장';
+  }
+
+  @override
+  String get hwSubmit => '사진 찍어 제출하기';
+
+  @override
+  String get hwResubmit => '다시 찍어 제출하기';
+
+  @override
+  String get hwAddPhoto => '사진 더 찍기';
+
+  @override
+  String get hwSend => '제출하기';
+
+  @override
+  String get hwSubmittedDone => '숙제를 제출했어요.';
+
+  @override
+  String get payIntroTitle => '무료와 프리미엄';
+
+  @override
+  String get payIntroFree => '무료로 할 수 있어요';
+
+  @override
+  String get payIntroFreeClass => '선생님 반에 들어가 오답 공유·숙제 제출';
+
+  @override
+  String payIntroPremium(String monthly, String yearly) {
+    return '프리미엄 (월 $monthly · 연 $yearly)';
+  }
+
+  @override
+  String get payIntroTeacherParent => '선생님 모드(반·숙제), 학부모 기능(자녀 오답 보기)';
+
+  @override
+  String get payHowTitle => '결제 방법 (구글 플레이)';
+
+  @override
+  String get payHowCard => '구글 플레이에 등록한 카드';
+
+  @override
+  String get payHowGiftCard => '구글 플레이 기프트카드 (편의점에서 살 수 있어요)';
+
+  @override
+  String get payHowPhone => '휴대폰 소액결제 (통신사 요금에 합산)';
+
+  @override
+  String get payHowParent => '부모님이 관리하는 계정(패밀리 링크)이면 결제할 때 부모님께 승인 요청이 가요';
+
+  @override
+  String get payHowCancel => '구독은 구글 플레이에서 언제든 해지할 수 있어요';
+
+  @override
+  String get classServerNotReady =>
+      '반 기능 서버가 아직 준비되지 않았어요. 서버 업데이트 후에 쓸 수 있어요.';
 }
