@@ -988,4 +988,14 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get classServerNotReady =>
       'Máy chủ cho tính năng lớp chưa sẵn sàng. Sẽ dùng được sau khi cập nhật máy chủ.';
+
+  @override
+  String get sendWrongAnswer => 'Chụp bài sai và gửi cho giáo viên';
+
+  @override
+  String get sendWrongAnswerHint =>
+      'Bài được lưu trong thư mục của bạn và giáo viên lớp có thể xem';
+
+  @override
+  String get sendToWhichClass => 'Gửi cho lớp nào?';
 }

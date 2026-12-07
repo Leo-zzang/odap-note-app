@@ -281,5 +281,8 @@
   "payHowPhone": "Thanh toán qua nhà mạng (cộng vào cước điện thoại, nếu có)",
   "payHowParent": "Nếu tài khoản do phụ huynh quản lý (Family Link), phụ huynh sẽ nhận yêu cầu duyệt khi mua",
   "payHowCancel": "Có thể hủy bất cứ lúc nào trong Google Play",
-  "classServerNotReady": "Máy chủ cho tính năng lớp chưa sẵn sàng. Sẽ dùng được sau khi cập nhật máy chủ."
+  "classServerNotReady": "Máy chủ cho tính năng lớp chưa sẵn sàng. Sẽ dùng được sau khi cập nhật máy chủ.",
+  "sendWrongAnswer": "Chụp bài sai và gửi cho giáo viên",
+  "sendWrongAnswerHint": "Bài được lưu trong thư mục của bạn và giáo viên lớp có thể xem",
+  "sendToWhichClass": "Gửi cho lớp nào?"
 }

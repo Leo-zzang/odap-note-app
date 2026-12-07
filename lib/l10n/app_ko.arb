@@ -649,5 +649,8 @@
   "payHowPhone": "휴대폰 소액결제 (통신사 요금에 합산)",
   "payHowParent": "부모님이 관리하는 계정(패밀리 링크)이면 결제할 때 부모님께 승인 요청이 가요",
   "payHowCancel": "구독은 구글 플레이에서 언제든 해지할 수 있어요",
-  "classServerNotReady": "반 기능 서버가 아직 준비되지 않았어요. 서버 업데이트 후에 쓸 수 있어요."
+  "classServerNotReady": "반 기능 서버가 아직 준비되지 않았어요. 서버 업데이트 후에 쓸 수 있어요.",
+  "sendWrongAnswer": "오답 찍어 선생님께 보내기",
+  "sendWrongAnswerHint": "찍으면 내 오답 폴더에 저장되고, 반 선생님도 볼 수 있어요",
+  "sendToWhichClass": "어느 반 선생님께 보낼까요?"
 }

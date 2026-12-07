@@ -999,4 +999,14 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get classServerNotReady =>
       'Class features aren\'t on the server yet. They\'ll work after the server update.';
+
+  @override
+  String get sendWrongAnswer => 'Snap a mistake and send it to your teacher';
+
+  @override
+  String get sendWrongAnswerHint =>
+      'It\'s saved in your folders and your class teacher can see it';
+
+  @override
+  String get sendToWhichClass => 'Send to which class?';
 }

@@ -1792,6 +1792,24 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'반 기능 서버가 아직 준비되지 않았어요. 서버 업데이트 후에 쓸 수 있어요.'**
   String get classServerNotReady;
+
+  /// No description provided for @sendWrongAnswer.
+  ///
+  /// In ko, this message translates to:
+  /// **'오답 찍어 선생님께 보내기'**
+  String get sendWrongAnswer;
+
+  /// No description provided for @sendWrongAnswerHint.
+  ///
+  /// In ko, this message translates to:
+  /// **'찍으면 내 오답 폴더에 저장되고, 반 선생님도 볼 수 있어요'**
+  String get sendWrongAnswerHint;
+
+  /// No description provided for @sendToWhichClass.
+  ///
+  /// In ko, this message translates to:
+  /// **'어느 반 선생님께 보낼까요?'**
+  String get sendToWhichClass;
 }
 
 class _AppLocalizationsDelegate

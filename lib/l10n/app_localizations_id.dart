@@ -997,4 +997,14 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get classServerNotReady =>
       'Server fitur kelas belum siap. Bisa dipakai setelah server diperbarui.';
+
+  @override
+  String get sendWrongAnswer => 'Foto soal yang salah dan kirim ke guru';
+
+  @override
+  String get sendWrongAnswerHint =>
+      'Disimpan di folder Anda dan guru kelas bisa melihatnya';
+
+  @override
+  String get sendToWhichClass => 'Kirim ke kelas mana?';
 }

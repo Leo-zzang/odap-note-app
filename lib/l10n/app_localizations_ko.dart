@@ -966,4 +966,13 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get classServerNotReady =>
       '반 기능 서버가 아직 준비되지 않았어요. 서버 업데이트 후에 쓸 수 있어요.';
+
+  @override
+  String get sendWrongAnswer => '오답 찍어 선생님께 보내기';
+
+  @override
+  String get sendWrongAnswerHint => '찍으면 내 오답 폴더에 저장되고, 반 선생님도 볼 수 있어요';
+
+  @override
+  String get sendToWhichClass => '어느 반 선생님께 보낼까요?';
 }
