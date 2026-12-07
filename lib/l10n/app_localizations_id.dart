@@ -997,4 +997,90 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get classServerNotReady =>
       'Server fitur kelas belum siap. Bisa dipakai setelah server diperbarui.';
+
+  @override
+  String get modeOneProblem => 'Satu soal';
+
+  @override
+  String get modePageGrade => 'Koreksi halaman';
+
+  @override
+  String get cameraHintPage => 'Foto seluruh halaman yang sudah dikerjakan';
+
+  @override
+  String get gradeTitle => 'Hasil koreksi';
+
+  @override
+  String get grading => 'AI sedang mengoreksi. Sekitar 30 detik.';
+
+  @override
+  String gradeSummary(int total, int wrong) {
+    return '$wrong dari $total salah';
+  }
+
+  @override
+  String get gradeCheckHint =>
+      'AI bisa keliru. Ketuk soal untuk mengubah hasilnya.';
+
+  @override
+  String get gradeCorrect => 'Benar';
+
+  @override
+  String get gradeWrong => 'Salah';
+
+  @override
+  String get gradeBlank => 'Kosong';
+
+  @override
+  String gradeMyAnswer(String answer) {
+    return 'Jawabanku: $answer';
+  }
+
+  @override
+  String gradeRightAnswer(String answer) {
+    return 'Kunci: $answer';
+  }
+
+  @override
+  String gradeProblemNo(String number) {
+    return 'No. $number';
+  }
+
+  @override
+  String gradeSave(int count) {
+    return 'Simpan $count soal salah';
+  }
+
+  @override
+  String gradeSaved(int count) {
+    return '$count soal disimpan';
+  }
+
+  @override
+  String get gradeAllCorrect => 'Semua benar! Tidak ada yang perlu disimpan.';
+
+  @override
+  String gradeFailed(String error) {
+    return 'Gagal mengoreksi: $error';
+  }
+
+  @override
+  String get gradeNoProblems =>
+      'Soal tidak ditemukan. Foto ulang seluruh halaman dengan jelas.';
+
+  @override
+  String get gradeMarked => 'Tanda koreksi terbaca';
+
+  @override
+  String get gradeUnsure => 'AI ragu';
+
+  @override
+  String get gradePremiumTitle => 'Koreksi halaman adalah fitur Premium';
+
+  @override
+  String get gradePremiumBody =>
+      'Foto halaman yang sudah dikerjakan, AI mengoreksi dan menyimpan soal yang salah saja. Tanpa kunci jawaban.';
+
+  @override
+  String get gradeRetry => 'Coba lagi';
 }

@@ -10,7 +10,10 @@
  *    싼 Haiku가 한 번에 3문제(숫자만 바꾼 쌍둥이·조건을 바꾼 문제·한 단계 어려운 문제)를 만들어요.
  *    학생이 또 틀리면 쉬운 문제 2개를 한 번 더 만들어요 (최대 5문제).
  *    같은 문제의 유사문제는 저장해 두었다가 다른 학생에게도 다시 써요 (AI 비용 0원).
- * 4) verifySubscription: 구글 플레이 구독 영수증 확인.
+ * 4) gradePage (다 푼 문제집 한 쪽 사진, 이용권 1회 / 프리미엄은 차감 없음):
+ *    Haiku가 문제를 모두 찾아 학생 답을 채점하고, 틀린 것만 Sonnet(월 예산 안)으로 다시 확인해요.
+ *    빨간 펜 채점 표시가 이미 있으면 그 표시를 따라요.
+ * 4-1) verifySubscription: 구글 플레이 구독 영수증 확인.
  * 5) classroom: 선생님 모드 (반 만들기·참여, 공유한 오답 보기, 코멘트) → classes.ts
  *
  * 한 사람당 한 달 등록 300장, 해설 300회, 실제 AI 비용을 users/{uid}.usage 에 기록해요.
@@ -64,6 +67,12 @@ const MONTHLY_SIMILAR_LIMIT = 300;
  */
 const SIMILAR_COST_CEILING_USD = 1.6;
 const LOW_PRICE_SIMILAR_COST_CEILING_USD = 0.6;
+/**
+ * 한 쪽 채점(gradePage) 한 달 상한. 한 쪽에 약 5원(Haiku) + 틀린 문제 다시 보기(Sonnet 예산 안, 넘으면 Haiku).
+ * 100쪽을 모두 써도 약 500원 + Sonnet 월 예산(약 870원)이라 구독료 안에서 끝나요.
+ */
+const MONTHLY_GRADE_LIMIT = 100;
+const LOW_PRICE_MONTHLY_GRADE_LIMIT = 30;
 /** 어려운 문제에 Sonnet을 쓰는 한 달 예산(달러). 넘으면 그 달은 Haiku로만 해설해요. */
 const MONTHLY_ADVANCED_BUDGET_USD = 0.6;
 
@@ -174,6 +183,13 @@ const MSG = {
     ja: "今月の類題作成の回数を使い切りました。来月1日にリセットされます。",
     vi: "Bạn đã dùng hết lượt tạo bài tương tự của tháng này. Lượt sẽ được làm mới vào ngày 1 tháng sau.",
     id: "Jatah soal serupa bulan ini sudah habis. Akan diisi ulang tanggal 1 bulan depan.",
+  },
+  monthlyGrades: {
+    ko: "이번 달 한 쪽 채점 횟수를 다 썼어요. 다음 달 1일에 다시 채워져요.",
+    en: "You've used this month's page gradings. They reset on the 1st of next month.",
+    ja: "今月のページ採点の回数を使い切りました。来月1日にリセットされます。",
+    vi: "Bạn đã dùng hết lượt chấm trang của tháng này. Lượt sẽ được làm mới vào ngày 1 tháng sau.",
+    id: "Jatah koreksi halaman bulan ini sudah habis. Akan diisi ulang tanggal 1 bulan depan.",
   },
   noCredits: {
     ko: "무료 AI 해설 횟수를 다 썼어요. 프리미엄을 구독하면 무제한으로 쓸 수 있어요.",
@@ -394,6 +410,7 @@ interface MonthUsage {
   registers: number;
   explains: number;
   similars: number;
+  grades: number;
   costUsd: number;
   advancedUsd: number;
 }
@@ -401,9 +418,9 @@ interface MonthUsage {
 function monthUsage(snap: FirebaseFirestore.DocumentSnapshot): MonthUsage {
   const m = snap.exists ? snap.get("usage") : undefined;
   const num = (v: unknown) => (typeof v === "number" ? v : 0);
-  if (!m || m.month !== thisMonth()) return { registers: 0, explains: 0, similars: 0, costUsd: 0, advancedUsd: 0 };
+  if (!m || m.month !== thisMonth()) return { registers: 0, explains: 0, similars: 0, grades: 0, costUsd: 0, advancedUsd: 0 };
   return {
-    registers: num(m.registers), explains: num(m.explains), similars: num(m.similars),
+    registers: num(m.registers), explains: num(m.explains), similars: num(m.similars), grades: num(m.grades),
     costUsd: num(m.costUsd), advancedUsd: num(m.advancedUsd),
   };
 }
@@ -411,7 +428,7 @@ function monthUsage(snap: FirebaseFirestore.DocumentSnapshot): MonthUsage {
 /** 이번 달 사용량을 늘려요. limit을 주면 넘을 때 거절해요. */
 async function bumpMonth(
   uid: string,
-  key: "registers" | "explains" | "similars",
+  key: "registers" | "explains" | "similars" | "grades",
   limit: number,
   lang: Lang,
 ): Promise<MonthUsage> {
@@ -420,9 +437,9 @@ async function bumpMonth(
     const snap = await tx.get(ref);
     const u = monthUsage(snap);
     const lowPrice = LOW_PRICE_REGIONS.has(String(snap.get("region") ?? ""));
-    if (lowPrice) limit = Math.min(limit, LOW_PRICE_MONTHLY_LIMIT);
+    if (lowPrice) limit = Math.min(limit, key === "grades" ? LOW_PRICE_MONTHLY_GRADE_LIMIT : LOW_PRICE_MONTHLY_LIMIT);
     if (u[key] >= limit) {
-      const limitMsg = { registers: "monthlyRegisters", explains: "monthlyExplains", similars: "monthlySimilars" } as const;
+      const limitMsg = { registers: "monthlyRegisters", explains: "monthlyExplains", similars: "monthlySimilars", grades: "monthlyGrades" } as const;
       throw new HttpsError("resource-exhausted", msg(limitMsg[key], lang));
     }
     u[key] += 1;
@@ -903,6 +920,268 @@ export const similarProblems = onCall(
       throw toHttpsError(err, "유사문제를 만들", lang);
     } finally {
       await addCost(uid, meter.usd);
+    }
+  },
+);
+
+// ───────────────────────── 4) 한 쪽 채점 (숙제 사진 → 오답만 골라내기) ─────────────────────────
+// 학생이 다 푼 문제집 한 쪽을 찍으면:
+//   1차: 싼 Haiku가 쪽 안의 문제를 모두 찾아 옮겨 적고, 학생이 쓴 답을 읽고, 직접 풀어서 맞았는지 판단해요.
+//        이미 빨간 펜 채점 표시(○ / ✗ / 빗금)가 있으면 그 표시를 그대로 따라요(풀지 않아도 돼서 정확하고 싸요).
+//   2차: AI가 "틀렸다" 또는 "자신 없다"고 한 문제만 한 번 더 풀어 봐요.
+//        Sonnet 월 예산이 남아 있으면 Sonnet, 다 썼거나 싼 나라면 Haiku(꼼꼼하게).
+//        (맞은 문제를 틀렸다고 하는 실수를 줄여요.)
+// 결과는 앱에서 학생이 한 번 확인하고 고친 뒤 틀린 문제만 오답노트에 저장해요.
+// 한 쪽에 이용권 1회 / 프리미엄은 차감 없음. 한 달 MONTHLY_GRADE_LIMIT 쪽.
+
+type Verdict = "correct" | "wrong" | "blank";
+
+interface GradeRequest {
+  imageBase64: string; // 찍은 쪽 전체 (JPEG)
+  existingFolders?: { level: string; subject: string }[];
+  lang?: string;
+}
+
+interface GradedProblem {
+  number: string;
+  /** 사진 안 문제 위치, 0~1000 비율 (왼쪽 위 x0,y0 / 오른쪽 아래 x1,y1) */
+  box: { x0: number; y0: number; x1: number; y1: number };
+  stem: string;
+  choices: string[];
+  hasFigure: boolean;
+  unit: string;
+  difficulty: Difficulty;
+  studentAnswer: string;
+  correctAnswer: string;
+  verdict: Verdict;
+  /** 사진에 이미 채점 표시(빨간 펜 등)가 있어서 그걸 따랐는지 */
+  markedOnPage: boolean;
+  explanation: string;
+  confident: boolean;
+}
+
+interface GradePass1 {
+  levelKind: "student" | "exam";
+  level: string;
+  subject: string;
+  problems: GradedProblem[];
+}
+
+interface GradeResult extends GradePass1 {
+  creditsLeft: number | null;
+}
+
+function gradeSchemaFor(lang: Lang): object {
+  const L = LANGS[lang];
+  const ko = lang === "ko";
+  return {
+    type: "object",
+    additionalProperties: false,
+    required: ["levelKind", "level", "subject", "problems"],
+    properties: {
+      levelKind: { type: "string", enum: ["student", "exam"] },
+      level: {
+        type: "string",
+        description: ko
+          ? "이 쪽 문제들의 학년('중2', '고1' 등) 또는 시험 이름. '알 수 없음'은 쓰지 말고 가장 가능성 높은 하나"
+          : `Grade in ${L.name} like ${L.grades}, or exam name. Never 'unknown'`,
+      },
+      subject: { type: "string", description: ko ? "과목 (수학, 영어 등)" : `Subject name in ${L.name}` },
+      problems: {
+        type: "array",
+        description: ko ? "쪽에 있는 문제를 위에서 아래, 왼쪽 단부터 순서대로 모두" : "Every problem on the page in reading order",
+        items: {
+          type: "object",
+          additionalProperties: false,
+          required: [
+            "number", "box", "stem", "choices", "hasFigure", "unit", "difficulty",
+            "studentAnswer", "correctAnswer", "verdict", "markedOnPage", "explanation", "confident",
+          ],
+          properties: {
+            number: { type: "string", description: ko ? "문제 번호 (예: '3', '12-2')" : "Problem number as printed" },
+            box: {
+              type: "object",
+              additionalProperties: false,
+              required: ["x0", "y0", "x1", "y1"],
+              description: ko
+                ? "사진 안에서 이 문제(번호·본문·보기·학생 풀이 포함)를 감싸는 사각형. 사진 너비·높이를 1000으로 본 정수 좌표"
+                : "Box around this problem (number, text, choices, student's work), integer coordinates where the photo width and height are 1000",
+              properties: {
+                x0: { type: "integer" }, y0: { type: "integer" }, x1: { type: "integer" }, y1: { type: "integer" },
+              },
+            },
+            stem: { type: "string", description: ko ? "문제 본문(보기 제외)을 인쇄된 그대로. 학생 글씨는 빼기. 수식은 $...$" : "Printed problem text without choices or the student's handwriting. Math as $...$" },
+            choices: { type: "array", items: { type: "string" }, description: ko ? "객관식 보기 내용만 순서대로(번호 기호 제외). 주관식이면 빈 배열" : "Multiple-choice options without labels; empty if none" },
+            hasFigure: { type: "boolean", description: ko ? "그림·그래프·표가 있으면 true" : "true if there is a figure, graph or table" },
+            unit: { type: "string", description: ko ? "단원" : `Unit in ${L.name}` },
+            difficulty: { type: "string", enum: ["easy", "normal", "hard"] },
+            studentAnswer: { type: "string", description: ko ? "학생이 손으로 쓰거나 표시한 최종 답. 없으면 빈 문자열" : "The student's handwritten or marked final answer; empty if none" },
+            correctAnswer: { type: "string", description: ko ? "정답 (객관식이면 '③ 내용')" : "Correct answer (for multiple choice: '③ option text')" },
+            verdict: { type: "string", enum: ["correct", "wrong", "blank"], description: ko ? "학생 답이 맞으면 correct, 틀리면 wrong, 답을 안 썼으면 blank" : "correct, wrong, or blank if the student wrote no answer" },
+            markedOnPage: { type: "boolean", description: ko ? "사진에 이미 채점 표시(○, ✗, 빗금 등)가 있어서 그 표시를 따랐으면 true" : "true if grading marks (circle, X, slash) were already on the page and you followed them" },
+            explanation: { type: "string", description: ko ? "wrong·blank일 때만: 핵심 개념과 단계별 풀이, 마지막에 학생이 어디서 틀렸는지 한 줄. correct면 빈 문자열. 수식은 $...$" : `Only for wrong/blank: key concept and step-by-step solution in ${L.name}, ending with one line on where the student went wrong. Empty if correct` },
+            confident: { type: "boolean", description: ko ? "글씨를 잘 읽었고 정답에 확신이 있으면 true" : "true if you read the handwriting clearly and are sure of the answer" },
+          },
+        },
+      },
+    },
+  };
+}
+
+function gradeSystemFor(lang: Lang): string {
+  if (lang === "ko") {
+    return (
+      "당신은 한국 학생의 숙제를 채점하는 꼼꼼한 선생님이에요. 사진은 학생이 다 푼 문제집 한 쪽이에요. " +
+      "쪽 안의 문제를 하나도 빠짐없이 찾아서, 각 문제마다 인쇄된 문제를 옮겨 적고, 학생이 쓴 최종 답을 읽고, " +
+      "직접 끝까지 풀어서 학생 답이 맞았는지 판단해요. " +
+      "학생이 쓴 풀이 과정이 아니라 최종 답(답란, 동그라미 친 보기, 마지막 줄)을 기준으로 채점해요. " +
+      "같은 값이면 형태가 달라도(예: 0.5와 1/2, 약분 안 한 분수는 문제가 요구하지 않는 한) 맞음으로 봐요. " +
+      "이미 빨간 펜 같은 채점 표시(○, ✓, ✗, 빗금)가 있으면 그 표시를 따르고 markedOnPage를 true로 해요. " +
+      "글씨가 흐리거나 확신이 없으면 confident를 false로 해요. 쪽에 문제가 없으면 problems를 빈 배열로 해요."
+    );
+  }
+  const L = LANGS[lang];
+  return (
+    "You are a careful teacher grading a student's homework. The photo is one fully-solved workbook page. " +
+    "Find every problem on the page. For each one, transcribe the printed problem, read the student's final answer, " +
+    "solve it yourself completely, and decide whether the student's answer is right. " +
+    "Grade the final answer (answer box, circled choice, last line), not the working. " +
+    "Equivalent forms count as correct (0.5 and 1/2) unless the problem asks for a specific form. " +
+    "If grading marks (red circle, check, X, slash) are already on the page, follow them and set markedOnPage to true. " +
+    `Use the ${L.curriculum}. Write level, subject, unit and explanations in ${L.name}. ` +
+    "If the handwriting is unclear or you are unsure, set confident to false. If there are no problems, return an empty array."
+  );
+}
+
+const RECHECK_SCHEMA = {
+  type: "object",
+  additionalProperties: false,
+  required: ["results"],
+  properties: {
+    results: {
+      type: "array",
+      items: {
+        type: "object",
+        additionalProperties: false,
+        required: ["number", "correctAnswer", "verdict", "explanation", "confident"],
+        properties: {
+          number: { type: "string" },
+          correctAnswer: { type: "string" },
+          verdict: { type: "string", enum: ["correct", "wrong", "blank"] },
+          explanation: { type: "string", description: "wrong·blank일 때만 단계별 해설(학생 언어). correct면 빈 문자열. 수식은 $...$" },
+          confident: { type: "boolean" },
+        },
+      },
+    },
+  },
+};
+
+function cleanBox(b: unknown): GradedProblem["box"] {
+  const o = (b ?? {}) as Record<string, unknown>;
+  const n = (v: unknown) => Math.max(0, Math.min(1000, Math.round(typeof v === "number" ? v : 0)));
+  let [x0, y0, x1, y1] = [n(o.x0), n(o.y0), n(o.x1), n(o.y1)];
+  if (x1 < x0) [x0, x1] = [x1, x0];
+  if (y1 < y0) [y0, y1] = [y1, y0];
+  // 너무 작으면 위치를 모르는 것으로 보고 쪽 전체를 써요.
+  if (x1 - x0 < 20 || y1 - y0 < 10) return { x0: 0, y0: 0, x1: 1000, y1: 1000 };
+  return { x0, y0, x1, y1 };
+}
+
+export const gradePage = onCall(
+  { secrets: [anthropicKey], region: "asia-northeast3", timeoutSeconds: 300, memory: "512MiB" },
+  async (request): Promise<GradeResult> => {
+    const data = request.data as GradeRequest;
+    const lang = langOf(data?.lang);
+    const uid = request.auth?.uid;
+    if (!uid) throw new HttpsError("unauthenticated", msg("login", lang));
+    if (!data?.imageBase64) throw new HttpsError("invalid-argument", msg("needPhoto", lang));
+    if (data.imageBase64.length > 7_000_000) throw new HttpsError("invalid-argument", msg("photoTooBig", lang));
+
+    const usage = await bumpMonth(uid, "grades", MONTHLY_GRADE_LIMIT, lang);
+    const creditsLeft = await useCredit(uid, lang);
+    const meter = { usd: 0 };
+    let advanced = 0;
+    const client = new Anthropic({ apiKey: anthropicKey.value() });
+    const page = jpeg(data.imageBase64);
+
+    try {
+      const first = await callJson<GradePass1>(client, {
+        model: HAIKU, effort: "high", schema: gradeSchemaFor(lang), system: gradeSystemFor(lang),
+        maxTokens: 32000, lang, meter,
+        content: [
+          page,
+          {
+            type: "text",
+            text:
+              (lang === "ko" ? "이 쪽을 채점해 주세요." : "Please grade this page.") +
+              folderHint(data.existingFolders, lang),
+          },
+        ],
+      });
+      const problems: GradedProblem[] = (Array.isArray(first.problems) ? first.problems : [])
+        .slice(0, 40)
+        .map((p) => ({
+          ...p,
+          number: String(p.number ?? "").slice(0, 20),
+          stem: String(p.stem ?? ""),
+          studentAnswer: String(p.studentAnswer ?? ""),
+          correctAnswer: String(p.correctAnswer ?? ""),
+          explanation: String(p.explanation ?? ""),
+          box: cleanBox(p.box),
+          choices: (Array.isArray(p.choices) ? p.choices : []).filter((c) => typeof c === "string").slice(0, 10),
+          verdict: (["correct", "wrong", "blank"] as const).includes(p.verdict) ? p.verdict : "wrong",
+        }));
+
+      // 2차: AI가 직접 푼 문제 중 "틀림" 또는 "자신 없음"만 다시 풀어 봐요. 채점 표시를 따른 문제는 그대로 둬요.
+      const recheck = problems.filter((p) => !p.markedOnPage && (p.verdict !== "correct" || !p.confident));
+      if (recheck.length > 0) {
+        const useSonnet = !usage.lowPrice && usage.advancedUsd < MONTHLY_ADVANCED_BUDGET_USD;
+        const model = useSonnet ? SONNET : HAIKU;
+        const before = meter.usd;
+        const marks = ["①", "②", "③", "④", "⑤", "⑥", "⑦", "⑧", "⑨", "⑩"];
+        const list = recheck
+          .map(
+            (p) =>
+              `[${p.number}] ${p.stem}` +
+              (p.choices.length ? "\n" + p.choices.map((c, i) => `${marks[i]} ${c}`).join("\n") : "") +
+              `\n- ${lang === "ko" ? "학생 답" : "Student's answer"}: ${p.studentAnswer || "(blank)"}`,
+          )
+          .join("\n\n");
+        try {
+          const second = await callJson<{ results: Pick<GradedProblem, "number" | "correctAnswer" | "verdict" | "explanation" | "confident">[] }>(
+            client,
+            {
+              model, effort: useSonnet ? "medium" : "high", schema: RECHECK_SCHEMA,
+              system:
+                gradeSystemFor(lang) +
+                (lang === "ko"
+                  ? " 이번에는 아래 문제들만 다시 풀어서 학생 답이 맞는지 확인해요. 앞선 채점이 틀렸을 수 있어요. 해설은 한국어로 써요."
+                  : ` This time only re-solve the problems listed below and check the student's answers; the earlier grading may be wrong. Write explanations in ${LANGS[lang].name}.`),
+              maxTokens: 24000, lang, meter,
+              content: [page, { type: "text", text: list }],
+            },
+          );
+          for (const r of Array.isArray(second.results) ? second.results : []) {
+            const p = recheck.find((q) => q.number === String(r.number));
+            if (!p || !["correct", "wrong", "blank"].includes(r.verdict)) continue;
+            p.verdict = p.studentAnswer.trim() === "" && r.verdict !== "correct" ? "blank" : r.verdict;
+            p.correctAnswer = r.correctAnswer || p.correctAnswer;
+            p.explanation = r.verdict === "correct" ? "" : r.explanation || p.explanation;
+            p.confident = r.confident;
+          }
+        } catch (err) {
+          // 다시 보기가 실패해도 1차 결과는 돌려줘요 (학생이 확인 화면에서 고칠 수 있어요).
+          console.warn("grade recheck failed", err);
+        }
+        if (useSonnet) advanced = meter.usd - before;
+      }
+
+      return { ...first, problems, creditsLeft };
+    } catch (err) {
+      if (creditsLeft !== null) await refundCredit(uid);
+      throw toHttpsError(err, "채점하", lang);
+    } finally {
+      await addCost(uid, meter.usd, advanced);
     }
   },
 );

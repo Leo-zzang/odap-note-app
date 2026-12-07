@@ -999,4 +999,90 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get classServerNotReady =>
       'Class features aren\'t on the server yet. They\'ll work after the server update.';
+
+  @override
+  String get modeOneProblem => 'One problem';
+
+  @override
+  String get modePageGrade => 'Grade a page';
+
+  @override
+  String get cameraHintPage => 'Fit the whole solved page in the frame';
+
+  @override
+  String get gradeTitle => 'Grading result';
+
+  @override
+  String get grading => 'AI is grading. This takes about 30 seconds.';
+
+  @override
+  String gradeSummary(int total, int wrong) {
+    return '$wrong of $total wrong';
+  }
+
+  @override
+  String get gradeCheckHint =>
+      'AI can make mistakes. Tap a problem to change its result.';
+
+  @override
+  String get gradeCorrect => 'Correct';
+
+  @override
+  String get gradeWrong => 'Wrong';
+
+  @override
+  String get gradeBlank => 'Blank';
+
+  @override
+  String gradeMyAnswer(String answer) {
+    return 'My answer: $answer';
+  }
+
+  @override
+  String gradeRightAnswer(String answer) {
+    return 'Answer: $answer';
+  }
+
+  @override
+  String gradeProblemNo(String number) {
+    return 'No. $number';
+  }
+
+  @override
+  String gradeSave(int count) {
+    return 'Save $count wrong to my notebook';
+  }
+
+  @override
+  String gradeSaved(int count) {
+    return 'Saved $count problems to your notebook';
+  }
+
+  @override
+  String get gradeAllCorrect => 'All correct! Nothing to save.';
+
+  @override
+  String gradeFailed(String error) {
+    return 'Couldn\'t grade: $error';
+  }
+
+  @override
+  String get gradeNoProblems =>
+      'No problems found. Retake with the whole page clearly visible.';
+
+  @override
+  String get gradeMarked => 'Read grading mark';
+
+  @override
+  String get gradeUnsure => 'AI unsure';
+
+  @override
+  String get gradePremiumTitle => 'Page grading is a Premium feature';
+
+  @override
+  String get gradePremiumBody =>
+      'Snap a solved page and AI grades it, then puts only the wrong ones in your notebook. No answer key needed.';
+
+  @override
+  String get gradeRetry => 'Try again';
 }

@@ -1792,6 +1792,144 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'반 기능 서버가 아직 준비되지 않았어요. 서버 업데이트 후에 쓸 수 있어요.'**
   String get classServerNotReady;
+
+  /// No description provided for @modeOneProblem.
+  ///
+  /// In ko, this message translates to:
+  /// **'한 문제'**
+  String get modeOneProblem;
+
+  /// No description provided for @modePageGrade.
+  ///
+  /// In ko, this message translates to:
+  /// **'한 쪽 채점'**
+  String get modePageGrade;
+
+  /// No description provided for @cameraHintPage.
+  ///
+  /// In ko, this message translates to:
+  /// **'다 푼 쪽이 전부 들어오게 찍어 주세요'**
+  String get cameraHintPage;
+
+  /// No description provided for @gradeTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'채점 결과'**
+  String get gradeTitle;
+
+  /// No description provided for @grading.
+  ///
+  /// In ko, this message translates to:
+  /// **'AI가 채점하고 있어요. 30초쯤 걸려요.'**
+  String get grading;
+
+  /// No description provided for @gradeSummary.
+  ///
+  /// In ko, this message translates to:
+  /// **'{total}문제 중 {wrong}문제 틀렸어요'**
+  String gradeSummary(int total, int wrong);
+
+  /// No description provided for @gradeCheckHint.
+  ///
+  /// In ko, this message translates to:
+  /// **'AI도 가끔 틀려요. 결과가 다르면 문제를 눌러서 바꿔 주세요.'**
+  String get gradeCheckHint;
+
+  /// No description provided for @gradeCorrect.
+  ///
+  /// In ko, this message translates to:
+  /// **'맞음'**
+  String get gradeCorrect;
+
+  /// No description provided for @gradeWrong.
+  ///
+  /// In ko, this message translates to:
+  /// **'틀림'**
+  String get gradeWrong;
+
+  /// No description provided for @gradeBlank.
+  ///
+  /// In ko, this message translates to:
+  /// **'안 풂'**
+  String get gradeBlank;
+
+  /// No description provided for @gradeMyAnswer.
+  ///
+  /// In ko, this message translates to:
+  /// **'내 답: {answer}'**
+  String gradeMyAnswer(String answer);
+
+  /// No description provided for @gradeRightAnswer.
+  ///
+  /// In ko, this message translates to:
+  /// **'정답: {answer}'**
+  String gradeRightAnswer(String answer);
+
+  /// No description provided for @gradeProblemNo.
+  ///
+  /// In ko, this message translates to:
+  /// **'{number}번'**
+  String gradeProblemNo(String number);
+
+  /// No description provided for @gradeSave.
+  ///
+  /// In ko, this message translates to:
+  /// **'틀린 {count}문제 오답노트에 저장'**
+  String gradeSave(int count);
+
+  /// No description provided for @gradeSaved.
+  ///
+  /// In ko, this message translates to:
+  /// **'{count}문제를 오답노트에 저장했어요'**
+  String gradeSaved(int count);
+
+  /// No description provided for @gradeAllCorrect.
+  ///
+  /// In ko, this message translates to:
+  /// **'모두 맞았어요! 저장할 오답이 없어요.'**
+  String get gradeAllCorrect;
+
+  /// No description provided for @gradeFailed.
+  ///
+  /// In ko, this message translates to:
+  /// **'채점하지 못했어요: {error}'**
+  String gradeFailed(String error);
+
+  /// No description provided for @gradeNoProblems.
+  ///
+  /// In ko, this message translates to:
+  /// **'문제를 찾지 못했어요. 쪽 전체가 잘 보이게 다시 찍어 주세요.'**
+  String get gradeNoProblems;
+
+  /// No description provided for @gradeMarked.
+  ///
+  /// In ko, this message translates to:
+  /// **'채점 표시 읽음'**
+  String get gradeMarked;
+
+  /// No description provided for @gradeUnsure.
+  ///
+  /// In ko, this message translates to:
+  /// **'AI가 헷갈려요'**
+  String get gradeUnsure;
+
+  /// No description provided for @gradePremiumTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'한 쪽 채점은 프리미엄 기능이에요'**
+  String get gradePremiumTitle;
+
+  /// No description provided for @gradePremiumBody.
+  ///
+  /// In ko, this message translates to:
+  /// **'다 푼 쪽을 찍으면 AI가 채점하고, 틀린 문제만 골라 오답노트에 넣어 줘요. 답지가 없어도 돼요.'**
+  String get gradePremiumBody;
+
+  /// No description provided for @gradeRetry.
+  ///
+  /// In ko, this message translates to:
+  /// **'다시 채점'**
+  String get gradeRetry;
 }
 
 class _AppLocalizationsDelegate

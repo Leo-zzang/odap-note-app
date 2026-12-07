@@ -775,6 +775,19 @@ class _ProblemSection extends StatelessWidget {
                 ],
               ),
             ),
+          // 한 쪽 채점으로 저장한 문제: 숙제에 내가 쓴 답
+          if (showAnswer && filed && note.myAnswer != null)
+            Padding(
+              padding: const EdgeInsets.only(left: 36, top: 6),
+              child: Text(
+                t.gradeMyAnswer(note.myAnswer!),
+                style: TextStyle(
+                  fontSize: 13,
+                  color: Colors.red.shade700,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
           if (showExplain &&
               filed &&
               note.explanation == null &&

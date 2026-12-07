@@ -8,12 +8,19 @@ import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
 
 import 'lang.dart';
+import 'plan.dart';
+import 'plan_sheet.dart';
 
 /// 무음 카메라: 셔터(takePicture)를 쓰지 않고 미리보기 화면의 한 장면을 저장해서
 /// 촬영음이 나지 않아요. 찍은 사진 파일 경로를 돌려줘요(취소하면 null).
 /// 앨범(갤러리)에 있는 사진이나 화면 캡처도 골라서 등록할 수 있어요.
+///
+/// [pageMode]를 주면 셔터 위에 "한 문제 | 한 쪽 채점" 고르기가 보여요.
+/// 닫힌 뒤 [pageMode].value로 어느 쪽을 골랐는지 알 수 있어요.
 class SilentCameraScreen extends StatefulWidget {
-  const SilentCameraScreen({super.key});
+  const SilentCameraScreen({super.key, this.pageMode});
+
+  final ValueNotifier<bool>? pageMode;
 
   @override
   State<SilentCameraScreen> createState() => _SilentCameraScreenState();
@@ -81,8 +88,9 @@ class _SilentCameraScreenState extends State<SilentCameraScreen> {
     } catch (e) {
       if (!mounted) return;
       setState(() => _capturing = false);
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(context.l10n.captureFailed('$e'))));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(context.l10n.captureFailed('$e'))));
     }
   }
 
@@ -98,9 +106,55 @@ class _SilentCameraScreenState extends State<SilentCameraScreen> {
       if (picked != null && mounted) Navigator.pop(context, picked.path);
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(context.l10n.cameraOpenFailed('$e'))));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(context.l10n.cameraOpenFailed('$e'))),
+      );
     }
+  }
+
+  /// 한 쪽 채점은 프리미엄 기능이에요. 무료면 안내 후 요금제 창을 열어요.
+  Future<void> _setPageMode(bool v) async {
+    final mode = widget.pageMode!;
+    if (v && !Plan.instance.premium.value) {
+      await showGradePremiumDialog(context);
+      if (!Plan.instance.premium.value) return;
+    }
+    setState(() => mode.value = v);
+  }
+
+  Widget _modeSwitch(BuildContext context) {
+    final page = widget.pageMode!.value;
+    Widget item(String label, bool value) => GestureDetector(
+      onTap: () => _setPageMode(value),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        decoration: BoxDecoration(
+          color: page == value ? Colors.white : Colors.transparent,
+          borderRadius: BorderRadius.circular(18),
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            color: page == value ? Colors.black : Colors.white,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+      ),
+    );
+    return Container(
+      padding: const EdgeInsets.all(3),
+      decoration: BoxDecoration(
+        color: Colors.black54,
+        borderRadius: BorderRadius.circular(21),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          item(context.l10n.modeOneProblem, false),
+          item(context.l10n.modePageGrade, true),
+        ],
+      ),
+    );
   }
 
   Future<void> _toggleTorch() async {
@@ -114,6 +168,7 @@ class _SilentCameraScreenState extends State<SilentCameraScreen> {
   @override
   Widget build(BuildContext context) {
     final c = _controller;
+    final page = widget.pageMode?.value ?? false;
     return Scaffold(
       backgroundColor: Colors.black,
       body: SafeArea(
@@ -135,8 +190,8 @@ class _SilentCameraScreenState extends State<SilentCameraScreen> {
               IgnorePointer(
                 child: Center(
                   child: FractionallySizedBox(
-                    widthFactor: 0.9,
-                    heightFactor: 0.55,
+                    widthFactor: page ? 0.94 : 0.9,
+                    heightFactor: page ? 0.78 : 0.55,
                     child: DecoratedBox(
                       decoration: BoxDecoration(
                         border: Border.all(color: Colors.white70, width: 2),
@@ -173,11 +228,19 @@ class _SilentCameraScreenState extends State<SilentCameraScreen> {
               left: 56,
               right: 56,
               child: Text(
-                context.l10n.cameraHint,
+                page ? context.l10n.cameraHintPage : context.l10n.cameraHint,
                 textAlign: TextAlign.center,
                 style: const TextStyle(color: Colors.white70),
               ),
             ),
+            // 셔터 위: 한 문제 / 한 쪽 채점
+            if (widget.pageMode != null)
+              Positioned(
+                bottom: 126,
+                left: 0,
+                right: 0,
+                child: Center(child: _modeSwitch(context)),
+              ),
             // 왼쪽 아래: 앨범에서 고르기
             Positioned(
               bottom: 44,

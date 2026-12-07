@@ -7,6 +7,7 @@ import 'class_screen.dart';
 import 'class_service.dart';
 import 'folder_screen.dart';
 import 'gold.dart';
+import 'grade_screen.dart';
 import 'lang.dart';
 import 'move_folder_sheet.dart';
 import 'note_store.dart';
@@ -96,14 +97,39 @@ class _HomeScreenState extends State<HomeScreen> {
         return;
       }
     }
+    // 카메라에서 "한 문제 / 한 쪽 채점"을 골라요. 다시 찍어도 고른 쪽을 기억해요.
+    final pageMode = ValueNotifier<bool>(false);
     while (true) {
       if (!mounted) return;
       // 앱 안의 무음 카메라로 찍어요 (공부 중에도 소리 없이).
       final shot = await Navigator.push<String>(
         context,
-        MaterialPageRoute(builder: (_) => const SilentCameraScreen()),
+        MaterialPageRoute(
+          builder: (_) => SilentCameraScreen(pageMode: pageMode),
+        ),
       );
       if (shot == null || !mounted) return; // 촬영 취소
+
+      // 한 쪽 채점: AI가 채점 → 학생이 확인 → 틀린 문제만 저장 (프리미엄).
+      if (pageMode.value) {
+        if (!_ai.available) {
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text(context.l10n.aiNotConnected)));
+          return;
+        }
+        final saved = await Navigator.push<int>(
+          context,
+          MaterialPageRoute(builder: (_) => GradeScreen(photoPath: shot)),
+        );
+        if (saved == gradeRetake) continue;
+        if (saved != null && saved > 0 && mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(context.l10n.gradeSaved(saved))),
+          );
+        }
+        return;
+      }
 
       final result = await Navigator.push<CaptureResult>(
         context,
