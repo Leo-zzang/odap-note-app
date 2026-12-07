@@ -997,4 +997,73 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get classServerNotReady =>
       'Server fitur kelas belum siap. Bisa dipakai setelah server diperbarui.';
+
+  @override
+  String get sendWrongAnswer => 'Foto soal yang salah dan kirim ke guru';
+
+  @override
+  String get sendWrongAnswerHint =>
+      'Disimpan di folder Anda dan guru kelas bisa melihatnya';
+
+  @override
+  String get sendToWhichClass => 'Kirim ke kelas mana?';
+
+  @override
+  String get homeSnap => 'Foto soal salah';
+
+  @override
+  String get homeReviewToday => 'Ulangi hari ini';
+
+  @override
+  String get homeReviewEmpty => 'Tidak ada soal untuk diulang. Bagus!';
+
+  @override
+  String get homeHomeworkDue => 'Tenggat PR';
+
+  @override
+  String get homeHomeworkNone => 'Tidak ada PR yang perlu dikumpulkan.';
+
+  @override
+  String get homeDueToday => 'Hari ini';
+
+  @override
+  String homeDueIn(int count) {
+    return '$count hari lagi';
+  }
+
+  @override
+  String get homeCareToday => 'Siswa yang perlu diperhatikan';
+
+  @override
+  String get homeCareNone => 'Hari ini semua siswa aman.';
+
+  @override
+  String homeCareMissing(int count) {
+    return 'PR belum dikumpulkan $count';
+  }
+
+  @override
+  String get homeNoClasses =>
+      'Belum ada kelas. Ketuk [Buat kelas baru] untuk mulai.';
+
+  @override
+  String get homePickClass => 'Untuk kelas mana?';
+
+  @override
+  String get homeWeekWrong => 'Salah minggu ini';
+
+  @override
+  String get homeWeekReviewed => 'Diulang minggu ini';
+
+  @override
+  String get homeHwRate => 'PR dikumpulkan';
+
+  @override
+  String get homeLast7Days => 'Soal salah 7 hari terakhir';
+
+  @override
+  String get homeToday => 'Hari ini';
+
+  @override
+  String get homeSeeAll => 'Lihat detail';
 }

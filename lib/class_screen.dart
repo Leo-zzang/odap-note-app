@@ -3,13 +3,19 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'ai_service.dart';
+import 'capture_screen.dart';
 import 'class_service.dart';
 import 'gold.dart';
 import 'lang.dart';
 import 'math_text.dart';
+import 'move_folder_sheet.dart';
 import 'note_store.dart';
+import 'plan.dart';
+import 'plan_sheet.dart';
 import 'silent_camera_screen.dart';
 
+part 'home_cards.dart';
 part 'homework_screen.dart';
 part 'parent_screen.dart';
 
@@ -295,6 +301,99 @@ class _ClassHubScreenState extends State<ClassHubScreen> {
     await _run(() => _svc.unlinkParents());
   }
 
+  /// [오답 찍어 선생님께 보내기]: 반을 고르고 → 찍고 → 저장 → 그 반 과목으로 정리 → 공유.
+  Future<void> _sendWrongAnswer(List<ClassInfo> joined) async {
+    final t = context.l10n;
+    ClassInfo? cls = joined.length == 1 ? joined.first : null;
+    cls ??= await showModalBottomSheet<ClassInfo>(
+      context: context,
+      showDragHandle: true,
+      builder: (context) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+              child: Text(
+                t.sendToWhichClass,
+                style: const TextStyle(
+                  fontSize: 17,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+            for (final c in joined)
+              ListTile(
+                leading: const Icon(Icons.groups_outlined),
+                title: Text(c.name),
+                subtitle: Text(
+                  [
+                    t.teacherOf(c.teacherName),
+                    c.subject.isEmpty ? t.allSubjects : c.subject,
+                  ].join(' · '),
+                ),
+                onTap: () => Navigator.pop(context, c),
+              ),
+          ],
+        ),
+      ),
+    );
+    if (cls == null || !mounted) return;
+    final note = await captureNote(context);
+    if (note == null || !mounted) return;
+    await _run(() async {
+      await _fileForClass(note, cls!);
+      final to = await _svc.share(note, _store);
+      if (!mounted) return;
+      final names = to
+          .map((c) => t.teacherOf(c.teacherName))
+          .toSet()
+          .join(', ');
+      _toast(context, names.isEmpty ? t.sharedDone : t.sharedTo(names));
+      await _load();
+    });
+  }
+
+  /// 반 과목 폴더에 넣어요. 프리미엄이면 AI가 먼저 정리하고, 과목이 반과 다르면 반 과목으로 맞춰요.
+  Future<void> _fileForClass(Note note, ClassInfo cls) async {
+    if (Plan.instance.premium.value && AiService.instance.available) {
+      try {
+        await AiService.instance.analyze(note, _store);
+      } catch (_) {}
+    }
+    String norm(String? v) =>
+        (v ?? '').replaceAll(RegExp(r'\s+'), '').toLowerCase();
+    final want = norm(cls.subject);
+    final have = norm(note.subject);
+    final matches = want.isEmpty
+        ? have.isNotEmpty
+        : have.isNotEmpty && (have.contains(want) || want.contains(have));
+    if (matches) return;
+    var subject = cls.subject;
+    String? level;
+    if (subject.isEmpty) {
+      // 모든 과목 반이면 과목을 물어봐요.
+      final folders = await _store.folders();
+      if (!mounted) return;
+      final t = context.l10n;
+      final picked = await pickFolder(
+        context,
+        folders: folders,
+        title: t.askSubjectTitle,
+      );
+      if (picked == null) throw t.savedPickSubjectLater;
+      (level, subject) = picked;
+    } else {
+      for (final (l, s) in await _store.folders()) {
+        if (norm(s) == want) level = l;
+      }
+    }
+    note
+      ..subject = subject
+      ..level = level ?? note.level ?? AppLang.t.levelOther;
+    await _store.update(note);
+  }
+
   Future<void> _openHomework(Homework h) async {
     await Navigator.push(
       context,
@@ -358,6 +457,14 @@ class _ClassHubScreenState extends State<ClassHubScreen> {
           padding: const EdgeInsets.fromLTRB(22, 20, 22, 40),
           children: [
             if (joined.isNotEmpty) ...[
+              // 반 안에서 바로 오답을 찍어 선생님께 보내요.
+              _BigAction(
+                icon: Icons.photo_camera_outlined,
+                label: t.sendWrongAnswer,
+                hint: t.sendWrongAnswerHint,
+                onTap: () => _sendWrongAnswer(joined),
+              ),
+              const SizedBox(height: 24),
               _SectionTitle(t.myHomework),
               if (_homework == null)
                 const Padding(
@@ -561,6 +668,103 @@ class _ClassHubScreenState extends State<ClassHubScreen> {
         ],
       ),
     );
+  }
+}
+
+class _BigAction extends StatelessWidget {
+  const _BigAction({
+    required this.icon,
+    required this.label,
+    required this.hint,
+    required this.onTap,
+  });
+  final IconData icon;
+  final String label, hint;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Material(
+    color: const Color(0xFFFBF6E6),
+    borderRadius: BorderRadius.circular(18),
+    child: InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(18),
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: goldOnWhite),
+        ),
+        child: Row(
+          children: [
+            Icon(icon, size: 34, color: _goldText),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    label,
+                    style: const TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w800,
+                      color: _ink,
+                    ),
+                  ),
+                  const SizedBox(height: 3),
+                  Text(
+                    hint,
+                    style: const TextStyle(
+                      fontSize: 13,
+                      height: 1.4,
+                      color: _muted,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const Icon(Icons.chevron_right, color: _muted),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+/// 문제 한 장 찍기 (무료 하루 5장 / 프리미엄 한 달 상한 확인 → 무음 카메라 → 사각형 → 저장).
+/// 저장한 Note를 돌려줘요. 취소하면 null.
+Future<Note?> captureNote(BuildContext context) async {
+  final store = NoteStore();
+  final now = DateTime.now();
+  final notes = await store.load();
+  bool sameMonth(Note n) =>
+      n.createdAt.year == now.year && n.createdAt.month == now.month;
+  if (!context.mounted) return null;
+  if (Plan.instance.premium.value) {
+    if (notes.where(sameMonth).length >= Plan.premiumMonthlyLimit) {
+      await showMonthlyLimitDialog(context);
+      return null;
+    }
+  } else if (notes
+          .where((n) => sameMonth(n) && n.createdAt.day == now.day)
+          .length >=
+      Plan.freeDailyLimit) {
+    await showFreeLimitDialog(context);
+    return null;
+  }
+  while (true) {
+    if (!context.mounted) return null;
+    final shot = await Navigator.push<String>(
+      context,
+      MaterialPageRoute(builder: (_) => const SilentCameraScreen()),
+    );
+    if (shot == null || !context.mounted) return null;
+    final result = await Navigator.push<CaptureResult>(
+      context,
+      MaterialPageRoute(builder: (_) => CaptureScreen(photoPath: shot)),
+    );
+    if (result is Saved) return result.note;
+    if (result is! Retake) return null;
   }
 }
 

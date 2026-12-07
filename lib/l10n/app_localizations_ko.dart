@@ -966,4 +966,71 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get classServerNotReady =>
       '반 기능 서버가 아직 준비되지 않았어요. 서버 업데이트 후에 쓸 수 있어요.';
+
+  @override
+  String get sendWrongAnswer => '오답 찍어 선생님께 보내기';
+
+  @override
+  String get sendWrongAnswerHint => '찍으면 내 오답 폴더에 저장되고, 반 선생님도 볼 수 있어요';
+
+  @override
+  String get sendToWhichClass => '어느 반 선생님께 보낼까요?';
+
+  @override
+  String get homeSnap => '오답 찍기';
+
+  @override
+  String get homeReviewToday => '오늘 복습할 문제';
+
+  @override
+  String get homeReviewEmpty => '복습할 문제가 없어요. 잘하고 있어요!';
+
+  @override
+  String get homeHomeworkDue => '숙제 마감';
+
+  @override
+  String get homeHomeworkNone => '낼 숙제가 없어요.';
+
+  @override
+  String get homeDueToday => '오늘 마감';
+
+  @override
+  String homeDueIn(int count) {
+    return 'D-$count';
+  }
+
+  @override
+  String get homeCareToday => '오늘 챙길 학생';
+
+  @override
+  String get homeCareNone => '오늘은 챙길 학생이 없어요.';
+
+  @override
+  String homeCareMissing(int count) {
+    return '숙제 안 냄 $count';
+  }
+
+  @override
+  String get homeNoClasses => '아직 만든 반이 없어요. [새 반 만들기]를 눌러 시작해요.';
+
+  @override
+  String get homePickClass => '어느 반에 낼까요?';
+
+  @override
+  String get homeWeekWrong => '이번 주 오답';
+
+  @override
+  String get homeWeekReviewed => '이번 주 복습';
+
+  @override
+  String get homeHwRate => '숙제 제출률';
+
+  @override
+  String get homeLast7Days => '최근 7일 오답';
+
+  @override
+  String get homeToday => '오늘';
+
+  @override
+  String get homeSeeAll => '자세히 보기';
 }

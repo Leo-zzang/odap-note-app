@@ -963,4 +963,71 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get classServerNotReady => 'クラス機能のサーバーがまだ準備できていません。サーバー更新後に使えます。';
+
+  @override
+  String get sendWrongAnswer => '間違えた問題を撮って先生に送る';
+
+  @override
+  String get sendWrongAnswerHint => '自分のフォルダに保存され、クラスの先生も見られます';
+
+  @override
+  String get sendToWhichClass => 'どのクラスの先生に送りますか?';
+
+  @override
+  String get homeSnap => '間違いを撮る';
+
+  @override
+  String get homeReviewToday => '今日の復習';
+
+  @override
+  String get homeReviewEmpty => '復習する問題はありません。いい調子です!';
+
+  @override
+  String get homeHomeworkDue => '宿題の締め切り';
+
+  @override
+  String get homeHomeworkNone => '提出する宿題はありません。';
+
+  @override
+  String get homeDueToday => '今日まで';
+
+  @override
+  String homeDueIn(int count) {
+    return 'あと$count日';
+  }
+
+  @override
+  String get homeCareToday => '今日気にかける生徒';
+
+  @override
+  String get homeCareNone => '今日は気にかける生徒はいません。';
+
+  @override
+  String homeCareMissing(int count) {
+    return '宿題未提出 $count';
+  }
+
+  @override
+  String get homeNoClasses => 'まだクラスがありません。[新しいクラスを作る]から始めましょう。';
+
+  @override
+  String get homePickClass => 'どのクラスに出しますか?';
+
+  @override
+  String get homeWeekWrong => '今週の間違い';
+
+  @override
+  String get homeWeekReviewed => '今週の復習';
+
+  @override
+  String get homeHwRate => '宿題提出率';
+
+  @override
+  String get homeLast7Days => '直近7日の間違い';
+
+  @override
+  String get homeToday => '今日';
+
+  @override
+  String get homeSeeAll => '詳しく見る';
 }
