@@ -744,4 +744,216 @@ class AppLocalizationsEn extends AppLocalizations {
   String sharedTo(String names) {
     return 'Shared with $names.';
   }
+
+  @override
+  String get roleQuestion => 'How will you use the app?';
+
+  @override
+  String get roleStudent => 'Student';
+
+  @override
+  String get roleStudentDesc =>
+      'Collect missed problems, join your teacher\'s class, and hand in homework';
+
+  @override
+  String get roleTeacher => 'Teacher';
+
+  @override
+  String get roleTeacherDesc =>
+      'Create classes, see students\' mistakes, and give and check homework (paid)';
+
+  @override
+  String get roleParent => 'Parent';
+
+  @override
+  String get roleParentDesc =>
+      'See your child\'s mistakes and review progress (paid)';
+
+  @override
+  String get roleChangeLater =>
+      'You can change this later from the language button at the top left.';
+
+  @override
+  String get roleChange => 'Change role (student · teacher · parent)';
+
+  @override
+  String roleNow(String role) {
+    return 'Now: $role';
+  }
+
+  @override
+  String get teacherHomeButton => 'My classes';
+
+  @override
+  String get parentHomeButton => 'My child\'s notes';
+
+  @override
+  String get teacherPaidTitle => 'Teacher mode is a paid feature';
+
+  @override
+  String get teacherPaidBody =>
+      'With Premium you can create classes and check students\' mistakes and homework.';
+
+  @override
+  String get parentPaidTitle => 'Parent features are paid';
+
+  @override
+  String get parentPaidBody =>
+      'With Premium you can see your child\'s mistakes and review progress.';
+
+  @override
+  String get parentLinkTitle => 'Connect a parent';
+
+  @override
+  String get parentLinkIntro =>
+      'When a parent enters the code in their app, they can see your mistakes and review progress. The code works once within 24 hours.';
+
+  @override
+  String get makeParentCode => 'Make a parent code';
+
+  @override
+  String get parentCodeHint =>
+      'Parents enter this in their app: Parent → My child\'s notes → Connect a child.';
+
+  @override
+  String parentsLinked(int count) {
+    return 'Connected to $count parent(s).';
+  }
+
+  @override
+  String get unlinkParents => 'Disconnect parents';
+
+  @override
+  String get unlinkParentsConfirm =>
+      'Disconnect all parents? They will no longer see your problems.';
+
+  @override
+  String get parentIntro =>
+      'Enter the 6-digit code your child makes in their app ([Class] → Connect a parent) to see their mistakes and review progress.';
+
+  @override
+  String get linkChild => 'Connect a child';
+
+  @override
+  String get parentCodeLabel => 'Connection code (6 digits)';
+
+  @override
+  String get childNameLabel => 'Child\'s name';
+
+  @override
+  String linkedChild(String name) {
+    return 'Connected to $name.';
+  }
+
+  @override
+  String get noChildren => 'No child connected yet.';
+
+  @override
+  String childStats(int total, int reviewed) {
+    return 'Mistakes $total · Reviewed $reviewed';
+  }
+
+  @override
+  String thisWeek(int count) {
+    return '$count this week';
+  }
+
+  @override
+  String get unlinkChild => 'Disconnect';
+
+  @override
+  String unlinkChildConfirm(String name) {
+    return 'Disconnect $name?';
+  }
+
+  @override
+  String get homeworkTitle => 'Homework';
+
+  @override
+  String get myHomework => 'My homework';
+
+  @override
+  String get addHomework => 'Give homework';
+
+  @override
+  String get hwAdded => 'Homework posted. Students will see it in their app.';
+
+  @override
+  String get hwTitleLabel => 'Title';
+
+  @override
+  String get hwBodyLabel => 'Details (e.g. workbook pages 32–35)';
+
+  @override
+  String get hwNoDue => 'No due date';
+
+  @override
+  String get hwPickDue => 'Due date';
+
+  @override
+  String dueOn(String date) {
+    return 'Due $date';
+  }
+
+  @override
+  String hwSubmitted(int done, int total) {
+    return 'Submitted $done/$total';
+  }
+
+  @override
+  String get noHomework => 'No homework yet.';
+
+  @override
+  String get deleteHomework => 'Delete homework';
+
+  @override
+  String hwDeleteConfirm(String title) {
+    return 'Delete \"$title\"? Students\' photos will be deleted too.';
+  }
+
+  @override
+  String get hwNotSubmitted => 'Not submitted';
+
+  @override
+  String get hwDone => 'Submitted';
+
+  @override
+  String hwSubmittedAt(String date) {
+    return 'Submitted $date';
+  }
+
+  @override
+  String get hwLate => 'Late';
+
+  @override
+  String get hwOverdue => 'Past due';
+
+  @override
+  String get hwChecked => 'Checked';
+
+  @override
+  String get hwCheck => 'Mark as checked';
+
+  @override
+  String get hwStudentChecked => 'Your teacher checked it';
+
+  @override
+  String hwPhotoCount(int count) {
+    return '$count photo(s)';
+  }
+
+  @override
+  String get hwSubmit => 'Take a photo to submit';
+
+  @override
+  String get hwResubmit => 'Retake and resubmit';
+
+  @override
+  String get hwAddPhoto => 'Add a photo';
+
+  @override
+  String get hwSend => 'Submit';
+
+  @override
+  String get hwSubmittedDone => 'Homework submitted.';
 }

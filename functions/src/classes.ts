@@ -56,6 +56,13 @@ const M = {
     vi: "Không có lớp nào của bạn dạy môn này. Hãy vào lớp của môn này trước.",
     id: "Tidak ada kelas Anda untuk mata pelajaran ini. Gabung dulu ke kelas mata pelajaran ini.",
   },
+  noParentCode: {
+    ko: "코드가 맞지 않거나 시간이 지났어요. 자녀 앱에서 새 코드를 만들어 주세요.",
+    en: "The code is wrong or expired. Make a new code in your child's app.",
+    ja: "コードが違うか期限切れです。お子さまのアプリで新しいコードを作ってください。",
+    vi: "Mã sai hoặc đã hết hạn. Hãy tạo mã mới trong ứng dụng của con.",
+    id: "Kode salah atau kedaluwarsa. Buat kode baru di aplikasi anak Anda.",
+  },
   noCode: {
     ko: "그 코드의 반이 없어요. 6자리 숫자를 다시 확인해 주세요.",
     en: "No class has that code. Please check the 6 digits.",
@@ -128,6 +135,11 @@ function norm(v: unknown): string {
  * 반 과목이 비어 있으면 모든 과목. 아니면 오답 과목과 같아야 해요
  * ("수학"반은 "수학", "수학Ⅰ" 오답도 봐요). 과목이 아직 없는(정리 전) 오답은 모든 과목 반만 봐요.
  */
+/** 선생님이 이 오답을 볼 수 있는지: 학생이 선생님에게 공유했고(학부모용으로만 올린 건 제외) 과목이 맞을 때. */
+function teacherSees(classSubject: unknown, doc: FirebaseFirestore.DocumentSnapshot): boolean {
+  return doc.get("toTeacher") !== false && subjectMatches(classSubject, doc.get("subject"));
+}
+
 function subjectMatches(classSubject: unknown, noteSubject: unknown): boolean {
   const c = norm(classSubject);
   if (!c) return true;
@@ -263,7 +275,7 @@ async function classStudents(uid: string, data: Record<string, unknown>, lang: L
       let lastSharedAt = 0;
       let shared = 0;
       for (const n of notes.docs) {
-        if (!subjectMatches(cls.data.subject, n.get("subject"))) continue;
+        if (!teacherSees(cls.data.subject, n)) continue;
         shared++;
         const s = status(n.data());
         if (s.reviewed) reviewed++;
@@ -292,7 +304,7 @@ async function studentNotes(uid: string, data: Record<string, unknown>, lang: La
   const { cls, studentUid, studentName } = await teacherOfStudent(uid, data.classId, data.studentUid, lang);
   const snap = await db().collection("shared").where("studentUid", "==", studentUid).get();
   const notes = snap.docs
-    .filter((d) => subjectMatches(cls.data.subject, d.get("subject")))
+    .filter((d) => teacherSees(cls.data.subject, d))
     .map((d) => noteOut(d.id, d.data()));
   notes.sort((a, b) => (b.createdAt ?? 0) - (a.createdAt ?? 0));
   return { studentName, notes };
@@ -302,7 +314,7 @@ async function noteImage(uid: string, data: Record<string, unknown>, lang: Lang)
   const { cls, studentUid } = await teacherOfStudent(uid, data.classId, data.studentUid, lang);
   const id = sharedId(studentUid, data.noteId, lang);
   const note = await db().doc(`shared/${id}`).get();
-  if (!note.exists || !subjectMatches(cls.data.subject, note.get("subject"))) {
+  if (!note.exists || !teacherSees(cls.data.subject, note)) {
     throw err("permission-denied", "notAllowed", lang);
   }
   const snap = await db().doc(`sharedImages/${id}`).get();
@@ -325,7 +337,7 @@ async function addComment(uid: string, data: Record<string, unknown>, lang: Lang
   await db().runTransaction(async (tx) => {
     const snap = await tx.get(ref);
     if (!snap.exists) throw err("not-found", "notFound", lang);
-    if (!subjectMatches(cls.data.subject, snap.get("subject"))) throw err("permission-denied", "notAllowed", lang);
+    if (!teacherSees(cls.data.subject, snap)) throw err("permission-denied", "notAllowed", lang);
     const list = (snap.get("comments") as Comment[] | undefined) ?? [];
     if (list.length >= MAX_COMMENTS_PER_NOTE) throw err("resource-exhausted", "tooManyComments", lang);
     tx.update(ref, { comments: [...list, comment], lastCommentAt: comment.at });
@@ -438,12 +450,15 @@ async function myClasses(uid: string) {
 }
 
 async function shareNote(uid: string, data: Record<string, unknown>, lang: Lang) {
+  // toTeacher=false 는 학부모에게만 보이는 오답 (학부모와 연결된 학생은 모든 오답을 올려요).
+  const toTeacher = data.toTeacher !== false;
   const classes = await myClassList(uid);
-  if (classes.length === 0) throw err("failed-precondition", "joinFirst", lang);
+  if (toTeacher && classes.length === 0) throw err("failed-precondition", "joinFirst", lang);
+  if (!toTeacher && (await myParentUids(uid)).length === 0) throw err("failed-precondition", "joinFirst", lang);
   // 이 오답을 볼 선생님 = 과목이 맞는 반의 선생님만.
-  const to = classes.filter((c) => subjectMatches(c.subject, data.subject));
+  const to = toTeacher ? classes.filter((c) => subjectMatches(c.subject, data.subject)) : [];
   // 학생이 직접 [선생님에게 공유]를 눌렀는데 받을 선생님이 없으면 알려 줘요.
-  if (data.initial === true && to.length === 0) throw err("failed-precondition", "noSubjectClass", lang);
+  if (toTeacher && data.initial === true && to.length === 0) throw err("failed-precondition", "noSubjectClass", lang);
   const id = sharedId(uid, data.noteId, lang);
   const ref = db().doc(`shared/${id}`);
   const existing = await ref.get();
@@ -458,6 +473,7 @@ async function shareNote(uid: string, data: Record<string, unknown>, lang: Lang)
   const reviewed = data.reviewed === true;
   const fields: Record<string, unknown> = {
     studentUid: uid,
+    toTeacher,
     noteId: text(data.noteId, 64),
     level: optText(data.level, 40),
     subject: optText(data.subject, 40),
@@ -496,11 +512,353 @@ async function unshareNote(uid: string, data: Record<string, unknown>, lang: Lan
 /** 학생: 내가 공유한 문제들과 선생님 코멘트 */
 async function myShared(uid: string) {
   const snap = await db().collection("shared").where("studentUid", "==", uid).get();
-  const notes: Record<string, { comments: ReturnType<typeof commentsOut> }> = {};
+  const notes: Record<string, { comments: ReturnType<typeof commentsOut>; hasImage: boolean; toTeacher: boolean }> = {};
   for (const d of snap.docs) {
-    notes[String(d.get("noteId"))] = { comments: commentsOut(d.get("comments")) };
+    notes[String(d.get("noteId"))] = {
+      comments: commentsOut(d.get("comments")),
+      hasImage: d.get("hasImage") === true,
+      toTeacher: d.get("toTeacher") !== false,
+    };
   }
   return { notes };
+}
+
+// ───────────────────────── 학부모 ─────────────────────────
+//
+// 학생 앱에서 [부모님 연결 코드]를 만들면(6자리, 24시간), 학부모 앱에서 그 코드를 넣어 자녀와 연결해요.
+// 연결된 학생 앱은 모든 오답(글·정답·복습 상태·사진)을 올리고, 학부모는 읽기만 해요.
+//   parentCodes/{code}            코드 → 학생 (24시간)
+//   studentParents/{studentUid}   연결된 학부모 uid 목록
+//   parentLinks/{parentUid}       연결된 자녀 { uid: 이름 }
+
+const PARENT_CODE_HOURS = 24;
+const MAX_CHILDREN = 10;
+const MAX_PARENTS = 4;
+
+async function myParentUids(uid: string): Promise<string[]> {
+  const snap = await db().doc(`studentParents/${uid}`).get();
+  return (snap.get("parents") as string[] | undefined) ?? [];
+}
+
+async function createParentCode(uid: string, _data: Record<string, unknown>, lang: Lang) {
+  if ((await myParentUids(uid)).length >= MAX_PARENTS) throw err("resource-exhausted", "tooManyJoined", lang);
+  const expiresAt = Date.now() + PARENT_CODE_HOURS * 3600_000;
+  for (let i = 0; i < 20; i++) {
+    const code = String(randomInt(100000, 1000000));
+    const ref = db().doc(`parentCodes/${code}`);
+    const ok = await db().runTransaction(async (tx) => {
+      const snap = await tx.get(ref);
+      if (snap.exists && Number(snap.get("expiresAt") ?? 0) > Date.now()) return false;
+      tx.set(ref, { studentUid: uid, expiresAt });
+      return true;
+    });
+    if (ok) return { code, expiresAt };
+  }
+  throw new HttpsError("unavailable", "code");
+}
+
+async function myParents(uid: string) {
+  return { count: (await myParentUids(uid)).length };
+}
+
+/** 학생: 학부모 연결을 모두 끊어요. 학부모용으로만 올린 오답도 지워요. */
+async function unlinkParents(uid: string) {
+  const parents = await myParentUids(uid);
+  const batch = db().batch();
+  for (const p of parents) {
+    batch.set(db().doc(`parentLinks/${p}`), { children: { [uid]: FieldValue.delete() } }, { merge: true });
+  }
+  batch.set(db().doc(`studentParents/${uid}`), { parents: [] }, { merge: true });
+  await batch.commit();
+  const own = await db().collection("shared").where("studentUid", "==", uid).get();
+  await Promise.all(
+    own.docs
+      .filter((d) => d.get("toTeacher") === false)
+      .flatMap((d) => [d.ref.delete(), db().doc(`sharedImages/${d.id}`).delete()]),
+  );
+  return { ok: true };
+}
+
+async function linkChild(uid: string, data: Record<string, unknown>, lang: Lang) {
+  const code = text(data.code, 6);
+  const name = text(data.childName, 30);
+  if (!/^\d{6}$/.test(code) || !name) throw err("invalid-argument", "badInput", lang);
+
+  const triesRef = db().doc(`joinTries/${uid}`);
+  const tries = await triesRef.get();
+  const wrongToday = tries.get("day") === today() ? Number(tries.get("wrong") ?? 0) : 0;
+  if (wrongToday >= MAX_WRONG_CODES_PER_DAY) throw err("resource-exhausted", "tooManyTries", lang);
+
+  const codeRef = db().doc(`parentCodes/${code}`);
+  const snap = await codeRef.get();
+  if (!snap.exists || Number(snap.get("expiresAt") ?? 0) < Date.now()) {
+    await triesRef.set({ day: today(), wrong: wrongToday + 1 });
+    throw err("not-found", "noParentCode", lang);
+  }
+  const childUid = String(snap.get("studentUid"));
+  if (childUid === uid) throw err("failed-precondition", "ownClass", lang);
+  const linkRef = db().doc(`parentLinks/${uid}`);
+  const parentsRef = db().doc(`studentParents/${childUid}`);
+  await db().runTransaction(async (tx) => {
+    const [link, parents] = await Promise.all([tx.get(linkRef), tx.get(parentsRef)]);
+    const children = (link.get("children") as Record<string, string> | undefined) ?? {};
+    if (!(childUid in children) && Object.keys(children).length >= MAX_CHILDREN) {
+      throw err("resource-exhausted", "tooManyJoined", lang);
+    }
+    const list = ((parents.get("parents") as string[] | undefined) ?? []).filter((p) => p !== uid);
+    tx.set(linkRef, { children: { [childUid]: name } }, { merge: true });
+    tx.set(parentsRef, { parents: [...list, uid] }, { merge: true });
+    tx.delete(codeRef); // 코드는 한 번만 써요
+  });
+  return { child: { uid: childUid, name } };
+}
+
+async function childrenOf(uid: string): Promise<Record<string, string>> {
+  const snap = await db().doc(`parentLinks/${uid}`).get();
+  return (snap.get("children") as Record<string, string> | undefined) ?? {};
+}
+
+/** 학부모가 이 자녀와 연결되어 있는지 (양쪽 모두 확인). */
+async function parentOf(uid: string, childUid: unknown, lang: Lang): Promise<{ childUid: string; name: string }> {
+  const cid = text(childUid, 128);
+  if (!cid || cid.includes("/")) throw err("invalid-argument", "badInput", lang);
+  const [children, parents] = await Promise.all([childrenOf(uid), myParentUids(cid)]);
+  if (!(cid in children) || !parents.includes(uid)) throw err("permission-denied", "notAllowed", lang);
+  return { childUid: cid, name: children[cid] };
+}
+
+async function myChildren(uid: string) {
+  const children = await childrenOf(uid);
+  const weekAgo = Date.now() - 7 * 86400_000;
+  const list = await Promise.all(
+    Object.entries(children).map(async ([cid, name]) => {
+      const linked = (await myParentUids(cid)).includes(uid);
+      if (!linked) return null;
+      const notes = await db().collection("shared").where("studentUid", "==", cid).get();
+      let reviewed = 0;
+      let neglected = 0;
+      let thisWeek = 0;
+      for (const n of notes.docs) {
+        const s = status(n.data());
+        if (s.reviewed) reviewed++;
+        if (s.neglected) neglected++;
+        if (Number(n.get("createdAt") ?? 0) > weekAgo) thisWeek++;
+      }
+      return { uid: cid, name, total: notes.size, reviewed, neglected, thisWeek };
+    }),
+  );
+  return { children: list.filter((c) => c !== null) };
+}
+
+async function childNotes(uid: string, data: Record<string, unknown>, lang: Lang) {
+  const { childUid, name } = await parentOf(uid, data.childUid, lang);
+  const snap = await db().collection("shared").where("studentUid", "==", childUid).get();
+  const notes = snap.docs.map((d) => noteOut(d.id, d.data()));
+  notes.sort((a, b) => (b.createdAt ?? 0) - (a.createdAt ?? 0));
+  return { name, notes };
+}
+
+async function childNoteImage(uid: string, data: Record<string, unknown>, lang: Lang) {
+  const { childUid } = await parentOf(uid, data.childUid, lang);
+  const snap = await db().doc(`sharedImages/${sharedId(childUid, data.noteId, lang)}`).get();
+  const bytes = snap.get("jpeg") as Buffer | undefined;
+  return { imageBase64: bytes ? Buffer.from(bytes).toString("base64") : null };
+}
+
+async function unlinkChild(uid: string, data: Record<string, unknown>, lang: Lang) {
+  const cid = text(data.childUid, 128);
+  if (!cid || cid.includes("/")) throw err("invalid-argument", "badInput", lang);
+  const batch = db().batch();
+  batch.set(db().doc(`parentLinks/${uid}`), { children: { [cid]: FieldValue.delete() } }, { merge: true });
+  batch.set(db().doc(`studentParents/${cid}`), { parents: FieldValue.arrayRemove(uid) }, { merge: true });
+  await batch.commit();
+  return { ok: true };
+}
+
+// ───────────────────────── 숙제 ─────────────────────────
+//
+// 선생님이 반에 숙제를 내고(제목·내용·마감일), 학생은 사진(최대 3장)으로 제출(인증)해요.
+//   classes/{classId}/homework/{hwId}                 숙제
+//   classes/{classId}/homework/{hwId}/subs/{uid}      학생 제출 (시각, 사진 수, 선생님 확인)
+//   hwImages/{classId}_{hwId}_{uid}_{n}               제출 사진 (작게 줄인 JPEG)
+
+const MAX_HW_PHOTOS = 3;
+const MAX_HOMEWORK_PER_CLASS = 300;
+
+function hwIdOf(v: unknown, lang: Lang): string {
+  const id = text(v, 64);
+  if (!id || !/^[A-Za-z0-9_-]+$/.test(id)) throw err("invalid-argument", "badInput", lang);
+  return id;
+}
+
+async function teacherClass(uid: string, classId: unknown, lang: Lang) {
+  const cls = await getClass(classId, lang);
+  if (cls.data.teacherUid !== uid) throw err("permission-denied", "notAllowed", lang);
+  return cls;
+}
+
+async function memberClass(uid: string, classId: unknown, lang: Lang) {
+  const cls = await getClass(classId, lang);
+  const m = await db().doc(`classes/${cls.id}/members/${uid}`).get();
+  if (!m.exists) throw err("permission-denied", "notAllowed", lang);
+  return { cls, name: String(m.get("name") ?? "") };
+}
+
+function hwOut(d: FirebaseFirestore.DocumentSnapshot) {
+  return {
+    id: d.id,
+    title: d.get("title") ?? "",
+    body: d.get("body") ?? "",
+    dueAt: d.get("dueAt") ?? null,
+    createdAt: ms(d.get("createdAt")),
+  };
+}
+
+async function addHomework(uid: string, data: Record<string, unknown>, lang: Lang) {
+  const cls = await teacherClass(uid, data.classId, lang);
+  const title = text(data.title, 80);
+  const body = text(data.body, 2000);
+  const dueAt = typeof data.dueAt === "number" ? data.dueAt : null;
+  if (!title) throw err("invalid-argument", "badInput", lang);
+  const col = db().collection(`classes/${cls.id}/homework`);
+  if ((await col.count().get()).data().count >= MAX_HOMEWORK_PER_CLASS) {
+    throw err("resource-exhausted", "tooManyClasses", lang);
+  }
+  const ref = await col.add({ title, body, dueAt, createdAt: FieldValue.serverTimestamp() });
+  return { homework: { id: ref.id, title, body, dueAt, createdAt: Date.now() } };
+}
+
+async function deleteHomework(uid: string, data: Record<string, unknown>, lang: Lang) {
+  const cls = await teacherClass(uid, data.classId, lang);
+  const hwId = hwIdOf(data.hwId, lang);
+  const subs = await db().collection(`classes/${cls.id}/homework/${hwId}/subs`).get();
+  const batch = db().batch();
+  for (const s of subs.docs) {
+    for (let i = 0; i < MAX_HW_PHOTOS; i++) batch.delete(db().doc(`hwImages/${cls.id}_${hwId}_${s.id}_${i}`));
+    batch.delete(s.ref);
+  }
+  batch.delete(db().doc(`classes/${cls.id}/homework/${hwId}`));
+  await batch.commit();
+  return { ok: true };
+}
+
+/** 선생님: 반 숙제 목록 + 몇 명이 냈는지 */
+async function classHomework(uid: string, data: Record<string, unknown>, lang: Lang) {
+  const cls = await teacherClass(uid, data.classId, lang);
+  const snap = await db().collection(`classes/${cls.id}/homework`).get();
+  const students = (await db().collection(`classes/${cls.id}/members`).count().get()).data().count;
+  const list = await Promise.all(
+    snap.docs.map(async (d) => {
+      const subs = await d.ref.collection("subs").count().get();
+      return { ...hwOut(d), submitted: subs.data().count, students };
+    }),
+  );
+  list.sort((a, b) => (b.createdAt ?? 0) - (a.createdAt ?? 0));
+  return { homework: list };
+}
+
+/** 선생님: 숙제 하나의 학생별 제출 현황 */
+async function homeworkSubs(uid: string, data: Record<string, unknown>, lang: Lang) {
+  const cls = await teacherClass(uid, data.classId, lang);
+  const hwId = hwIdOf(data.hwId, lang);
+  const hw = await db().doc(`classes/${cls.id}/homework/${hwId}`).get();
+  if (!hw.exists) throw err("not-found", "notFound", lang);
+  const [members, subs] = await Promise.all([
+    db().collection(`classes/${cls.id}/members`).get(),
+    db().collection(`classes/${cls.id}/homework/${hwId}/subs`).get(),
+  ]);
+  const byUid = new Map(subs.docs.map((s) => [s.id, s]));
+  const dueAt = hw.get("dueAt") as number | null;
+  const students = members.docs.map((m) => {
+    const s = byUid.get(m.id);
+    const at = s ? Number(s.get("at") ?? 0) : null;
+    return {
+      uid: m.id,
+      name: m.get("name") ?? "",
+      submittedAt: at,
+      photos: s ? Number(s.get("photos") ?? 0) : 0,
+      late: at != null && dueAt != null && at > dueAt,
+      checked: s?.get("checked") === true,
+    };
+  });
+  students.sort((a, b) => String(a.name).localeCompare(String(b.name), "ko"));
+  return { homework: hwOut(hw), students };
+}
+
+/** 제출 사진 한 장 (선생님 또는 낸 학생 본인) */
+async function homeworkImage(uid: string, data: Record<string, unknown>, lang: Lang) {
+  const cls = await getClass(data.classId, lang);
+  const hwId = hwIdOf(data.hwId, lang);
+  const sid = text(data.studentUid, 128) || uid;
+  if (sid.includes("/")) throw err("invalid-argument", "badInput", lang);
+  if (cls.data.teacherUid !== uid && sid !== uid) throw err("permission-denied", "notAllowed", lang);
+  const n = Math.max(0, Math.min(MAX_HW_PHOTOS - 1, Number(data.index) || 0));
+  const snap = await db().doc(`hwImages/${cls.id}_${hwId}_${sid}_${n}`).get();
+  const bytes = snap.get("jpeg") as Buffer | undefined;
+  return { imageBase64: bytes ? Buffer.from(bytes).toString("base64") : null };
+}
+
+async function checkSubmission(uid: string, data: Record<string, unknown>, lang: Lang) {
+  const cls = await teacherClass(uid, data.classId, lang);
+  const hwId = hwIdOf(data.hwId, lang);
+  const sid = text(data.studentUid, 128);
+  if (!sid || sid.includes("/")) throw err("invalid-argument", "badInput", lang);
+  const ref = db().doc(`classes/${cls.id}/homework/${hwId}/subs/${sid}`);
+  if (!(await ref.get()).exists) throw err("not-found", "notFound", lang);
+  await ref.update({ checked: data.checked !== false });
+  return { ok: true };
+}
+
+/** 학생: 들어간 반들의 숙제 (내가 냈는지 포함) */
+async function myHomework(uid: string) {
+  const classes = await myClassList(uid);
+  const out = (
+    await Promise.all(
+      classes.map(async (c) => {
+        const hw = await db().collection(`classes/${c.id}/homework`).get();
+        return Promise.all(
+          hw.docs.map(async (d) => {
+            const sub = await d.ref.collection("subs").doc(uid).get();
+            return {
+              ...hwOut(d),
+              classId: c.id,
+              className: c.name,
+              teacherName: c.teacherName,
+              submittedAt: sub.exists ? Number(sub.get("at") ?? 0) : null,
+              photos: sub.exists ? Number(sub.get("photos") ?? 0) : 0,
+              checked: sub.get("checked") === true,
+            };
+          }),
+        );
+      }),
+    )
+  ).flat();
+  out.sort((a, b) => (b.createdAt ?? 0) - (a.createdAt ?? 0));
+  return { homework: out };
+}
+
+/** 학생: 숙제 사진 제출 (다시 내면 바꿔요) */
+async function submitHomework(uid: string, data: Record<string, unknown>, lang: Lang) {
+  const { cls, name } = await memberClass(uid, data.classId, lang);
+  const hwId = hwIdOf(data.hwId, lang);
+  const hw = await db().doc(`classes/${cls.id}/homework/${hwId}`).get();
+  if (!hw.exists) throw err("not-found", "notFound", lang);
+  const photos = (Array.isArray(data.imagesBase64) ? data.imagesBase64 : [])
+    .filter((x): x is string => typeof x === "string" && x.length > 0)
+    .slice(0, MAX_HW_PHOTOS)
+    .map((b) => Buffer.from(b, "base64"));
+  if (photos.length === 0) throw err("invalid-argument", "badInput", lang);
+  if (photos.some((b) => b.length > MAX_IMAGE_BYTES)) throw err("invalid-argument", "photoTooBig", lang);
+  const batch = db().batch();
+  for (let i = 0; i < MAX_HW_PHOTOS; i++) {
+    const ref = db().doc(`hwImages/${cls.id}_${hwId}_${uid}_${i}`);
+    if (i < photos.length) batch.set(ref, { jpeg: photos[i] });
+    else batch.delete(ref);
+  }
+  const at = Date.now();
+  batch.set(db().doc(`classes/${cls.id}/homework/${hwId}/subs/${uid}`), { at, name, photos: photos.length, checked: false });
+  await batch.commit();
+  return { submittedAt: at, photos: photos.length };
 }
 
 // ───────────────────────── 함수 하나로 받기 ─────────────────────────
@@ -523,6 +881,22 @@ const ACTIONS: Record<string, Handler> = {
   shareNote,
   unshareNote,
   myShared: (uid) => myShared(uid),
+  createParentCode,
+  myParents: (uid) => myParents(uid),
+  unlinkParents: (uid) => unlinkParents(uid),
+  linkChild,
+  myChildren: (uid) => myChildren(uid),
+  childNotes,
+  childNoteImage,
+  unlinkChild,
+  addHomework,
+  deleteHomework,
+  classHomework,
+  homeworkSubs,
+  homeworkImage,
+  checkSubmission,
+  myHomework: (uid) => myHomework(uid),
+  submitHomework,
 };
 
 export const classroom = onCall({ region: "asia-northeast3", memory: "256MiB" }, async (request) => {

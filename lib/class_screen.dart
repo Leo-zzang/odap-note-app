@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -6,6 +8,10 @@ import 'gold.dart';
 import 'lang.dart';
 import 'math_text.dart';
 import 'note_store.dart';
+import 'silent_camera_screen.dart';
+
+part 'homework_screen.dart';
+part 'parent_screen.dart';
 
 const _ink = Color(0xFF1A1F26);
 const _muted = Color(0xFF5A6370);
@@ -171,8 +177,10 @@ Future<(String, String, String)?> _twoFieldDialog(
 // ───────────────────────── 반 (학생 / 선생님 모드) ─────────────────────────
 
 /// 첫 화면 [반] 버튼: 위쪽 탭으로 학생 / 선생님 모드를 골라요.
+/// 학생: [반] (숙제, 반 참여, 부모님 연결) / 선생님: [내 반] (반 만들기·관리).
 class ClassHubScreen extends StatefulWidget {
-  const ClassHubScreen({super.key});
+  const ClassHubScreen({super.key, required this.teacher});
+  final bool teacher;
 
   @override
   State<ClassHubScreen> createState() => _ClassHubScreenState();
@@ -182,6 +190,8 @@ class _ClassHubScreenState extends State<ClassHubScreen> {
   final _svc = ClassService.instance;
   final _store = NoteStore();
   List<ClassInfo>? _teaching;
+  List<Homework>? _homework;
+  String? _parentCode;
   int _sharedCount = 0;
   String? _error;
   bool _busy = false;
@@ -195,11 +205,16 @@ class _ClassHubScreenState extends State<ClassHubScreen> {
   Future<void> _load() async {
     setState(() => _error = null);
     try {
+      if (widget.teacher) {
+        final teaching = await _svc.teacherClasses();
+        if (mounted) setState(() => _teaching = teaching);
+        return;
+      }
       final notes = await _store.load();
       _sharedCount = notes.where((n) => n.sharedWithTeacher).length;
       await _svc.refreshStudent();
-      final teaching = await _svc.teacherClasses();
-      if (mounted) setState(() => _teaching = teaching);
+      final hw = await _svc.myHomework();
+      if (mounted) setState(() => _homework = hw);
     } catch (e) {
       if (mounted) setState(() => _error = '$e');
     }
@@ -265,6 +280,29 @@ class _ClassHubScreenState extends State<ClassHubScreen> {
     });
   }
 
+  Future<void> _makeParentCode() async {
+    await _run(() async {
+      final code = await _svc.createParentCode();
+      if (mounted) setState(() => _parentCode = code);
+    });
+  }
+
+  Future<void> _unlinkParents() async {
+    final t = context.l10n;
+    if (!await _confirm(context, t.unlinkParentsConfirm, t.unlinkParents)) {
+      return;
+    }
+    await _run(() => _svc.unlinkParents());
+  }
+
+  Future<void> _openHomework(Homework h) async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => HomeworkSubmitScreen(homework: h)),
+    );
+    await _load();
+  }
+
   Future<void> _openClass(ClassInfo c) async {
     await Navigator.push(
       context,
@@ -277,14 +315,14 @@ class _ClassHubScreenState extends State<ClassHubScreen> {
   Widget build(BuildContext context) {
     final t = context.l10n;
     return DefaultTabController(
-      length: 2,
+      length: 1,
       child: Scaffold(
         backgroundColor: Colors.white,
         body: SafeArea(
           child: Column(
             children: [
               _Header(
-                title: t.classButton,
+                title: widget.teacher ? t.teacherHomeButton : t.classButton,
                 trailing: _busy
                     ? const Padding(
                         padding: EdgeInsets.all(12),
@@ -296,24 +334,12 @@ class _ClassHubScreenState extends State<ClassHubScreen> {
                       )
                     : null,
               ),
-              TabBar(
-                labelColor: _ink,
-                indicatorColor: goldOnWhite,
-                labelStyle: const TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w700,
-                ),
-                tabs: [
-                  Tab(text: t.classTabStudent),
-                  Tab(text: t.classTabTeacher),
-                ],
-              ),
               Expanded(
                 child: _error != null
                     ? _ErrorView(message: _error!, onRetry: _load)
-                    : TabBarView(
-                        children: [_studentTab(context), _teacherTab(context)],
-                      ),
+                    : widget.teacher
+                    ? _teacherTab(context)
+                    : _studentTab(context),
               ),
             ],
           ),
@@ -331,6 +357,50 @@ class _ClassHubScreenState extends State<ClassHubScreen> {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(22, 20, 22, 40),
           children: [
+            if (joined.isNotEmpty) ...[
+              _SectionTitle(t.myHomework),
+              if (_homework == null)
+                const Padding(
+                  padding: EdgeInsets.all(12),
+                  child: Center(child: CircularProgressIndicator()),
+                )
+              else if (_homework!.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 10),
+                  child: Text(
+                    t.noHomework,
+                    style: const TextStyle(color: _muted),
+                  ),
+                ),
+              for (final h in _homework ?? const <Homework>[])
+                _Row(
+                  icon: h.submittedAt != null
+                      ? Icons.task_alt
+                      : Icons.assignment_outlined,
+                  title: h.title,
+                  subtitle: [
+                    h.className ?? '',
+                    if (h.dueAt != null) t.dueOn(_day(h.dueAt)),
+                  ].where((x) => x.isNotEmpty).join(' · '),
+                  warning: h.submittedAt == null && h.overdue
+                      ? t.hwOverdue
+                      : null,
+                  trailing: Text(
+                    h.submittedAt == null
+                        ? t.hwNotSubmitted
+                        : h.checked
+                        ? t.hwChecked
+                        : t.hwDone,
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: h.submittedAt == null ? _warn : _ok,
+                    ),
+                  ),
+                  onTap: () => _openHomework(h),
+                ),
+              const SizedBox(height: 26),
+            ],
             Text(
               t.joinClassIntro,
               style: const TextStyle(fontSize: 15, height: 1.6, color: _muted),
@@ -381,6 +451,55 @@ class _ClassHubScreenState extends State<ClassHubScreen> {
                 style: const TextStyle(fontSize: 14, color: _muted),
               ),
             ],
+            const SizedBox(height: 30),
+            _SectionTitle(t.parentLinkTitle),
+            Text(
+              t.parentLinkIntro,
+              style: const TextStyle(fontSize: 15, height: 1.6, color: _muted),
+            ),
+            const SizedBox(height: 10),
+            ValueListenableBuilder<int>(
+              valueListenable: _svc.parentCount,
+              builder: (context, count, _) => Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (count > 0)
+                    Text(
+                      t.parentsLinked(count),
+                      style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                        color: _ok,
+                      ),
+                    ),
+                  if (_parentCode != null)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 8),
+                      child: _CodeCard(
+                        code: _parentCode!,
+                        hint: t.parentCodeHint,
+                      ),
+                    ),
+                  const SizedBox(height: 6),
+                  Wrap(
+                    children: [
+                      GoldOutlineButton(
+                        label: t.makeParentCode,
+                        onTap: _makeParentCode,
+                      ),
+                      if (count > 0)
+                        TextButton(
+                          onPressed: _unlinkParents,
+                          child: Text(
+                            t.unlinkParents,
+                            style: const TextStyle(color: _warn),
+                          ),
+                        ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
           ],
         ),
       ),
@@ -443,6 +562,24 @@ class _ClassHubScreenState extends State<ClassHubScreen> {
       ),
     );
   }
+}
+
+class _SectionTitle extends StatelessWidget {
+  const _SectionTitle(this.text);
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: 6),
+    child: Text(
+      text,
+      style: const TextStyle(
+        fontSize: 14,
+        fontWeight: FontWeight.w700,
+        color: _muted,
+      ),
+    ),
+  );
 }
 
 class _Row extends StatelessWidget {
@@ -646,6 +783,8 @@ class _TeacherClassScreenState extends State<TeacherClassScreen> {
                       ),
                     ),
                     const SizedBox(height: 18),
+                    ClassHomeworkSection(classId: _info.id),
+                    const SizedBox(height: 22),
                     Text(
                       t.studentCount(students?.length ?? _info.studentCount),
                       style: const TextStyle(
@@ -696,8 +835,9 @@ class _TeacherClassScreenState extends State<TeacherClassScreen> {
 }
 
 class _CodeCard extends StatelessWidget {
-  const _CodeCard({required this.code});
+  const _CodeCard({required this.code, this.hint});
   final String code;
+  final String? hint;
 
   @override
   Widget build(BuildContext context) {
@@ -745,7 +885,7 @@ class _CodeCard extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Text(
-            t.shareCodeHint,
+            hint ?? t.shareCodeHint,
             style: const TextStyle(fontSize: 13, height: 1.5, color: _muted),
           ),
         ],
@@ -758,13 +898,15 @@ class _CodeCard extends StatelessWidget {
 
 enum _Filter { all, notReviewed, neglected, reviewed }
 
+/// 선생님: 반 학생 한 명의 공유 오답 (코멘트 가능).
+/// 학부모: [classId]가 null이면 연결한 자녀의 모든 오답 (읽기만).
 class TeacherStudentScreen extends StatefulWidget {
   const TeacherStudentScreen({
     super.key,
     required this.classId,
     required this.student,
   });
-  final String classId;
+  final String? classId;
   final StudentSummary student;
 
   @override
@@ -786,7 +928,10 @@ class _TeacherStudentScreenState extends State<TeacherStudentScreen> {
   Future<void> _load() async {
     setState(() => _error = null);
     try {
-      final notes = await _svc.studentNotes(widget.classId, widget.student.uid);
+      final cid = widget.classId;
+      final notes = cid == null
+          ? await _svc.childNotes(widget.student.uid)
+          : await _svc.studentNotes(cid, widget.student.uid);
       if (mounted) setState(() => _notes = notes);
     } catch (e) {
       if (mounted) setState(() => _error = '$e');
@@ -795,15 +940,22 @@ class _TeacherStudentScreenState extends State<TeacherStudentScreen> {
 
   Future<void> _remove() async {
     final t = context.l10n;
+    final cid = widget.classId;
     if (!await _confirm(
       context,
-      t.removeStudentConfirm(widget.student.name),
-      t.removeStudent,
+      cid == null
+          ? t.unlinkChildConfirm(widget.student.name)
+          : t.removeStudentConfirm(widget.student.name),
+      cid == null ? t.unlinkChild : t.removeStudent,
     )) {
       return;
     }
     try {
-      await _svc.removeStudent(widget.classId, widget.student.uid);
+      if (cid == null) {
+        await _svc.unlinkChild(widget.student.uid);
+      } else {
+        await _svc.removeStudent(cid, widget.student.uid);
+      }
       if (mounted) Navigator.pop(context);
     } catch (e) {
       if (mounted) _toast(context, '$e');
@@ -852,7 +1004,7 @@ class _TeacherStudentScreenState extends State<TeacherStudentScreen> {
                   PopupMenuItem(
                     value: 'remove',
                     child: Text(
-                      t.removeStudent,
+                      widget.classId == null ? t.unlinkChild : t.removeStudent,
                       style: const TextStyle(color: _warn),
                     ),
                   ),
@@ -929,7 +1081,10 @@ class _SharedNoteCard extends StatefulWidget {
     required this.studentUid,
     required this.note,
   });
-  final String classId, studentUid;
+
+  /// null이면 학부모 화면 (코멘트 없이 읽기만).
+  final String? classId;
+  final String studentUid;
   final SharedNote note;
 
   @override
@@ -951,7 +1106,10 @@ class _SharedNoteCardState extends State<_SharedNoteCard> {
     super.initState();
     // 글로 옮겨지지 않은 문제(사진만)나 그림이 있는 문제는 사진을 받아 보여줘요.
     if (n.hasImage) {
-      _image = _svc.noteImage(widget.classId, widget.studentUid, n.noteId);
+      final cid = widget.classId;
+      _image = cid == null
+          ? _svc.childNoteImage(widget.studentUid, n.noteId)
+          : _svc.noteImage(cid, widget.studentUid, n.noteId);
     }
   }
 
@@ -967,7 +1125,7 @@ class _SharedNoteCardState extends State<_SharedNoteCard> {
     setState(() => _sending = true);
     try {
       final c = await _svc.addComment(
-        widget.classId,
+        widget.classId!,
         widget.studentUid,
         n.noteId,
         text,
@@ -990,7 +1148,7 @@ class _SharedNoteCardState extends State<_SharedNoteCard> {
     if (!await _confirm(context, c.text, t.deleteComment)) return;
     try {
       await _svc.deleteComment(
-        widget.classId,
+        widget.classId!,
         widget.studentUid,
         n.noteId,
         c.id,
@@ -1129,45 +1287,46 @@ class _SharedNoteCardState extends State<_SharedNoteCard> {
           const SizedBox(height: 12),
           for (final c in _comments)
             GestureDetector(
-              onLongPress: () => _delete(c),
+              onLongPress: widget.classId == null ? null : () => _delete(c),
               child: CommentBubble(comment: c),
             ),
-          Row(
-            children: [
-              Expanded(
-                child: TextField(
-                  controller: _input,
-                  minLines: 1,
-                  maxLines: 4,
-                  maxLength: 500,
-                  textInputAction: TextInputAction.newline,
-                  decoration: InputDecoration(
-                    hintText: t.commentHint,
-                    counterText: '',
-                    isDense: true,
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(14),
+          if (widget.classId != null)
+            Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: _input,
+                    minLines: 1,
+                    maxLines: 4,
+                    maxLength: 500,
+                    textInputAction: TextInputAction.newline,
+                    decoration: InputDecoration(
+                      hintText: t.commentHint,
+                      counterText: '',
+                      isDense: true,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
                     ),
                   ),
                 ),
-              ),
-              const SizedBox(width: 6),
-              _sending
-                  ? const Padding(
-                      padding: EdgeInsets.all(12),
-                      child: SizedBox(
-                        width: 20,
-                        height: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2),
+                const SizedBox(width: 6),
+                _sending
+                    ? const Padding(
+                        padding: EdgeInsets.all(12),
+                        child: SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        ),
+                      )
+                    : IconButton(
+                        tooltip: t.send,
+                        onPressed: _send,
+                        icon: const Icon(Icons.send, color: _goldText),
                       ),
-                    )
-                  : IconButton(
-                      tooltip: t.send,
-                      onPressed: _send,
-                      icon: const Icon(Icons.send, color: _goldText),
-                    ),
-            ],
-          ),
+              ],
+            ),
         ],
       ),
     );

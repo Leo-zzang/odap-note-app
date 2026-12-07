@@ -742,4 +742,216 @@ class AppLocalizationsId extends AppLocalizations {
   String sharedTo(String names) {
     return 'Dibagikan ke $names.';
   }
+
+  @override
+  String get roleQuestion => 'Bagaimana Anda akan memakai aplikasi ini?';
+
+  @override
+  String get roleStudent => 'Siswa';
+
+  @override
+  String get roleStudentDesc =>
+      'Kumpulkan soal yang salah, gabung kelas guru, dan kumpulkan PR';
+
+  @override
+  String get roleTeacher => 'Guru';
+
+  @override
+  String get roleTeacherDesc =>
+      'Buat kelas, lihat kesalahan siswa, beri dan periksa PR (berbayar)';
+
+  @override
+  String get roleParent => 'Orang tua';
+
+  @override
+  String get roleParentDesc =>
+      'Lihat kesalahan dan progres mengulang anak (berbayar)';
+
+  @override
+  String get roleChangeLater =>
+      'Anda bisa menggantinya nanti dari tombol bahasa di kiri atas.';
+
+  @override
+  String get roleChange => 'Ganti peran (siswa · guru · orang tua)';
+
+  @override
+  String roleNow(String role) {
+    return 'Sekarang: $role';
+  }
+
+  @override
+  String get teacherHomeButton => 'Kelas saya';
+
+  @override
+  String get parentHomeButton => 'Catatan anak';
+
+  @override
+  String get teacherPaidTitle => 'Mode guru adalah fitur berbayar';
+
+  @override
+  String get teacherPaidBody =>
+      'Dengan Premium Anda bisa membuat kelas dan memeriksa kesalahan serta PR siswa.';
+
+  @override
+  String get parentPaidTitle => 'Fitur orang tua berbayar';
+
+  @override
+  String get parentPaidBody =>
+      'Dengan Premium Anda bisa melihat kesalahan dan progres mengulang anak.';
+
+  @override
+  String get parentLinkTitle => 'Hubungkan orang tua';
+
+  @override
+  String get parentLinkIntro =>
+      'Saat orang tua memasukkan kode di aplikasinya, mereka bisa melihat kesalahan dan progres Anda. Kode berlaku sekali dalam 24 jam.';
+
+  @override
+  String get makeParentCode => 'Buat kode orang tua';
+
+  @override
+  String get parentCodeHint =>
+      'Orang tua memasukkan kode di: Orang tua → Catatan anak → Hubungkan anak.';
+
+  @override
+  String parentsLinked(int count) {
+    return 'Terhubung dengan $count orang tua.';
+  }
+
+  @override
+  String get unlinkParents => 'Putuskan orang tua';
+
+  @override
+  String get unlinkParentsConfirm =>
+      'Putuskan semua orang tua? Mereka tidak bisa lagi melihat soal Anda.';
+
+  @override
+  String get parentIntro =>
+      'Masukkan kode 6 angka yang dibuat anak di aplikasinya ([Kelas] → Hubungkan orang tua) untuk melihat kesalahan dan progresnya.';
+
+  @override
+  String get linkChild => 'Hubungkan anak';
+
+  @override
+  String get parentCodeLabel => 'Kode penghubung (6 angka)';
+
+  @override
+  String get childNameLabel => 'Nama anak';
+
+  @override
+  String linkedChild(String name) {
+    return 'Terhubung dengan $name.';
+  }
+
+  @override
+  String get noChildren => 'Belum ada anak yang terhubung.';
+
+  @override
+  String childStats(int total, int reviewed) {
+    return 'Kesalahan $total · Sudah diulang $reviewed';
+  }
+
+  @override
+  String thisWeek(int count) {
+    return 'Minggu ini $count soal';
+  }
+
+  @override
+  String get unlinkChild => 'Putuskan';
+
+  @override
+  String unlinkChildConfirm(String name) {
+    return 'Putuskan $name?';
+  }
+
+  @override
+  String get homeworkTitle => 'PR';
+
+  @override
+  String get myHomework => 'PR saya';
+
+  @override
+  String get addHomework => 'Beri PR';
+
+  @override
+  String get hwAdded => 'PR diberikan. Siswa akan melihatnya di aplikasi.';
+
+  @override
+  String get hwTitleLabel => 'Judul';
+
+  @override
+  String get hwBodyLabel => 'Isi (mis. kerjakan halaman 32–35)';
+
+  @override
+  String get hwNoDue => 'Tanpa tenggat';
+
+  @override
+  String get hwPickDue => 'Tenggat';
+
+  @override
+  String dueOn(String date) {
+    return 'Tenggat $date';
+  }
+
+  @override
+  String hwSubmitted(int done, int total) {
+    return 'Terkumpul $done/$total';
+  }
+
+  @override
+  String get noHomework => 'Belum ada PR.';
+
+  @override
+  String get deleteHomework => 'Hapus PR';
+
+  @override
+  String hwDeleteConfirm(String title) {
+    return 'Hapus \"$title\"? Foto yang dikumpulkan siswa juga terhapus.';
+  }
+
+  @override
+  String get hwNotSubmitted => 'Belum';
+
+  @override
+  String get hwDone => 'Sudah';
+
+  @override
+  String hwSubmittedAt(String date) {
+    return 'Dikumpulkan $date';
+  }
+
+  @override
+  String get hwLate => 'Terlambat';
+
+  @override
+  String get hwOverdue => 'Lewat tenggat';
+
+  @override
+  String get hwChecked => 'Diperiksa';
+
+  @override
+  String get hwCheck => 'Tandai diperiksa';
+
+  @override
+  String get hwStudentChecked => 'Guru sudah memeriksa';
+
+  @override
+  String hwPhotoCount(int count) {
+    return '$count foto';
+  }
+
+  @override
+  String get hwSubmit => 'Foto untuk mengumpulkan';
+
+  @override
+  String get hwResubmit => 'Foto ulang dan kumpulkan lagi';
+
+  @override
+  String get hwAddPhoto => 'Tambah foto';
+
+  @override
+  String get hwSend => 'Kumpulkan';
+
+  @override
+  String get hwSubmittedDone => 'PR dikumpulkan.';
 }

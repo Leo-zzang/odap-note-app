@@ -1360,6 +1360,366 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'{names}에게 공유했어요.'**
   String sharedTo(String names);
+
+  /// No description provided for @roleQuestion.
+  ///
+  /// In ko, this message translates to:
+  /// **'어떻게 쓰실 건가요?'**
+  String get roleQuestion;
+
+  /// No description provided for @roleStudent.
+  ///
+  /// In ko, this message translates to:
+  /// **'학생'**
+  String get roleStudent;
+
+  /// No description provided for @roleStudentDesc.
+  ///
+  /// In ko, this message translates to:
+  /// **'틀린 문제를 찍어 모으고, 선생님 반에 들어가 숙제를 내요'**
+  String get roleStudentDesc;
+
+  /// No description provided for @roleTeacher.
+  ///
+  /// In ko, this message translates to:
+  /// **'선생님'**
+  String get roleTeacher;
+
+  /// No description provided for @roleTeacherDesc.
+  ///
+  /// In ko, this message translates to:
+  /// **'반을 만들어 학생 오답을 보고, 숙제를 내고 확인해요 (유료)'**
+  String get roleTeacherDesc;
+
+  /// No description provided for @roleParent.
+  ///
+  /// In ko, this message translates to:
+  /// **'학부모'**
+  String get roleParent;
+
+  /// No description provided for @roleParentDesc.
+  ///
+  /// In ko, this message translates to:
+  /// **'자녀의 오답과 복습 현황을 봐요 (유료)'**
+  String get roleParentDesc;
+
+  /// No description provided for @roleChangeLater.
+  ///
+  /// In ko, this message translates to:
+  /// **'나중에 왼쪽 위 언어 버튼에서 바꿀 수 있어요.'**
+  String get roleChangeLater;
+
+  /// No description provided for @roleChange.
+  ///
+  /// In ko, this message translates to:
+  /// **'역할 바꾸기 (학생 · 선생님 · 학부모)'**
+  String get roleChange;
+
+  /// No description provided for @roleNow.
+  ///
+  /// In ko, this message translates to:
+  /// **'지금: {role}'**
+  String roleNow(String role);
+
+  /// No description provided for @teacherHomeButton.
+  ///
+  /// In ko, this message translates to:
+  /// **'내 반'**
+  String get teacherHomeButton;
+
+  /// No description provided for @parentHomeButton.
+  ///
+  /// In ko, this message translates to:
+  /// **'자녀 오답'**
+  String get parentHomeButton;
+
+  /// No description provided for @teacherPaidTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'선생님 모드는 유료예요'**
+  String get teacherPaidTitle;
+
+  /// No description provided for @teacherPaidBody.
+  ///
+  /// In ko, this message translates to:
+  /// **'프리미엄을 쓰면 반을 만들고, 학생 오답과 숙제를 확인할 수 있어요.'**
+  String get teacherPaidBody;
+
+  /// No description provided for @parentPaidTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'학부모 기능은 유료예요'**
+  String get parentPaidTitle;
+
+  /// No description provided for @parentPaidBody.
+  ///
+  /// In ko, this message translates to:
+  /// **'프리미엄을 쓰면 자녀의 오답과 복습 현황을 볼 수 있어요.'**
+  String get parentPaidBody;
+
+  /// No description provided for @parentLinkTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'부모님 연결'**
+  String get parentLinkTitle;
+
+  /// No description provided for @parentLinkIntro.
+  ///
+  /// In ko, this message translates to:
+  /// **'부모님 앱에 연결 코드를 넣으면 부모님이 내 오답과 복습 현황을 볼 수 있어요. 코드는 24시간 동안 한 번만 쓸 수 있어요.'**
+  String get parentLinkIntro;
+
+  /// No description provided for @makeParentCode.
+  ///
+  /// In ko, this message translates to:
+  /// **'부모님 연결 코드 만들기'**
+  String get makeParentCode;
+
+  /// No description provided for @parentCodeHint.
+  ///
+  /// In ko, this message translates to:
+  /// **'부모님 앱 → 학부모 → 자녀 오답 → 자녀 연결하기에서 이 코드를 넣어요.'**
+  String get parentCodeHint;
+
+  /// No description provided for @parentsLinked.
+  ///
+  /// In ko, this message translates to:
+  /// **'부모님 {count}명과 연결되어 있어요.'**
+  String parentsLinked(int count);
+
+  /// No description provided for @unlinkParents.
+  ///
+  /// In ko, this message translates to:
+  /// **'부모님 연결 끊기'**
+  String get unlinkParents;
+
+  /// No description provided for @unlinkParentsConfirm.
+  ///
+  /// In ko, this message translates to:
+  /// **'부모님 연결을 모두 끊을까요? 부모님은 내 오답을 더 이상 볼 수 없어요.'**
+  String get unlinkParentsConfirm;
+
+  /// No description provided for @parentIntro.
+  ///
+  /// In ko, this message translates to:
+  /// **'자녀 앱의 [반] → 부모님 연결에서 만든 6자리 코드를 넣으면 자녀의 오답과 복습 현황을 볼 수 있어요.'**
+  String get parentIntro;
+
+  /// No description provided for @linkChild.
+  ///
+  /// In ko, this message translates to:
+  /// **'자녀 연결하기'**
+  String get linkChild;
+
+  /// No description provided for @parentCodeLabel.
+  ///
+  /// In ko, this message translates to:
+  /// **'연결 코드 (6자리 숫자)'**
+  String get parentCodeLabel;
+
+  /// No description provided for @childNameLabel.
+  ///
+  /// In ko, this message translates to:
+  /// **'자녀 이름'**
+  String get childNameLabel;
+
+  /// No description provided for @linkedChild.
+  ///
+  /// In ko, this message translates to:
+  /// **'{name} 연결했어요.'**
+  String linkedChild(String name);
+
+  /// No description provided for @noChildren.
+  ///
+  /// In ko, this message translates to:
+  /// **'아직 연결한 자녀가 없어요.'**
+  String get noChildren;
+
+  /// No description provided for @childStats.
+  ///
+  /// In ko, this message translates to:
+  /// **'오답 {total} · 복습 완료 {reviewed}'**
+  String childStats(int total, int reviewed);
+
+  /// No description provided for @thisWeek.
+  ///
+  /// In ko, this message translates to:
+  /// **'이번 주 {count}문제'**
+  String thisWeek(int count);
+
+  /// No description provided for @unlinkChild.
+  ///
+  /// In ko, this message translates to:
+  /// **'연결 끊기'**
+  String get unlinkChild;
+
+  /// No description provided for @unlinkChildConfirm.
+  ///
+  /// In ko, this message translates to:
+  /// **'{name} 연결을 끊을까요?'**
+  String unlinkChildConfirm(String name);
+
+  /// No description provided for @homeworkTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'숙제'**
+  String get homeworkTitle;
+
+  /// No description provided for @myHomework.
+  ///
+  /// In ko, this message translates to:
+  /// **'내 숙제'**
+  String get myHomework;
+
+  /// No description provided for @addHomework.
+  ///
+  /// In ko, this message translates to:
+  /// **'숙제 내기'**
+  String get addHomework;
+
+  /// No description provided for @hwAdded.
+  ///
+  /// In ko, this message translates to:
+  /// **'숙제를 냈어요. 반 학생들 앱에 보여요.'**
+  String get hwAdded;
+
+  /// No description provided for @hwTitleLabel.
+  ///
+  /// In ko, this message translates to:
+  /// **'제목'**
+  String get hwTitleLabel;
+
+  /// No description provided for @hwBodyLabel.
+  ///
+  /// In ko, this message translates to:
+  /// **'내용 (예: 교재 32~35쪽 풀기)'**
+  String get hwBodyLabel;
+
+  /// No description provided for @hwNoDue.
+  ///
+  /// In ko, this message translates to:
+  /// **'마감일 없음'**
+  String get hwNoDue;
+
+  /// No description provided for @hwPickDue.
+  ///
+  /// In ko, this message translates to:
+  /// **'마감일'**
+  String get hwPickDue;
+
+  /// No description provided for @dueOn.
+  ///
+  /// In ko, this message translates to:
+  /// **'{date}까지'**
+  String dueOn(String date);
+
+  /// No description provided for @hwSubmitted.
+  ///
+  /// In ko, this message translates to:
+  /// **'제출 {done}/{total}명'**
+  String hwSubmitted(int done, int total);
+
+  /// No description provided for @noHomework.
+  ///
+  /// In ko, this message translates to:
+  /// **'아직 숙제가 없어요.'**
+  String get noHomework;
+
+  /// No description provided for @deleteHomework.
+  ///
+  /// In ko, this message translates to:
+  /// **'숙제 지우기'**
+  String get deleteHomework;
+
+  /// No description provided for @hwDeleteConfirm.
+  ///
+  /// In ko, this message translates to:
+  /// **'\"{title}\" 숙제를 지울까요? 학생들이 낸 사진도 함께 지워져요.'**
+  String hwDeleteConfirm(String title);
+
+  /// No description provided for @hwNotSubmitted.
+  ///
+  /// In ko, this message translates to:
+  /// **'안 냄'**
+  String get hwNotSubmitted;
+
+  /// No description provided for @hwDone.
+  ///
+  /// In ko, this message translates to:
+  /// **'냄'**
+  String get hwDone;
+
+  /// No description provided for @hwSubmittedAt.
+  ///
+  /// In ko, this message translates to:
+  /// **'{date} 제출'**
+  String hwSubmittedAt(String date);
+
+  /// No description provided for @hwLate.
+  ///
+  /// In ko, this message translates to:
+  /// **'늦게 냄'**
+  String get hwLate;
+
+  /// No description provided for @hwOverdue.
+  ///
+  /// In ko, this message translates to:
+  /// **'마감 지남'**
+  String get hwOverdue;
+
+  /// No description provided for @hwChecked.
+  ///
+  /// In ko, this message translates to:
+  /// **'확인함'**
+  String get hwChecked;
+
+  /// No description provided for @hwCheck.
+  ///
+  /// In ko, this message translates to:
+  /// **'확인했어요'**
+  String get hwCheck;
+
+  /// No description provided for @hwStudentChecked.
+  ///
+  /// In ko, this message translates to:
+  /// **'선생님이 확인했어요'**
+  String get hwStudentChecked;
+
+  /// No description provided for @hwPhotoCount.
+  ///
+  /// In ko, this message translates to:
+  /// **'사진 {count}장'**
+  String hwPhotoCount(int count);
+
+  /// No description provided for @hwSubmit.
+  ///
+  /// In ko, this message translates to:
+  /// **'사진 찍어 제출하기'**
+  String get hwSubmit;
+
+  /// No description provided for @hwResubmit.
+  ///
+  /// In ko, this message translates to:
+  /// **'다시 찍어 제출하기'**
+  String get hwResubmit;
+
+  /// No description provided for @hwAddPhoto.
+  ///
+  /// In ko, this message translates to:
+  /// **'사진 더 찍기'**
+  String get hwAddPhoto;
+
+  /// No description provided for @hwSend.
+  ///
+  /// In ko, this message translates to:
+  /// **'제출하기'**
+  String get hwSend;
+
+  /// No description provided for @hwSubmittedDone.
+  ///
+  /// In ko, this message translates to:
+  /// **'숙제를 제출했어요.'**
+  String get hwSubmittedDone;
 }
 
 class _AppLocalizationsDelegate

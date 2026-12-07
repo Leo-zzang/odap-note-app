@@ -209,6 +209,10 @@ class NoteStore {
       createdAt: DateTime.now(),
     );
     await _write((await load())..insert(0, note));
+    // 부모님과 연결된 학생이면 새 오답도 사진과 함께 올려요.
+    if (ClassService.instance.parentCount.value > 0) {
+      ClassService.instance.syncAll().ignore();
+    }
     return note;
   }
 
@@ -275,7 +279,10 @@ class NoteStore {
     if (i >= 0) notes[i] = note;
     await _write(notes);
     // 선생님에게 공유한 문제면 바뀐 내용(해설·복습 상태)을 선생님 쪽에도 맞춰요.
-    if (note.sharedWithTeacher) ClassService.instance.syncLater(note);
+    // 부모님과 연결된 학생은 모든 오답을 맞춰요.
+    if (ClassService.instance.needsSync(note)) {
+      ClassService.instance.syncLater(note);
+    }
   }
 
   /// 정답 또는 해설 사진을 저장해요. [kind]는 'answer' 또는 'explain'.
@@ -304,7 +311,9 @@ class NoteStore {
     final notes = await load()
       ..removeWhere((n) => n.id == note.id);
     await _write(notes);
-    if (note.sharedWithTeacher) ClassService.instance.unshareQuietly(note.id);
+    if (ClassService.instance.needsSync(note)) {
+      ClassService.instance.unshareQuietly(note.id);
+    }
     for (final path in [
       note.imagePath,
       note.contextPath,

@@ -160,6 +160,12 @@ class ClassService {
   /// 학생: 내가 공유한 문제 id → 선생님 코멘트.
   final comments = ValueNotifier<Map<String, List<TeacherComment>>>({});
 
+  /// 학생: 연결된 부모님 수. 1명 이상이면 모든 오답을 올려 부모님이 볼 수 있게 해요.
+  final parentCount = ValueNotifier<int>(0);
+
+  /// 서버에 올라가 있는 내 오답 id → 사진도 올라갔는지.
+  Map<String, bool> _remote = {};
+
   /// 지난번에 쓴 이름 (다음에 미리 채워요).
   String studentName = '';
   String teacherName = '';
@@ -230,8 +236,37 @@ class ClassService {
       for (final e in (c['classes'] as List?) ?? const [])
         ClassInfo.fromJson(Map<String, dynamic>.from(e as Map)),
     ];
+    final p = await call('myParents');
+    parentCount.value = (p['count'] as num?)?.toInt() ?? 0;
     await refreshComments();
+    if (parentCount.value > 0) syncAll().ignore();
   }
+
+  bool _syncing = false;
+
+  /// 부모님과 연결되어 있으면 아직 안 올라간 오답을 모두 올려요 (사진 포함).
+  Future<void> syncAll() async {
+    if (_syncing || parentCount.value == 0) return;
+    _syncing = true;
+    try {
+      for (final n in await NoteStore().load()) {
+        final hasImage = _remote[n.id];
+        if (hasImage == true) continue;
+        final image = await smallJpeg(n.imagePath);
+        await call('shareNote', {
+          ..._fields(n),
+          if (image != null) 'imageBase64': base64Encode(image),
+        });
+        _remote[n.id] = image != null;
+      }
+    } catch (_) {
+    } finally {
+      _syncing = false;
+    }
+  }
+
+  /// 오답이 바뀌면 서버에 맞춰야 하는지 (선생님 공유 중이거나 부모님과 연결됨).
+  bool needsSync(Note n) => n.sharedWithTeacher || parentCount.value > 0;
 
   Future<void> refreshComments() async {
     final s = await call('myShared');
@@ -239,6 +274,10 @@ class ClassService {
     comments.value = {
       for (final e in notes.entries)
         e.key: _comments(Map<String, dynamic>.from(e.value as Map)['comments']),
+    };
+    _remote = {
+      for (final e in notes.entries)
+        e.key: Map<String, dynamic>.from(e.value as Map)['hasImage'] == true,
     };
   }
 
@@ -258,7 +297,7 @@ class ClassService {
   /// 오답을 선생님에게 공유해요 (사진은 작게 줄여서 한 번만 보내요).
   /// 과목이 맞는 반의 선생님에게만 보여요. 받는 반 목록을 돌려줘요.
   Future<List<ClassInfo>> share(Note note, NoteStore store) async {
-    final image = await _smallJpeg(note.imagePath);
+    final image = await smallJpeg(note.imagePath);
     final r = await call('shareNote', {
       ..._fields(note),
       'initial': true,
@@ -275,8 +314,14 @@ class ClassService {
   }
 
   Future<void> unshare(Note note, NoteStore store) async {
-    await call('unshareNote', {'noteId': note.id});
     note.sharedWithTeacher = false;
+    if (parentCount.value > 0) {
+      // 부모님은 계속 볼 수 있게 남기고, 선생님에게만 안 보이게 해요.
+      await call('shareNote', _fields(note));
+    } else {
+      await call('unshareNote', {'noteId': note.id});
+      _remote.remove(note.id);
+    }
     comments.value = {...comments.value}..remove(note.id);
     await store.update(note);
   }
@@ -296,12 +341,14 @@ class ClassService {
 
   void unshareQuietly(String noteId) {
     _timers.remove(noteId)?.cancel();
+    _remote.remove(noteId);
     if (!available) return;
     call('unshareNote', {'noteId': noteId}).ignore();
   }
 
   Map<String, dynamic> _fields(Note n) => {
     'noteId': n.id,
+    'toTeacher': n.sharedWithTeacher,
     'level': n.level,
     'subject': n.subject,
     'unit': n.unit,
@@ -422,8 +469,251 @@ class ClassService {
       call('removeStudent', {'classId': classId, 'studentUid': studentUid});
 }
 
+extension ParentApi on ClassService {
+  /// 학생: 부모님 연결 코드 (6자리, 24시간).
+  Future<String> createParentCode() async {
+    final r = await call('createParentCode');
+    return r['code'] as String;
+  }
+
+  Future<void> unlinkParents() async {
+    await call('unlinkParents');
+    parentCount.value = 0;
+    await refreshComments();
+  }
+
+  /// 학부모: 자녀 연결.
+  Future<String> linkChild(String code, String childName) async {
+    final r = await call('linkChild', {'code': code, 'childName': childName});
+    return Map<String, dynamic>.from(r['child'] as Map)['name'] as String;
+  }
+
+  Future<List<ChildSummary>> myChildren() async {
+    final r = await call('myChildren');
+    return [
+      for (final e in (r['children'] as List?) ?? const [])
+        ChildSummary.fromJson(Map<String, dynamic>.from(e as Map)),
+    ];
+  }
+
+  Future<List<SharedNote>> childNotes(String childUid) async {
+    final r = await call('childNotes', {'childUid': childUid});
+    return [
+      for (final e in (r['notes'] as List?) ?? const [])
+        SharedNote.fromJson(Map<String, dynamic>.from(e as Map)),
+    ];
+  }
+
+  Future<Uint8List?> childNoteImage(String childUid, String noteId) async {
+    final r = await call('childNoteImage', {
+      'childUid': childUid,
+      'noteId': noteId,
+    });
+    final b64 = r['imageBase64'] as String?;
+    return b64 == null ? null : base64Decode(b64);
+  }
+
+  Future<void> unlinkChild(String childUid) =>
+      call('unlinkChild', {'childUid': childUid});
+}
+
+extension HomeworkApi on ClassService {
+  Future<Homework> addHomework(
+    String classId,
+    String title,
+    String body,
+    DateTime? due,
+  ) async {
+    final r = await call('addHomework', {
+      'classId': classId,
+      'title': title,
+      'body': body,
+      // 마감일 하루 끝(23:59)까지
+      'dueAt': due == null
+          ? null
+          : DateTime(
+              due.year,
+              due.month,
+              due.day,
+              23,
+              59,
+              59,
+            ).millisecondsSinceEpoch,
+    });
+    return Homework.fromJson(Map<String, dynamic>.from(r['homework'] as Map));
+  }
+
+  Future<void> deleteHomework(String classId, String hwId) =>
+      call('deleteHomework', {'classId': classId, 'hwId': hwId});
+
+  Future<List<Homework>> classHomework(String classId) async {
+    final r = await call('classHomework', {'classId': classId});
+    return [
+      for (final e in (r['homework'] as List?) ?? const [])
+        Homework.fromJson(Map<String, dynamic>.from(e as Map)),
+    ];
+  }
+
+  Future<List<HomeworkStudent>> homeworkSubs(
+    String classId,
+    String hwId,
+  ) async {
+    final r = await call('homeworkSubs', {'classId': classId, 'hwId': hwId});
+    return [
+      for (final e in (r['students'] as List?) ?? const [])
+        HomeworkStudent.fromJson(Map<String, dynamic>.from(e as Map)),
+    ];
+  }
+
+  Future<Uint8List?> homeworkImage(
+    String classId,
+    String hwId,
+    String? studentUid,
+    int index,
+  ) async {
+    final r = await call('homeworkImage', {
+      'classId': classId,
+      'hwId': hwId,
+      'studentUid': ?studentUid,
+      'index': index,
+    });
+    final b64 = r['imageBase64'] as String?;
+    return b64 == null ? null : base64Decode(b64);
+  }
+
+  Future<void> checkSubmission(
+    String classId,
+    String hwId,
+    String studentUid,
+    bool checked,
+  ) => call('checkSubmission', {
+    'classId': classId,
+    'hwId': hwId,
+    'studentUid': studentUid,
+    'checked': checked,
+  });
+
+  Future<List<Homework>> myHomework() async {
+    final r = await call('myHomework');
+    return [
+      for (final e in (r['homework'] as List?) ?? const [])
+        Homework.fromJson(Map<String, dynamic>.from(e as Map)),
+    ];
+  }
+
+  /// 사진(파일 경로)을 작게 줄여 숙제로 제출해요.
+  Future<void> submitHomework(
+    String classId,
+    String hwId,
+    List<String> photoPaths,
+  ) async {
+    final images = <String>[];
+    for (final p in photoPaths) {
+      final b = await smallJpeg(p);
+      if (b != null) images.add(base64Encode(b));
+    }
+    if (images.isEmpty) throw AppLang.t.classError;
+    await call('submitHomework', {
+      'classId': classId,
+      'hwId': hwId,
+      'imagesBase64': images,
+    });
+  }
+}
+
+/// 학부모 화면: 연결한 자녀 한 명.
+class ChildSummary {
+  ChildSummary({
+    required this.uid,
+    required this.name,
+    required this.total,
+    required this.reviewed,
+    required this.neglected,
+    required this.thisWeek,
+  });
+  final String uid, name;
+  final int total, reviewed, neglected, thisWeek;
+
+  factory ChildSummary.fromJson(Map<String, dynamic> j) => ChildSummary(
+    uid: j['uid'] as String,
+    name: j['name'] as String? ?? '',
+    total: (j['total'] as num?)?.toInt() ?? 0,
+    reviewed: (j['reviewed'] as num?)?.toInt() ?? 0,
+    neglected: (j['neglected'] as num?)?.toInt() ?? 0,
+    thisWeek: (j['thisWeek'] as num?)?.toInt() ?? 0,
+  );
+}
+
+/// 숙제 하나. 선생님 목록에는 [submitted]/[students], 학생 목록에는 [submittedAt] 등이 채워져요.
+class Homework {
+  Homework({
+    required this.id,
+    required this.title,
+    required this.body,
+    this.dueAt,
+    this.createdAt,
+    this.submitted = 0,
+    this.students = 0,
+    this.classId,
+    this.className,
+    this.teacherName,
+    this.submittedAt,
+    this.photos = 0,
+    this.checked = false,
+  });
+  final String id, title, body;
+  final DateTime? dueAt, createdAt, submittedAt;
+  final int submitted, students, photos;
+  final String? classId, className, teacherName;
+  final bool checked;
+
+  bool get overdue => dueAt != null && DateTime.now().isAfter(dueAt!);
+
+  factory Homework.fromJson(Map<String, dynamic> j) => Homework(
+    id: j['id'] as String,
+    title: j['title'] as String? ?? '',
+    body: j['body'] as String? ?? '',
+    dueAt: _date(j['dueAt']),
+    createdAt: _date(j['createdAt']),
+    submitted: (j['submitted'] as num?)?.toInt() ?? 0,
+    students: (j['students'] as num?)?.toInt() ?? 0,
+    classId: j['classId'] as String?,
+    className: j['className'] as String?,
+    teacherName: j['teacherName'] as String?,
+    submittedAt: _date(j['submittedAt']),
+    photos: (j['photos'] as num?)?.toInt() ?? 0,
+    checked: j['checked'] as bool? ?? false,
+  );
+}
+
+/// 선생님 화면: 숙제 하나에 대한 학생 한 명의 제출.
+class HomeworkStudent {
+  HomeworkStudent({
+    required this.uid,
+    required this.name,
+    this.submittedAt,
+    this.photos = 0,
+    this.late = false,
+    this.checked = false,
+  });
+  final String uid, name;
+  final DateTime? submittedAt;
+  final int photos;
+  final bool late;
+  bool checked;
+
+  factory HomeworkStudent.fromJson(Map<String, dynamic> j) => HomeworkStudent(
+    uid: j['uid'] as String,
+    name: j['name'] as String? ?? '',
+    submittedAt: _date(j['submittedAt']),
+    photos: (j['photos'] as num?)?.toInt() ?? 0,
+    late: j['late'] as bool? ?? false,
+    checked: j['checked'] as bool? ?? false,
+  );
+}
+
 /// 선생님에게 보낼 사진: 긴 변 1000px, 화질 75 (보통 100~200KB).
-Future<Uint8List?> _smallJpeg(String path) async {
+Future<Uint8List?> smallJpeg(String path) async {
   try {
     final bytes = await File(path).readAsBytes();
     return await compute(_shrink, bytes);

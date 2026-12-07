@@ -721,4 +721,208 @@ class AppLocalizationsJa extends AppLocalizations {
   String sharedTo(String names) {
     return '$namesに共有しました。';
   }
+
+  @override
+  String get roleQuestion => 'どのように使いますか?';
+
+  @override
+  String get roleStudent => '生徒';
+
+  @override
+  String get roleStudentDesc => '間違えた問題を集め、先生のクラスに参加して宿題を出します';
+
+  @override
+  String get roleTeacher => '先生';
+
+  @override
+  String get roleTeacherDesc => 'クラスを作り、生徒の間違いを見て、宿題を出して確認します(有料)';
+
+  @override
+  String get roleParent => '保護者';
+
+  @override
+  String get roleParentDesc => 'お子さまの間違いと復習状況を見ます(有料)';
+
+  @override
+  String get roleChangeLater => 'あとで左上の言語ボタンから変更できます。';
+
+  @override
+  String get roleChange => '役割を変更(生徒・先生・保護者)';
+
+  @override
+  String roleNow(String role) {
+    return '現在: $role';
+  }
+
+  @override
+  String get teacherHomeButton => 'マイクラス';
+
+  @override
+  String get parentHomeButton => '子どもの間違いノート';
+
+  @override
+  String get teacherPaidTitle => '先生モードは有料です';
+
+  @override
+  String get teacherPaidBody => 'プレミアムでクラスを作り、生徒の間違いと宿題を確認できます。';
+
+  @override
+  String get parentPaidTitle => '保護者機能は有料です';
+
+  @override
+  String get parentPaidBody => 'プレミアムでお子さまの間違いと復習状況を見られます。';
+
+  @override
+  String get parentLinkTitle => '保護者と連携';
+
+  @override
+  String get parentLinkIntro =>
+      '保護者がアプリにコードを入れると、あなたの間違いと復習状況を見られます。コードは24時間以内に1回だけ使えます。';
+
+  @override
+  String get makeParentCode => '保護者用コードを作る';
+
+  @override
+  String get parentCodeHint => '保護者アプリの 保護者 → 子どもの間違いノート → 子どもと連携 で入力します。';
+
+  @override
+  String parentsLinked(int count) {
+    return '保護者 $count人と連携中です。';
+  }
+
+  @override
+  String get unlinkParents => '保護者との連携を解除';
+
+  @override
+  String get unlinkParentsConfirm => '保護者との連携をすべて解除しますか?保護者はあなたの問題を見られなくなります。';
+
+  @override
+  String get parentIntro =>
+      'お子さまのアプリの[クラス] → 保護者と連携 で作った6桁のコードを入れると、間違いと復習状況が見られます。';
+
+  @override
+  String get linkChild => '子どもと連携';
+
+  @override
+  String get parentCodeLabel => '連携コード(6桁の数字)';
+
+  @override
+  String get childNameLabel => 'お子さまの名前';
+
+  @override
+  String linkedChild(String name) {
+    return '$nameと連携しました。';
+  }
+
+  @override
+  String get noChildren => 'まだ連携したお子さまはいません。';
+
+  @override
+  String childStats(int total, int reviewed) {
+    return '間違い $total · 復習済み $reviewed';
+  }
+
+  @override
+  String thisWeek(int count) {
+    return '今週 $count問';
+  }
+
+  @override
+  String get unlinkChild => '連携を解除';
+
+  @override
+  String unlinkChildConfirm(String name) {
+    return '$nameとの連携を解除しますか?';
+  }
+
+  @override
+  String get homeworkTitle => '宿題';
+
+  @override
+  String get myHomework => '私の宿題';
+
+  @override
+  String get addHomework => '宿題を出す';
+
+  @override
+  String get hwAdded => '宿題を出しました。生徒のアプリに表示されます。';
+
+  @override
+  String get hwTitleLabel => 'タイトル';
+
+  @override
+  String get hwBodyLabel => '内容(例: 教材32~35ページを解く)';
+
+  @override
+  String get hwNoDue => '締め切りなし';
+
+  @override
+  String get hwPickDue => '締め切り';
+
+  @override
+  String dueOn(String date) {
+    return '$dateまで';
+  }
+
+  @override
+  String hwSubmitted(int done, int total) {
+    return '提出 $done/$total人';
+  }
+
+  @override
+  String get noHomework => 'まだ宿題はありません。';
+
+  @override
+  String get deleteHomework => '宿題を削除';
+
+  @override
+  String hwDeleteConfirm(String title) {
+    return '「$title」を削除しますか?生徒が出した写真も削除されます。';
+  }
+
+  @override
+  String get hwNotSubmitted => '未提出';
+
+  @override
+  String get hwDone => '提出済み';
+
+  @override
+  String hwSubmittedAt(String date) {
+    return '$date 提出';
+  }
+
+  @override
+  String get hwLate => '遅れて提出';
+
+  @override
+  String get hwOverdue => '締め切り超過';
+
+  @override
+  String get hwChecked => '確認済み';
+
+  @override
+  String get hwCheck => '確認しました';
+
+  @override
+  String get hwStudentChecked => '先生が確認しました';
+
+  @override
+  String hwPhotoCount(int count) {
+    return '写真 $count枚';
+  }
+
+  @override
+  String get hwSubmit => '写真を撮って提出';
+
+  @override
+  String get hwResubmit => '撮り直して再提出';
+
+  @override
+  String get hwAddPhoto => '写真を追加';
+
+  @override
+  String get hwSend => '提出する';
+
+  @override
+  String get hwSubmittedDone => '宿題を提出しました。';
 }

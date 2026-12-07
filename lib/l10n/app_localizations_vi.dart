@@ -734,4 +734,216 @@ class AppLocalizationsVi extends AppLocalizations {
   String sharedTo(String names) {
     return 'Đã chia sẻ với $names.';
   }
+
+  @override
+  String get roleQuestion => 'Bạn sẽ dùng ứng dụng thế nào?';
+
+  @override
+  String get roleStudent => 'Học sinh';
+
+  @override
+  String get roleStudentDesc =>
+      'Lưu bài làm sai, vào lớp của giáo viên và nộp bài tập';
+
+  @override
+  String get roleTeacher => 'Giáo viên';
+
+  @override
+  String get roleTeacherDesc =>
+      'Tạo lớp, xem bài sai của học sinh, giao và kiểm tra bài tập (trả phí)';
+
+  @override
+  String get roleParent => 'Phụ huynh';
+
+  @override
+  String get roleParentDesc =>
+      'Xem bài sai và tiến độ ôn tập của con (trả phí)';
+
+  @override
+  String get roleChangeLater =>
+      'Bạn có thể đổi sau ở nút ngôn ngữ góc trên bên trái.';
+
+  @override
+  String get roleChange => 'Đổi vai trò (học sinh · giáo viên · phụ huynh)';
+
+  @override
+  String roleNow(String role) {
+    return 'Hiện tại: $role';
+  }
+
+  @override
+  String get teacherHomeButton => 'Lớp của tôi';
+
+  @override
+  String get parentHomeButton => 'Bài sai của con';
+
+  @override
+  String get teacherPaidTitle => 'Chế độ giáo viên là tính năng trả phí';
+
+  @override
+  String get teacherPaidBody =>
+      'Với Premium, bạn có thể tạo lớp và kiểm tra bài sai, bài tập của học sinh.';
+
+  @override
+  String get parentPaidTitle => 'Tính năng phụ huynh là trả phí';
+
+  @override
+  String get parentPaidBody =>
+      'Với Premium, bạn có thể xem bài sai và tiến độ ôn tập của con.';
+
+  @override
+  String get parentLinkTitle => 'Kết nối phụ huynh';
+
+  @override
+  String get parentLinkIntro =>
+      'Khi phụ huynh nhập mã vào ứng dụng, họ có thể xem bài sai và tiến độ ôn tập của bạn. Mã dùng được một lần trong 24 giờ.';
+
+  @override
+  String get makeParentCode => 'Tạo mã cho phụ huynh';
+
+  @override
+  String get parentCodeHint =>
+      'Phụ huynh nhập mã ở: Phụ huynh → Bài sai của con → Kết nối với con.';
+
+  @override
+  String parentsLinked(int count) {
+    return 'Đang kết nối với $count phụ huynh.';
+  }
+
+  @override
+  String get unlinkParents => 'Ngắt kết nối phụ huynh';
+
+  @override
+  String get unlinkParentsConfirm =>
+      'Ngắt kết nối tất cả phụ huynh? Họ sẽ không còn xem được bài của bạn.';
+
+  @override
+  String get parentIntro =>
+      'Nhập mã 6 chữ số con tạo trong ứng dụng ([Lớp] → Kết nối phụ huynh) để xem bài sai và tiến độ ôn tập.';
+
+  @override
+  String get linkChild => 'Kết nối với con';
+
+  @override
+  String get parentCodeLabel => 'Mã kết nối (6 chữ số)';
+
+  @override
+  String get childNameLabel => 'Tên của con';
+
+  @override
+  String linkedChild(String name) {
+    return 'Đã kết nối với $name.';
+  }
+
+  @override
+  String get noChildren => 'Chưa kết nối với con nào.';
+
+  @override
+  String childStats(int total, int reviewed) {
+    return 'Bài sai $total · Đã ôn $reviewed';
+  }
+
+  @override
+  String thisWeek(int count) {
+    return 'Tuần này $count bài';
+  }
+
+  @override
+  String get unlinkChild => 'Ngắt kết nối';
+
+  @override
+  String unlinkChildConfirm(String name) {
+    return 'Ngắt kết nối với $name?';
+  }
+
+  @override
+  String get homeworkTitle => 'Bài tập';
+
+  @override
+  String get myHomework => 'Bài tập của tôi';
+
+  @override
+  String get addHomework => 'Giao bài tập';
+
+  @override
+  String get hwAdded => 'Đã giao bài tập. Học sinh sẽ thấy trong ứng dụng.';
+
+  @override
+  String get hwTitleLabel => 'Tiêu đề';
+
+  @override
+  String get hwBodyLabel => 'Nội dung (vd: làm trang 32–35)';
+
+  @override
+  String get hwNoDue => 'Không có hạn';
+
+  @override
+  String get hwPickDue => 'Hạn nộp';
+
+  @override
+  String dueOn(String date) {
+    return 'Hạn $date';
+  }
+
+  @override
+  String hwSubmitted(int done, int total) {
+    return 'Đã nộp $done/$total';
+  }
+
+  @override
+  String get noHomework => 'Chưa có bài tập.';
+
+  @override
+  String get deleteHomework => 'Xóa bài tập';
+
+  @override
+  String hwDeleteConfirm(String title) {
+    return 'Xóa \"$title\"? Ảnh học sinh nộp cũng sẽ bị xóa.';
+  }
+
+  @override
+  String get hwNotSubmitted => 'Chưa nộp';
+
+  @override
+  String get hwDone => 'Đã nộp';
+
+  @override
+  String hwSubmittedAt(String date) {
+    return 'Nộp $date';
+  }
+
+  @override
+  String get hwLate => 'Nộp muộn';
+
+  @override
+  String get hwOverdue => 'Quá hạn';
+
+  @override
+  String get hwChecked => 'Đã xem';
+
+  @override
+  String get hwCheck => 'Đánh dấu đã xem';
+
+  @override
+  String get hwStudentChecked => 'Giáo viên đã xem';
+
+  @override
+  String hwPhotoCount(int count) {
+    return '$count ảnh';
+  }
+
+  @override
+  String get hwSubmit => 'Chụp ảnh để nộp';
+
+  @override
+  String get hwResubmit => 'Chụp lại và nộp lại';
+
+  @override
+  String get hwAddPhoto => 'Thêm ảnh';
+
+  @override
+  String get hwSend => 'Nộp';
+
+  @override
+  String get hwSubmittedDone => 'Đã nộp bài tập.';
 }

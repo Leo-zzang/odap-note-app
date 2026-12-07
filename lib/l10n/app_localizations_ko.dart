@@ -722,4 +722,209 @@ class AppLocalizationsKo extends AppLocalizations {
   String sharedTo(String names) {
     return '$names에게 공유했어요.';
   }
+
+  @override
+  String get roleQuestion => '어떻게 쓰실 건가요?';
+
+  @override
+  String get roleStudent => '학생';
+
+  @override
+  String get roleStudentDesc => '틀린 문제를 찍어 모으고, 선생님 반에 들어가 숙제를 내요';
+
+  @override
+  String get roleTeacher => '선생님';
+
+  @override
+  String get roleTeacherDesc => '반을 만들어 학생 오답을 보고, 숙제를 내고 확인해요 (유료)';
+
+  @override
+  String get roleParent => '학부모';
+
+  @override
+  String get roleParentDesc => '자녀의 오답과 복습 현황을 봐요 (유료)';
+
+  @override
+  String get roleChangeLater => '나중에 왼쪽 위 언어 버튼에서 바꿀 수 있어요.';
+
+  @override
+  String get roleChange => '역할 바꾸기 (학생 · 선생님 · 학부모)';
+
+  @override
+  String roleNow(String role) {
+    return '지금: $role';
+  }
+
+  @override
+  String get teacherHomeButton => '내 반';
+
+  @override
+  String get parentHomeButton => '자녀 오답';
+
+  @override
+  String get teacherPaidTitle => '선생님 모드는 유료예요';
+
+  @override
+  String get teacherPaidBody => '프리미엄을 쓰면 반을 만들고, 학생 오답과 숙제를 확인할 수 있어요.';
+
+  @override
+  String get parentPaidTitle => '학부모 기능은 유료예요';
+
+  @override
+  String get parentPaidBody => '프리미엄을 쓰면 자녀의 오답과 복습 현황을 볼 수 있어요.';
+
+  @override
+  String get parentLinkTitle => '부모님 연결';
+
+  @override
+  String get parentLinkIntro =>
+      '부모님 앱에 연결 코드를 넣으면 부모님이 내 오답과 복습 현황을 볼 수 있어요. 코드는 24시간 동안 한 번만 쓸 수 있어요.';
+
+  @override
+  String get makeParentCode => '부모님 연결 코드 만들기';
+
+  @override
+  String get parentCodeHint => '부모님 앱 → 학부모 → 자녀 오답 → 자녀 연결하기에서 이 코드를 넣어요.';
+
+  @override
+  String parentsLinked(int count) {
+    return '부모님 $count명과 연결되어 있어요.';
+  }
+
+  @override
+  String get unlinkParents => '부모님 연결 끊기';
+
+  @override
+  String get unlinkParentsConfirm =>
+      '부모님 연결을 모두 끊을까요? 부모님은 내 오답을 더 이상 볼 수 없어요.';
+
+  @override
+  String get parentIntro =>
+      '자녀 앱의 [반] → 부모님 연결에서 만든 6자리 코드를 넣으면 자녀의 오답과 복습 현황을 볼 수 있어요.';
+
+  @override
+  String get linkChild => '자녀 연결하기';
+
+  @override
+  String get parentCodeLabel => '연결 코드 (6자리 숫자)';
+
+  @override
+  String get childNameLabel => '자녀 이름';
+
+  @override
+  String linkedChild(String name) {
+    return '$name 연결했어요.';
+  }
+
+  @override
+  String get noChildren => '아직 연결한 자녀가 없어요.';
+
+  @override
+  String childStats(int total, int reviewed) {
+    return '오답 $total · 복습 완료 $reviewed';
+  }
+
+  @override
+  String thisWeek(int count) {
+    return '이번 주 $count문제';
+  }
+
+  @override
+  String get unlinkChild => '연결 끊기';
+
+  @override
+  String unlinkChildConfirm(String name) {
+    return '$name 연결을 끊을까요?';
+  }
+
+  @override
+  String get homeworkTitle => '숙제';
+
+  @override
+  String get myHomework => '내 숙제';
+
+  @override
+  String get addHomework => '숙제 내기';
+
+  @override
+  String get hwAdded => '숙제를 냈어요. 반 학생들 앱에 보여요.';
+
+  @override
+  String get hwTitleLabel => '제목';
+
+  @override
+  String get hwBodyLabel => '내용 (예: 교재 32~35쪽 풀기)';
+
+  @override
+  String get hwNoDue => '마감일 없음';
+
+  @override
+  String get hwPickDue => '마감일';
+
+  @override
+  String dueOn(String date) {
+    return '$date까지';
+  }
+
+  @override
+  String hwSubmitted(int done, int total) {
+    return '제출 $done/$total명';
+  }
+
+  @override
+  String get noHomework => '아직 숙제가 없어요.';
+
+  @override
+  String get deleteHomework => '숙제 지우기';
+
+  @override
+  String hwDeleteConfirm(String title) {
+    return '\"$title\" 숙제를 지울까요? 학생들이 낸 사진도 함께 지워져요.';
+  }
+
+  @override
+  String get hwNotSubmitted => '안 냄';
+
+  @override
+  String get hwDone => '냄';
+
+  @override
+  String hwSubmittedAt(String date) {
+    return '$date 제출';
+  }
+
+  @override
+  String get hwLate => '늦게 냄';
+
+  @override
+  String get hwOverdue => '마감 지남';
+
+  @override
+  String get hwChecked => '확인함';
+
+  @override
+  String get hwCheck => '확인했어요';
+
+  @override
+  String get hwStudentChecked => '선생님이 확인했어요';
+
+  @override
+  String hwPhotoCount(int count) {
+    return '사진 $count장';
+  }
+
+  @override
+  String get hwSubmit => '사진 찍어 제출하기';
+
+  @override
+  String get hwResubmit => '다시 찍어 제출하기';
+
+  @override
+  String get hwAddPhoto => '사진 더 찍기';
+
+  @override
+  String get hwSend => '제출하기';
+
+  @override
+  String get hwSubmittedDone => '숙제를 제출했어요.';
 }
