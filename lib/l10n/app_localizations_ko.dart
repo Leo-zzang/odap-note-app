@@ -966,4 +966,173 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get classServerNotReady =>
       '반 기능 서버가 아직 준비되지 않았어요. 서버 업데이트 후에 쓸 수 있어요.';
+
+  @override
+  String get surveyTitle => '오답노트 어떠셨어요?';
+
+  @override
+  String get surveyIntro => '1분이면 끝나요. 이름은 보내지 않아요.';
+
+  @override
+  String get surveySatisfaction => '얼마나 만족하세요?';
+
+  @override
+  String get surveyWantAgain => '앞으로도 계속 쓰고 싶어요?';
+
+  @override
+  String get surveyYes => '네';
+
+  @override
+  String get surveyNo => '아니요';
+
+  @override
+  String get surveyHelpedStudent => '성적이나 공부에 도움이 됐나요?';
+
+  @override
+  String get surveyHelpedParent => '자녀 공부를 살피는 데 도움이 됐나요?';
+
+  @override
+  String get surveyHelpedTeacher => '학생 관리에 도움이 됐나요?';
+
+  @override
+  String get surveyReview => '한 줄 후기 (선택)';
+
+  @override
+  String get surveyReviewHint => '예: 틀린 문제를 다시 풀어 보니 시험에서 안 틀렸어요';
+
+  @override
+  String get surveyQuoteOk => '이 후기를 이름 없이 소개해도 좋아요 (선생님 화면·앱 소개 자료)';
+
+  @override
+  String get surveySend => '보내기';
+
+  @override
+  String get surveyThanks => '고마워요! 의견이 잘 전달됐어요.';
+
+  @override
+  String get surveyMenu => '의견 보내기 (짧은 설문)';
+
+  @override
+  String get statsShareMenu => '사용 통계 보내기';
+
+  @override
+  String get statsShareDesc => '앱을 연 횟수·오답 수 같은 숫자만 보내요. 선생님은 반 전체 합계만 봐요.';
+
+  @override
+  String get statsButton => '사용 통계·설문 결과';
+
+  @override
+  String get statsIntro =>
+      '반 학생들의 합계와 평균만 보여요. 학생 한 명 한 명의 기록은 보이지 않아요. [요약 복사]를 누르면 창업지원·학교·학원 제안서에 붙여 넣을 글이 복사돼요.';
+
+  @override
+  String get statsAllClasses => '모든 반';
+
+  @override
+  String statsWeeks(int n) {
+    return '최근 $n주';
+  }
+
+  @override
+  String statsTooSmall(int n) {
+    return '반 학생이 $n명 이상이어야 숫자를 보여 줘요 (누구인지 짐작하지 못하게).';
+  }
+
+  @override
+  String get statsActive => '한 번이라도 쓴 학생';
+
+  @override
+  String statsActiveValue(int a, int b) {
+    return '$a/$b명';
+  }
+
+  @override
+  String get statsWeeklyActive => '매주 쓰는 학생 (평균)';
+
+  @override
+  String get statsOpens => '학생 1명이 1주일에 연 횟수';
+
+  @override
+  String get statsDays => '1주일에 쓴 날 (평균)';
+
+  @override
+  String get statsAdded => '올린 오답';
+
+  @override
+  String get statsReviewed => '복습 완료한 오답';
+
+  @override
+  String get statsRepeat => '같은 유형 재오답률';
+
+  @override
+  String statsRepeatChange(String a, String b) {
+    return '처음 2주 $a% → 최근 2주 $b%';
+  }
+
+  @override
+  String get statsRepeatHint =>
+      '오답과 같은 유형의 유사문제를 풀어 다시 틀린 비율이에요. 낮을수록 좋아요. 푼 문제가 5개 미만인 기간은 빼요.';
+
+  @override
+  String get statsHomework => '숙제 제출률';
+
+  @override
+  String statsHomeworkLine(int n, int sub, int exp) {
+    return '숙제 $n개 · $sub/$exp건 제출';
+  }
+
+  @override
+  String get statsSurvey => '설문 결과';
+
+  @override
+  String statsSurveyLine(int n, String sat, int want) {
+    return '$n명 응답 · 만족도 $sat/5 · 계속 쓰고 싶다 $want%';
+  }
+
+  @override
+  String statsHelpedLine(String v) {
+    return '도움이 됐다 $v/5';
+  }
+
+  @override
+  String get statsNoSurvey =>
+      '아직 설문 응답이 없어요. 2주쯤 쓰면 앱이 한 번 물어봐요. 언어 메뉴의 [의견 보내기]로 바로 받을 수도 있어요.';
+
+  @override
+  String get statsQuotes => '한 줄 후기 (이름 없이 소개 동의)';
+
+  @override
+  String get statsWeekly => '주별 기록';
+
+  @override
+  String get statsColWeek => '주';
+
+  @override
+  String get statsColActive => '학생';
+
+  @override
+  String get statsColOpens => '열기';
+
+  @override
+  String get statsColAdded => '오답';
+
+  @override
+  String get statsColReviewed => '복습';
+
+  @override
+  String get statsColRepeat => '재오답';
+
+  @override
+  String get statsCopy => '요약 복사';
+
+  @override
+  String get statsCopied => '요약을 복사했어요. 신청서나 제안서에 붙여 넣으세요.';
+
+  @override
+  String statsSummaryHeader(String start, int n, int students) {
+    return '오답노트 사용 결과 ($start부터 $n주, 학생 $students명)';
+  }
+
+  @override
+  String get statsButtonDesc => '반 학생들의 사용 숫자와 설문 결과 (합계만)';
 }

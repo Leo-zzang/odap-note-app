@@ -999,4 +999,179 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get classServerNotReady =>
       'Class features aren\'t on the server yet. They\'ll work after the server update.';
+
+  @override
+  String get surveyTitle => 'How is Mistake Note working for you?';
+
+  @override
+  String get surveyIntro => 'It takes one minute. Your name isn\'t sent.';
+
+  @override
+  String get surveySatisfaction => 'How satisfied are you?';
+
+  @override
+  String get surveyWantAgain => 'Do you want to keep using it?';
+
+  @override
+  String get surveyYes => 'Yes';
+
+  @override
+  String get surveyNo => 'No';
+
+  @override
+  String get surveyHelpedStudent => 'Has it helped your studying or grades?';
+
+  @override
+  String get surveyHelpedParent =>
+      'Has it helped you follow your child\'s studying?';
+
+  @override
+  String get surveyHelpedTeacher => 'Has it helped you manage your students?';
+
+  @override
+  String get surveyReview => 'One-line review (optional)';
+
+  @override
+  String get surveyReviewHint =>
+      'e.g. I redid my mistakes and got them right on the test';
+
+  @override
+  String get surveyQuoteOk =>
+      'You may share this review without my name (teacher screen, app materials)';
+
+  @override
+  String get surveySend => 'Send';
+
+  @override
+  String get surveyThanks => 'Thank you! Your feedback was sent.';
+
+  @override
+  String get surveyMenu => 'Send feedback (short survey)';
+
+  @override
+  String get statsShareMenu => 'Send usage stats';
+
+  @override
+  String get statsShareDesc =>
+      'Only numbers like app opens and mistakes are sent. Teachers see class totals only.';
+
+  @override
+  String get statsButton => 'Usage stats & survey';
+
+  @override
+  String get statsIntro =>
+      'Only class totals and averages are shown, never a single student\'s record. Tap [Copy summary] to copy text for proposals or applications.';
+
+  @override
+  String get statsAllClasses => 'All classes';
+
+  @override
+  String statsWeeks(int n) {
+    return 'Last $n weeks';
+  }
+
+  @override
+  String statsTooSmall(int n) {
+    return 'Numbers appear once the class has at least $n students, so no one can be singled out.';
+  }
+
+  @override
+  String get statsActive => 'Students who used it';
+
+  @override
+  String statsActiveValue(int a, int b) {
+    return '$a/$b';
+  }
+
+  @override
+  String get statsWeeklyActive => 'Weekly active students (avg)';
+
+  @override
+  String get statsOpens => 'Opens per student per week';
+
+  @override
+  String get statsDays => 'Days used per week (avg)';
+
+  @override
+  String get statsAdded => 'Mistakes added';
+
+  @override
+  String get statsReviewed => 'Mistakes reviewed';
+
+  @override
+  String get statsRepeat => 'Repeat-mistake rate (same type)';
+
+  @override
+  String statsRepeatChange(String a, String b) {
+    return 'First 2 weeks $a% → last 2 weeks $b%';
+  }
+
+  @override
+  String get statsRepeatHint =>
+      'Share of same-type practice problems answered wrong. Lower is better. Periods with fewer than 5 tries are skipped.';
+
+  @override
+  String get statsHomework => 'Homework submission rate';
+
+  @override
+  String statsHomeworkLine(int n, int sub, int exp) {
+    return '$n assignments · $sub/$exp submitted';
+  }
+
+  @override
+  String get statsSurvey => 'Survey results';
+
+  @override
+  String statsSurveyLine(int n, String sat, int want) {
+    return '$n responses · satisfaction $sat/5 · want to keep using $want%';
+  }
+
+  @override
+  String statsHelpedLine(String v) {
+    return 'Helpful $v/5';
+  }
+
+  @override
+  String get statsNoSurvey =>
+      'No survey responses yet. The app asks once after about 2 weeks of use, or use [Send feedback] in the language menu.';
+
+  @override
+  String get statsQuotes => 'Reviews (agreed to share without name)';
+
+  @override
+  String get statsWeekly => 'By week';
+
+  @override
+  String get statsColWeek => 'Week';
+
+  @override
+  String get statsColActive => 'Students';
+
+  @override
+  String get statsColOpens => 'Opens';
+
+  @override
+  String get statsColAdded => 'Added';
+
+  @override
+  String get statsColReviewed => 'Reviewed';
+
+  @override
+  String get statsColRepeat => 'Repeat';
+
+  @override
+  String get statsCopy => 'Copy summary';
+
+  @override
+  String get statsCopied =>
+      'Summary copied. Paste it into your application or proposal.';
+
+  @override
+  String statsSummaryHeader(String start, int n, int students) {
+    return 'Mistake Note results (from $start, $n weeks, $students students)';
+  }
+
+  @override
+  String get statsButtonDesc =>
+      'Class usage numbers and survey results (totals only)';
 }

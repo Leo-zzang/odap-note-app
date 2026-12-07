@@ -6,6 +6,7 @@ import 'package:path_provider/path_provider.dart';
 
 import 'class_service.dart';
 import 'lang.dart';
+import 'usage_stats.dart';
 
 /// 저장된 문제가 바뀔 때마다 숫자가 올라가요. 화면들이 듣고 새로 불러와요.
 final notesChanged = ValueNotifier<int>(0);
@@ -209,6 +210,7 @@ class NoteStore {
       createdAt: DateTime.now(),
     );
     await _write((await load())..insert(0, note));
+    UsageStats.instance.bump('added');
     // 부모님과 연결된 학생이면 새 오답도 사진과 함께 올려요.
     if (ClassService.instance.parentCount.value > 0) {
       ClassService.instance.syncAll().ignore();
@@ -276,6 +278,10 @@ class NoteStore {
   Future<void> update(Note note) async {
     final notes = await load();
     final i = notes.indexWhere((n) => n.id == note.id);
+    // 이번 저장으로 "복습 완료"가 됐으면 사용 통계에 1을 더해요 (숫자만).
+    if (i >= 0 && !notes[i].reviewed && note.reviewed) {
+      UsageStats.instance.bump('reviewed');
+    }
     if (i >= 0) notes[i] = note;
     await _write(notes);
     // 선생님에게 공유한 문제면 바뀐 내용(해설·복습 상태)을 선생님 쪽에도 맞춰요.

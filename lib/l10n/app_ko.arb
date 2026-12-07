@@ -649,5 +649,135 @@
   "payHowPhone": "휴대폰 소액결제 (통신사 요금에 합산)",
   "payHowParent": "부모님이 관리하는 계정(패밀리 링크)이면 결제할 때 부모님께 승인 요청이 가요",
   "payHowCancel": "구독은 구글 플레이에서 언제든 해지할 수 있어요",
-  "classServerNotReady": "반 기능 서버가 아직 준비되지 않았어요. 서버 업데이트 후에 쓸 수 있어요."
+  "classServerNotReady": "반 기능 서버가 아직 준비되지 않았어요. 서버 업데이트 후에 쓸 수 있어요.",
+  "surveyTitle": "오답노트 어떠셨어요?",
+  "surveyIntro": "1분이면 끝나요. 이름은 보내지 않아요.",
+  "surveySatisfaction": "얼마나 만족하세요?",
+  "surveyWantAgain": "앞으로도 계속 쓰고 싶어요?",
+  "surveyYes": "네",
+  "surveyNo": "아니요",
+  "surveyHelpedStudent": "성적이나 공부에 도움이 됐나요?",
+  "surveyHelpedParent": "자녀 공부를 살피는 데 도움이 됐나요?",
+  "surveyHelpedTeacher": "학생 관리에 도움이 됐나요?",
+  "surveyReview": "한 줄 후기 (선택)",
+  "surveyReviewHint": "예: 틀린 문제를 다시 풀어 보니 시험에서 안 틀렸어요",
+  "surveyQuoteOk": "이 후기를 이름 없이 소개해도 좋아요 (선생님 화면·앱 소개 자료)",
+  "surveySend": "보내기",
+  "surveyThanks": "고마워요! 의견이 잘 전달됐어요.",
+  "surveyMenu": "의견 보내기 (짧은 설문)",
+  "statsShareMenu": "사용 통계 보내기",
+  "statsShareDesc": "앱을 연 횟수·오답 수 같은 숫자만 보내요. 선생님은 반 전체 합계만 봐요.",
+  "statsButton": "사용 통계·설문 결과",
+  "statsIntro": "반 학생들의 합계와 평균만 보여요. 학생 한 명 한 명의 기록은 보이지 않아요. [요약 복사]를 누르면 창업지원·학교·학원 제안서에 붙여 넣을 글이 복사돼요.",
+  "statsAllClasses": "모든 반",
+  "statsWeeks": "최근 {n}주",
+  "@statsWeeks": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "statsTooSmall": "반 학생이 {n}명 이상이어야 숫자를 보여 줘요 (누구인지 짐작하지 못하게).",
+  "@statsTooSmall": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "statsActive": "한 번이라도 쓴 학생",
+  "statsActiveValue": "{a}/{b}명",
+  "@statsActiveValue": {
+    "placeholders": {
+      "a": {
+        "type": "int"
+      },
+      "b": {
+        "type": "int"
+      }
+    }
+  },
+  "statsWeeklyActive": "매주 쓰는 학생 (평균)",
+  "statsOpens": "학생 1명이 1주일에 연 횟수",
+  "statsDays": "1주일에 쓴 날 (평균)",
+  "statsAdded": "올린 오답",
+  "statsReviewed": "복습 완료한 오답",
+  "statsRepeat": "같은 유형 재오답률",
+  "statsRepeatChange": "처음 2주 {a}% → 최근 2주 {b}%",
+  "@statsRepeatChange": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      },
+      "b": {
+        "type": "String"
+      }
+    }
+  },
+  "statsRepeatHint": "오답과 같은 유형의 유사문제를 풀어 다시 틀린 비율이에요. 낮을수록 좋아요. 푼 문제가 5개 미만인 기간은 빼요.",
+  "statsHomework": "숙제 제출률",
+  "statsHomeworkLine": "숙제 {n}개 · {sub}/{exp}건 제출",
+  "@statsHomeworkLine": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "sub": {
+        "type": "int"
+      },
+      "exp": {
+        "type": "int"
+      }
+    }
+  },
+  "statsSurvey": "설문 결과",
+  "statsSurveyLine": "{n}명 응답 · 만족도 {sat}/5 · 계속 쓰고 싶다 {want}%",
+  "@statsSurveyLine": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "sat": {
+        "type": "String"
+      },
+      "want": {
+        "type": "int"
+      }
+    }
+  },
+  "statsHelpedLine": "도움이 됐다 {v}/5",
+  "@statsHelpedLine": {
+    "placeholders": {
+      "v": {
+        "type": "String"
+      }
+    }
+  },
+  "statsNoSurvey": "아직 설문 응답이 없어요. 2주쯤 쓰면 앱이 한 번 물어봐요. 언어 메뉴의 [의견 보내기]로 바로 받을 수도 있어요.",
+  "statsQuotes": "한 줄 후기 (이름 없이 소개 동의)",
+  "statsWeekly": "주별 기록",
+  "statsColWeek": "주",
+  "statsColActive": "학생",
+  "statsColOpens": "열기",
+  "statsColAdded": "오답",
+  "statsColReviewed": "복습",
+  "statsColRepeat": "재오답",
+  "statsCopy": "요약 복사",
+  "statsCopied": "요약을 복사했어요. 신청서나 제안서에 붙여 넣으세요.",
+  "statsSummaryHeader": "오답노트 사용 결과 ({start}부터 {n}주, 학생 {students}명)",
+  "@statsSummaryHeader": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      },
+      "students": {
+        "type": "int"
+      }
+    }
+  },
+  "statsButtonDesc": "반 학생들의 사용 숫자와 설문 결과 (합계만)"
 }

@@ -963,4 +963,173 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get classServerNotReady => 'クラス機能のサーバーがまだ準備できていません。サーバー更新後に使えます。';
+
+  @override
+  String get surveyTitle => 'オダプノートはいかがですか？';
+
+  @override
+  String get surveyIntro => '1分で終わります。名前は送信されません。';
+
+  @override
+  String get surveySatisfaction => '満足度はいかがですか？';
+
+  @override
+  String get surveyWantAgain => 'これからも使い続けたいですか？';
+
+  @override
+  String get surveyYes => 'はい';
+
+  @override
+  String get surveyNo => 'いいえ';
+
+  @override
+  String get surveyHelpedStudent => '勉強や成績の役に立ちましたか？';
+
+  @override
+  String get surveyHelpedParent => 'お子さまの勉強を見守るのに役立ちましたか？';
+
+  @override
+  String get surveyHelpedTeacher => '生徒の管理に役立ちましたか？';
+
+  @override
+  String get surveyReview => 'ひとこと感想（任意）';
+
+  @override
+  String get surveyReviewHint => '例：間違えた問題を解き直したらテストで正解できた';
+
+  @override
+  String get surveyQuoteOk => 'この感想を名前なしで紹介してもよい（先生の画面・アプリ紹介資料）';
+
+  @override
+  String get surveySend => '送信';
+
+  @override
+  String get surveyThanks => 'ありがとうございます！送信しました。';
+
+  @override
+  String get surveyMenu => 'ご意見を送る（短いアンケート）';
+
+  @override
+  String get statsShareMenu => '利用統計を送る';
+
+  @override
+  String get statsShareDesc => 'アプリを開いた回数・間違い数などの数字だけを送ります。先生はクラス全体の合計だけを見ます。';
+
+  @override
+  String get statsButton => '利用統計・アンケート結果';
+
+  @override
+  String get statsIntro =>
+      'クラス全体の合計と平均だけを表示します。生徒一人ひとりの記録は表示されません。［要約をコピー］で提案書などに貼れる文章をコピーできます。';
+
+  @override
+  String get statsAllClasses => 'すべてのクラス';
+
+  @override
+  String statsWeeks(int n) {
+    return '直近$n週間';
+  }
+
+  @override
+  String statsTooSmall(int n) {
+    return '生徒が$n人以上になると数字を表示します（誰かが特定されないように）。';
+  }
+
+  @override
+  String get statsActive => '一度でも使った生徒';
+
+  @override
+  String statsActiveValue(int a, int b) {
+    return '$a/$b人';
+  }
+
+  @override
+  String get statsWeeklyActive => '毎週使う生徒（平均）';
+
+  @override
+  String get statsOpens => '生徒1人が1週間に開いた回数';
+
+  @override
+  String get statsDays => '1週間に使った日数（平均）';
+
+  @override
+  String get statsAdded => '登録した間違い';
+
+  @override
+  String get statsReviewed => '復習が終わった間違い';
+
+  @override
+  String get statsRepeat => '同じタイプの再ミス率';
+
+  @override
+  String statsRepeatChange(String a, String b) {
+    return '最初の2週間 $a% → 直近2週間 $b%';
+  }
+
+  @override
+  String get statsRepeatHint =>
+      '間違えた問題と同じタイプの類題で再び間違えた割合です。低いほど良いです。5問未満の期間は除きます。';
+
+  @override
+  String get statsHomework => '宿題の提出率';
+
+  @override
+  String statsHomeworkLine(int n, int sub, int exp) {
+    return '宿題$n件・$sub/$exp件提出';
+  }
+
+  @override
+  String get statsSurvey => 'アンケート結果';
+
+  @override
+  String statsSurveyLine(int n, String sat, int want) {
+    return '$n人回答・満足度 $sat/5・使い続けたい $want%';
+  }
+
+  @override
+  String statsHelpedLine(String v) {
+    return '役に立った $v/5';
+  }
+
+  @override
+  String get statsNoSurvey =>
+      'まだ回答がありません。2週間ほど使うとアプリが一度たずねます。言語メニューの［ご意見を送る］からもすぐ回答できます。';
+
+  @override
+  String get statsQuotes => 'ひとこと感想（名前なしで紹介に同意）';
+
+  @override
+  String get statsWeekly => '週ごとの記録';
+
+  @override
+  String get statsColWeek => '週';
+
+  @override
+  String get statsColActive => '生徒';
+
+  @override
+  String get statsColOpens => '起動';
+
+  @override
+  String get statsColAdded => '間違い';
+
+  @override
+  String get statsColReviewed => '復習';
+
+  @override
+  String get statsColRepeat => '再ミス';
+
+  @override
+  String get statsCopy => '要約をコピー';
+
+  @override
+  String get statsCopied => '要約をコピーしました。申請書や提案書に貼り付けてください。';
+
+  @override
+  String statsSummaryHeader(String start, int n, int students) {
+    return 'オダプノート利用結果（$startから$n週間、生徒$students人）';
+  }
+
+  @override
+  String get statsButtonDesc => 'クラスの利用数とアンケート結果（合計のみ）';
 }
