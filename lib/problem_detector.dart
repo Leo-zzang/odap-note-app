@@ -5,6 +5,8 @@ import 'dart:ui';
 import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart';
 import 'package:image/image.dart' as img;
 
+import 'lang.dart';
+
 /// 촬영한 사진을 바로 세우고(회전 정보 반영), 문제 영역을 찾아요.
 class PreparedPhoto {
   PreparedPhoto({
@@ -24,13 +26,20 @@ class PreparedPhoto {
 }
 
 class ProblemDetector {
-  final _recognizer = TextRecognizer(script: TextRecognitionScript.korean);
+  // 앱 언어에 맞는 글자 인식 모델을 써요. 한글·일본어 모델은 라틴 문자(영어 등)도 함께 읽어요.
+  final _recognizer = TextRecognizer(script: scriptFor(AppLang.code));
+
+  static TextRecognitionScript scriptFor(String lang) => switch (lang) {
+    'ko' => TextRecognitionScript.korean,
+    'ja' => TextRecognitionScript.japanese,
+    _ => TextRecognitionScript.latin, // en, vi, id
+  };
 
   Future<PreparedPhoto> prepare(String path) async {
     // 1) EXIF 회전 정보를 픽셀에 반영해서 화면, 인식, 자르기 좌표를 하나로 맞춰요.
     final decoded = img.decodeImage(await File(path).readAsBytes());
     if (decoded == null) {
-      throw const FormatException('사진을 열 수 없어요.');
+      throw FormatException(AppLang.t.cannotOpenPhoto);
     }
     var upright = img.bakeOrientation(decoded);
     // 너무 큰 사진은 인식 속도를 위해 긴 변 2000px로 줄여요.

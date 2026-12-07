@@ -3,11 +3,15 @@ import 'dart:io';
 import 'package:camera/camera.dart';
 import 'package:flutter/foundation.dart';
 import 'package:image/image.dart' as img;
+import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
 
+import 'lang.dart';
+
 /// 무음 카메라: 셔터(takePicture)를 쓰지 않고 미리보기 화면의 한 장면을 저장해서
 /// 촬영음이 나지 않아요. 찍은 사진 파일 경로를 돌려줘요(취소하면 null).
+/// 앨범(갤러리)에 있는 사진이나 화면 캡처도 골라서 등록할 수 있어요.
 class SilentCameraScreen extends StatefulWidget {
   const SilentCameraScreen({super.key});
 
@@ -47,7 +51,7 @@ class _SilentCameraScreenState extends State<SilentCameraScreen> {
       if (!mounted) return;
       setState(() => _controller = c);
     } catch (e) {
-      if (mounted) setState(() => _error = '카메라를 열 수 없어요: $e');
+      if (mounted) setState(() => _error = context.l10n.cameraOpenFailed('$e'));
     }
   }
 
@@ -78,7 +82,24 @@ class _SilentCameraScreenState extends State<SilentCameraScreen> {
       if (!mounted) return;
       setState(() => _capturing = false);
       ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text('찍지 못했어요: $e')));
+          .showSnackBar(SnackBar(content: Text(context.l10n.captureFailed('$e'))));
+    }
+  }
+
+  /// 앨범에서 문제 사진(또는 온라인 숙제 화면 캡처)을 골라요.
+  Future<void> _pickFromGallery() async {
+    if (_capturing) return;
+    try {
+      final picked = await ImagePicker().pickImage(
+        source: ImageSource.gallery,
+        maxWidth: 3000,
+        maxHeight: 3000,
+      );
+      if (picked != null && mounted) Navigator.pop(context, picked.path);
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(context.l10n.cameraOpenFailed('$e'))));
     }
   }
 
@@ -130,6 +151,7 @@ class _SilentCameraScreenState extends State<SilentCameraScreen> {
               left: 8,
               child: IconButton(
                 onPressed: () => Navigator.pop(context),
+                tooltip: context.l10n.closeCamera,
                 icon: const Icon(Icons.close, color: Colors.white, size: 28),
               ),
             ),
@@ -138,6 +160,7 @@ class _SilentCameraScreenState extends State<SilentCameraScreen> {
               right: 8,
               child: IconButton(
                 onPressed: _toggleTorch,
+                tooltip: context.l10n.flash,
                 icon: Icon(
                   _torch ? Icons.flash_on : Icons.flash_off,
                   color: Colors.white,
@@ -145,14 +168,37 @@ class _SilentCameraScreenState extends State<SilentCameraScreen> {
                 ),
               ),
             ),
-            const Positioned(
+            Positioned(
               top: 20,
-              left: 0,
-              right: 0,
+              left: 56,
+              right: 56,
               child: Text(
-                '문제를 테두리 안에 맞춰 주세요 · 무음 촬영',
+                context.l10n.cameraHint,
                 textAlign: TextAlign.center,
-                style: TextStyle(color: Colors.white70),
+                style: const TextStyle(color: Colors.white70),
+              ),
+            ),
+            // 왼쪽 아래: 앨범에서 고르기
+            Positioned(
+              bottom: 44,
+              left: 28,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  IconButton(
+                    onPressed: _pickFromGallery,
+                    tooltip: context.l10n.pickFromGallery,
+                    style: IconButton.styleFrom(
+                      backgroundColor: Colors.white24,
+                      fixedSize: const Size(52, 52),
+                    ),
+                    icon: const Icon(
+                      Icons.photo_library_outlined,
+                      color: Colors.white,
+                      size: 26,
+                    ),
+                  ),
+                ],
               ),
             ),
             Positioned(

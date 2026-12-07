@@ -83,6 +83,8 @@ if (file("google-services.json").exists()) {
 }
 
 dependencies {
-    // 한글 문제 인식 (ML Kit 기기 내 글자 인식)
+    // 기기 안 글자 인식 (ML Kit). 영어·베트남어·인도네시아어(라틴 문자)는 기본 포함,
+    // 한국어·일본어는 모델을 따로 넣어요.
     implementation("com.google.mlkit:text-recognition-korean:16.0.1")
+    implementation("com.google.mlkit:text-recognition-japanese:16.0.1")
 }
