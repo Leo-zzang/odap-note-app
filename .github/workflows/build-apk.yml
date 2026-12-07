@@ -9,6 +9,10 @@ on:
         description: "만든 APK를 '테스트 빌드 (최신)'으로 게시할까요?"
         type: boolean
         default: true
+      release_tag:
+        description: "게시할 태그 (기본 test-build). 기능 브랜치 시험용은 다른 이름을 쓰면 최신 테스트 빌드를 덮지 않아요."
+        type: string
+        default: test-build
 
 permissions:
   contents: write
@@ -67,7 +71,8 @@ jobs:
         if: github.event_name != 'workflow_dispatch' || inputs.publish_release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: test-build
-          name: 테스트 빌드 (최신)
+          tag_name: ${{ inputs.release_tag || 'test-build' }}
+          name: ${{ (inputs.release_tag || 'test-build') == 'test-build' && '테스트 빌드 (최신)' || format('테스트 빌드 ({0})', inputs.release_tag) }}
+          target_commitish: ${{ github.sha }}
           prerelease: true
           files: build/app/outputs/flutter-apk/app-release.apk
