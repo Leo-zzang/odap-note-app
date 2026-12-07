@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'lang.dart';
+
 /// 시안 D 공통 색과 위젯: 바다 배경 + 투명한 금테 버튼.
 const gold = Color(0xFFE3BE5C);
 const goldOnWhite = Color(0xFFD9B350);
@@ -129,7 +131,7 @@ class GoldFolderRow extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    '$count문제',
+                    context.l10n.problemCount(count),
                     style: white.copyWith(fontSize: 14, fontWeight: FontWeight.w500),
                   ),
                   const SizedBox(width: 6),

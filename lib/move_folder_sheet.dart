@@ -1,12 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'lang.dart';
+
 /// 문제를 옮길 폴더 고르기. 고르면 (학년, 과목)을, 취소하면 null을 돌려줘요.
 Future<(String, String)?> pickFolder(
   BuildContext context, {
   required List<(String, String)> folders,
   String? currentLevel,
   String? currentSubject,
-  String title = '어느 폴더로 옮길까요?',
+  String? title,
 }) {
   return showModalBottomSheet<(String, String)>(
     context: context,
@@ -23,7 +25,7 @@ Future<(String, String)?> pickFolder(
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
               child: Text(
-                title,
+                title ?? context.l10n.moveToWhichFolder,
                 style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
               ),
             ),
@@ -33,14 +35,14 @@ Future<(String, String)?> pickFolder(
                 title: Text(subject),
                 subtitle: Text(level),
                 trailing: level == currentLevel && subject == currentSubject
-                    ? const Text('지금 폴더')
+                    ? Text(context.l10n.currentFolder)
                     : null,
                 enabled: !(level == currentLevel && subject == currentSubject),
                 onTap: () => Navigator.pop(context, (level, subject)),
               ),
             ListTile(
               leading: const Icon(Icons.create_new_folder_outlined),
-              title: const Text('새 폴더 만들기'),
+              title: Text(context.l10n.newFolder),
               onTap: () async {
                 final made = await newFolderDialog(context, currentLevel);
                 if (made != null && context.mounted) {
@@ -66,24 +68,24 @@ Future<(String, String)?> newFolderDialog(
   return showDialog<(String, String)>(
     context: context,
     builder: (context) => AlertDialog(
-      title: const Text('새 폴더'),
+      title: Text(context.l10n.newFolderTitle),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           TextField(
             controller: levelCtrl,
-            decoration: const InputDecoration(
-              labelText: '학년 또는 시험 (안 써도 돼요)',
-              hintText: '예: 고1, 정보처리기사',
+            decoration: InputDecoration(
+              labelText: context.l10n.levelFieldLabel,
+              hintText: context.l10n.levelFieldHint,
             ),
           ),
           const SizedBox(height: 12),
           TextField(
             controller: subjectCtrl,
             autofocus: true,
-            decoration: const InputDecoration(
-              labelText: '과목',
-              hintText: '예: 영어',
+            decoration: InputDecoration(
+              labelText: context.l10n.subjectFieldLabel,
+              hintText: context.l10n.subjectFieldHint,
             ),
           ),
         ],
@@ -91,16 +93,16 @@ Future<(String, String)?> newFolderDialog(
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('취소'),
+          child: Text(context.l10n.cancel),
         ),
         FilledButton(
           onPressed: () {
             final l = levelCtrl.text.trim();
             final s = subjectCtrl.text.trim();
             if (s.isEmpty) return;
-            Navigator.pop(context, (l.isEmpty ? '내 과목' : l, s));
+            Navigator.pop(context, (l.isEmpty ? context.l10n.myLevelDefault : l, s));
           },
-          child: const Text('만들기'),
+          child: Text(context.l10n.create),
         ),
       ],
     ),

@@ -4,17 +4,18 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 import 'package:image/image.dart' as img;
 
+import 'lang.dart';
 import 'note_store.dart';
 import 'problem_detector.dart';
 
 /// 촬영 직후 화면: 문제 위치에 사각형을 띄우고 "저장할까요?"를 물어봐요.
 class CaptureScreen extends StatefulWidget {
-  const CaptureScreen({super.key, required this.photoPath, this.attachLabel});
+  const CaptureScreen({super.key, required this.photoPath, this.attachKind});
 
   final String photoPath;
 
-  /// '정답'이나 '해설'이면: 새 문제로 저장하지 않고, 자른 사진만 돌려줘요.
-  final String? attachLabel;
+  /// 'answer'(정답)나 'explain'(해설)이면: 새 문제로 저장하지 않고, 자른 사진만 돌려줘요.
+  final String? attachKind;
 
   @override
   State<CaptureScreen> createState() => _CaptureScreenState();
@@ -68,40 +69,40 @@ class _CaptureScreenState extends State<CaptureScreen> {
       // 사각형이 보인 뒤 바로 저장 여부를 물어봐요.
       WidgetsBinding.instance.addPostFrameCallback((_) => _askSave());
     } catch (e) {
-      if (mounted) setState(() => _error = '문제를 찾지 못했어요: $e');
+      if (mounted) setState(() => _error = context.l10n.detectFailed('$e'));
     }
   }
 
   Future<void> _askSave() async {
+    final t = context.l10n;
+    final label = switch (widget.attachKind) {
+      'answer' => t.answer,
+      'explain' => t.explanation,
+      _ => null,
+    };
     final choice = await showDialog<String>(
       context: context,
       barrierDismissible: false,
       builder: (context) => AlertDialog(
         title: Text(
-          widget.attachLabel == null
-              ? '오답노트에 저장할까요?'
-              : '이 부분을 ${widget.attachLabel}(으)로 저장할까요?',
+          label == null ? t.saveToNoteTitle : t.saveAttachTitle(label),
         ),
         content: Text(
-          widget.attachLabel == null
-              ? '사각형 안의 문제를 오답노트에 저장해요.\n'
-                    '범위가 맞지 않으면 "범위 조정"을 눌러 모서리를 움직여 주세요.'
-              : '사각형 안의 ${widget.attachLabel}을(를) 이 문제에 붙여요.\n'
-                    '범위가 맞지 않으면 "범위 조정"을 눌러 모서리를 움직여 주세요.',
+          label == null ? t.saveToNoteBody : t.saveAttachBody(label),
         ),
         actionsOverflowDirection: VerticalDirection.up,
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, 'retake'),
-            child: const Text('다시 찍기'),
+            child: Text(t.retake),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, 'adjust'),
-            child: const Text('범위 조정'),
+            child: Text(t.adjustRange),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, 'save'),
-            child: const Text('저장'),
+            child: Text(t.save),
           ),
         ],
       ),
@@ -136,7 +137,7 @@ class _CaptureScreenState extends State<CaptureScreen> {
             : img.copyResize(cropped, height: 1400);
       }
       final bytes = img.encodeJpg(cropped, quality: 85);
-      if (widget.attachLabel != null) {
+      if (widget.attachKind != null) {
         if (mounted) Navigator.pop<CaptureResult>(context, Cropped(bytes));
         return;
       }
@@ -168,7 +169,7 @@ class _CaptureScreenState extends State<CaptureScreen> {
       if (!mounted) return;
       setState(() => _saving = false);
       ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text('저장하지 못했어요: $e')));
+          .showSnackBar(SnackBar(content: Text(context.l10n.saveFailed('$e'))));
     }
   }
 
@@ -177,7 +178,7 @@ class _CaptureScreenState extends State<CaptureScreen> {
     return Scaffold(
       backgroundColor: Colors.black,
       appBar: AppBar(
-        title: const Text('문제 인식'),
+        title: Text(context.l10n.recognizeTitle),
         backgroundColor: Colors.black,
         foregroundColor: Colors.white,
       ),
@@ -200,14 +201,14 @@ class _CaptureScreenState extends State<CaptureScreen> {
                                 context,
                                 Retake(),
                               ),
-                        child: const Text('다시 찍기'),
+                        child: Text(context.l10n.retake),
                       ),
                     ),
                     const SizedBox(width: 12),
                     Expanded(
                       child: FilledButton(
                         onPressed: _saving ? null : _askSave,
-                        child: const Text('저장'),
+                        child: Text(context.l10n.save),
                       ),
                     ),
                   ],
@@ -232,7 +233,7 @@ class _CaptureScreenState extends State<CaptureScreen> {
             const CircularProgressIndicator(),
             const SizedBox(height: 16),
             Text(
-              _saving ? '저장하는 중…' : '문제를 찾는 중…',
+              _saving ? context.l10n.saving : context.l10n.detecting,
               style: const TextStyle(color: Colors.white),
             ),
           ],
