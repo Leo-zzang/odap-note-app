@@ -1164,4 +1164,8 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get statsButtonDesc =>
       'Số liệu sử dụng và khảo sát của lớp (chỉ tổng)';
+
+  @override
+  String get surveyNeedsGuardian =>
+      'Nếu dưới 14 tuổi, bạn cần phụ huynh đồng ý trước khi gửi khảo sát.';
 }

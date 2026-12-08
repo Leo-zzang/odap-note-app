@@ -26,6 +26,11 @@ class UsageStats with WidgetsBindingObserver {
   /// 사용 통계 보내기 (기본 켜짐).
   final enabled = ValueNotifier<bool>(true);
 
+  /// 서버로 보내도 되는지 (만 14세 미만은 보호자 동의 뒤에만).
+  /// 보호자 동의 기능(lib/consent.dart)과 합쳐지면 main()에서
+  /// `UsageStats.allowed = () => Consent.allowed;` 로 연결해요.
+  static bool Function() allowed = () => true;
+
   DateTime? _firstOpen;
   int _totalOpens = 0;
   bool _surveyDone = false;
@@ -86,7 +91,8 @@ class UsageStats with WidgetsBindingObserver {
 
   /// 숫자 하나 올리기: opens | added | reviewed | simRight | simWrong
   void bump(String key, [int n = 1]) {
-    if (!enabled.value || n <= 0) {
+    // 끄거나 보호자 동의 전이면 세지도 보내지도 않아요.
+    if (!enabled.value || !allowed() || n <= 0) {
       _save().ignore();
       return;
     }
@@ -135,6 +141,11 @@ class UsageStats with WidgetsBindingObserver {
   /// 모아 둔 숫자를 서버에 보내요. 인터넷이 없거나 서버가 아직 없으면 다음에 다시 보내요.
   Future<void> flush() async {
     if (_flushing || !enabled.value || _pending.isEmpty) return;
+    if (!allowed()) {
+      _pending.clear();
+      await _save();
+      return;
+    }
     if (!AiService.instance.available) return;
     _flushing = true;
     _lastFlush = DateTime.now();
@@ -175,7 +186,7 @@ class UsageStats with WidgetsBindingObserver {
 
   /// 지금 첫 화면에서 설문을 물어볼 때인지.
   bool get shouldAskSurvey {
-    if (_surveyDone || _surveyAsks >= _maxAsks) return false;
+    if (_surveyDone || _surveyAsks >= _maxAsks || !allowed()) return false;
     if (!AiService.instance.available) return false;
     final first = _firstOpen;
     if (first == null) return false;
@@ -215,6 +226,7 @@ class UsageStats with WidgetsBindingObserver {
     required bool quoteOk,
   }) async {
     if (!AiService.instance.available) throw AppLang.t.classNeedsInternet;
+    if (!allowed()) throw AppLang.t.surveyNeedsGuardian;
     try {
       await _call('submitSurvey', {
         'role': AppRole.role.value,

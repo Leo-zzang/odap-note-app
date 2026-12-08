@@ -331,5 +331,6 @@
   "statsCopy": "Salin ringkasan",
   "statsCopied": "Ringkasan disalin. Tempel ke pengajuan atau proposal Anda.",
   "statsSummaryHeader": "Hasil Catatan Kesalahan (sejak {start}, {n} minggu, {students} siswa)",
-  "statsButtonDesc": "Angka penggunaan dan hasil survei kelas (total saja)"
+  "statsButtonDesc": "Angka penggunaan dan hasil survei kelas (total saja)",
+  "surveyNeedsGuardian": "Jika di bawah 14 tahun, orang tua/wali perlu menyetujui sebelum survei dikirim."
 }

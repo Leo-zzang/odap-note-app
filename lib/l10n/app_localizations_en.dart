@@ -1174,4 +1174,8 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get statsButtonDesc =>
       'Class usage numbers and survey results (totals only)';
+
+  @override
+  String get surveyNeedsGuardian =>
+      'If you\'re under 14, a parent or guardian needs to agree before you can send the survey.';
 }

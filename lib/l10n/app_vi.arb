@@ -331,5 +331,6 @@
   "statsCopy": "Sao chép tóm tắt",
   "statsCopied": "Đã sao chép tóm tắt. Hãy dán vào hồ sơ hoặc đề xuất.",
   "statsSummaryHeader": "Kết quả dùng Sổ lỗi sai (từ {start}, {n} tuần, {students} học sinh)",
-  "statsButtonDesc": "Số liệu sử dụng và khảo sát của lớp (chỉ tổng)"
+  "statsButtonDesc": "Số liệu sử dụng và khảo sát của lớp (chỉ tổng)",
+  "surveyNeedsGuardian": "Nếu dưới 14 tuổi, bạn cần phụ huynh đồng ý trước khi gửi khảo sát."
 }

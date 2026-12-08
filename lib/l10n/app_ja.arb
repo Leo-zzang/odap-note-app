@@ -331,5 +331,6 @@
   "statsCopy": "要約をコピー",
   "statsCopied": "要約をコピーしました。申請書や提案書に貼り付けてください。",
   "statsSummaryHeader": "オダプノート利用結果（{start}から{n}週間、生徒{students}人）",
-  "statsButtonDesc": "クラスの利用数とアンケート結果（合計のみ）"
+  "statsButtonDesc": "クラスの利用数とアンケート結果（合計のみ）",
+  "surveyNeedsGuardian": "14歳未満の方は、保護者の同意後にアンケートを送信できます。"
 }

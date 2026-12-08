@@ -1173,4 +1173,8 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get statsButtonDesc =>
       'Angka penggunaan dan hasil survei kelas (total saja)';
+
+  @override
+  String get surveyNeedsGuardian =>
+      'Jika di bawah 14 tahun, orang tua/wali perlu menyetujui sebelum survei dikirim.';
 }

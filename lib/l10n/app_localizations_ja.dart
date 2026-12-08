@@ -1132,4 +1132,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get statsButtonDesc => 'クラスの利用数とアンケート結果（合計のみ）';
+
+  @override
+  String get surveyNeedsGuardian => '14歳未満の方は、保護者の同意後にアンケートを送信できます。';
 }

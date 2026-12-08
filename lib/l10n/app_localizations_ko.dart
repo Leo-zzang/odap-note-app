@@ -1135,4 +1135,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get statsButtonDesc => '반 학생들의 사용 숫자와 설문 결과 (합계만)';
+
+  @override
+  String get surveyNeedsGuardian => '만 14세 미만은 보호자가 동의한 뒤에 설문을 보낼 수 있어요.';
 }

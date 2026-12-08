@@ -2092,6 +2092,12 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'반 학생들의 사용 숫자와 설문 결과 (합계만)'**
   String get statsButtonDesc;
+
+  /// No description provided for @surveyNeedsGuardian.
+  ///
+  /// In ko, this message translates to:
+  /// **'만 14세 미만은 보호자가 동의한 뒤에 설문을 보낼 수 있어요.'**
+  String get surveyNeedsGuardian;
 }
 
 class _AppLocalizationsDelegate
