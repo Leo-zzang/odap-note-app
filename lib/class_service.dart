@@ -1,3 +1,5 @@
+import 'consent.dart';
+
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -174,11 +176,23 @@ class ClassService {
 
   bool get available => AiService.instance.available;
 
+  /// 보호자 동의 없이도 되는 일: 이미 서버에 있는 내 정보를 보거나 지우기.
+  static const _withoutConsent = {
+    'myClasses',
+    'myParents',
+    'myShared',
+    'leaveClass',
+    'unshareNote',
+    'unlinkParents',
+  };
+
   Future<Map<String, dynamic>> call(
     String action, [
     Map<String, dynamic> data = const {},
   ]) async {
     if (!available) throw AppLang.t.classNeedsInternet;
+    // 만 14세 미만 학생은 보호자 동의 전에는 내 정보 보기·지우기만 돼요.
+    if (!_withoutConsent.contains(action)) Consent.check();
     try {
       final res = await FirebaseFunctions.instanceFor(region: 'asia-northeast3')
           .httpsCallable(

@@ -1,3 +1,5 @@
+import 'consent.dart';
+
 import 'dart:convert';
 import 'dart:io';
 
@@ -38,12 +40,14 @@ class AiService {
     if (!available) {
       throw AppLang.t.aiNotConnected;
     }
+    Consent.check();
     working.add(note.id);
     try {
       final bytes = await File(note.imagePath).readAsBytes();
       final ctx = note.contextPath == null ? null : File(note.contextPath!);
-      final ctxBytes =
-          ctx != null && await ctx.exists() ? await ctx.readAsBytes() : null;
+      final ctxBytes = ctx != null && await ctx.exists()
+          ? await ctx.readAsBytes()
+          : null;
       final callable = FirebaseFunctions.instanceFor(region: 'asia-northeast3')
           .httpsCallable(
             'analyzeProblem',
@@ -77,6 +81,7 @@ class AiService {
   /// [정답]/[해설]을 처음 누를 때만 불러요. 같은 문제는 서버에 저장된 해설을 다시 써요.
   Future<Note> explain(Note note, NoteStore store) async {
     if (!available) throw AppLang.t.aiNotConnected;
+    Consent.check();
     try {
       final callable = FirebaseFunctions.instanceFor(region: 'asia-northeast3')
           .httpsCallable(
@@ -112,6 +117,7 @@ class AiService {
   /// 같은 문제는 서버에 저장된 유사문제를 다시 써요 (이용권·횟수 안 씀).
   Future<Note> similar(Note note, NoteStore store, {bool easy = false}) async {
     if (!available) throw AppLang.t.aiNotConnected;
+    Consent.check();
     try {
       final callable = FirebaseFunctions.instanceFor(region: 'asia-northeast3')
           .httpsCallable(

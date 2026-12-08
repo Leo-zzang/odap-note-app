@@ -999,4 +999,88 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get classServerNotReady =>
       'Class features aren\'t on the server yet. They\'ll work after the server update.';
+
+  @override
+  String get consentAgeTitle => 'Are you 14 or older?';
+
+  @override
+  String get consentAgeBody =>
+      'If you are under 14, a parent or guardian must agree before you use AI and class features. You can take photos and organize folders right away.';
+
+  @override
+  String get consentOver14 => 'I\'m 14 or older';
+
+  @override
+  String get consentUnder14 => 'I\'m under 14';
+
+  @override
+  String get consentGuardianTitle => 'For parents and guardians';
+
+  @override
+  String get consentGuardianLead =>
+      'Your child needs your consent to use this app. Please read the following and agree yourself.';
+
+  @override
+  String get consentItemDevice =>
+      'Photos and notes are stored only on the phone.';
+
+  @override
+  String get consentItemAi =>
+      'AI sorting, explanations and similar problems: the problem photo and text go through our server in Seoul to an AI company (Anthropic, USA) and are not kept on our server afterward.';
+
+  @override
+  String get consentItemClass =>
+      'Classes and parent link: the name used in a class (a nickname is fine) and the problems and homework photos your child chooses to share are stored on our server, visible only to that teacher and linked parents.';
+
+  @override
+  String get consentItemStats =>
+      'Usage statistics: only numbers such as how often the app is opened (no problem content, photos or names). Can be turned off in the menu.';
+
+  @override
+  String get consentItemNoAds =>
+      'No ads or tracking. We don\'t collect email, phone number or location.';
+
+  @override
+  String get consentReadPolicy => 'Read the full privacy policy';
+
+  @override
+  String get consentCheck =>
+      'I am this student\'s parent or legal guardian, and I agree to the above and the privacy policy.';
+
+  @override
+  String get consentAgree => 'I agree as guardian';
+
+  @override
+  String get consentSkip => 'Later\n(use without AI and classes)';
+
+  @override
+  String get consentNeeded =>
+      'A parent\'s consent is needed. Open the language button (top left) › Parental consent.';
+
+  @override
+  String get consentMenu => 'Parental consent (under 14)';
+
+  @override
+  String get consentStatusNone => 'Not yet agreed';
+
+  @override
+  String get consentStatusOver14 => '14 or older';
+
+  @override
+  String get consentStatusAgreed => 'Guardian agreed';
+
+  @override
+  String consentAgreedOn(String date) {
+    return 'Guardian agreed on $date.';
+  }
+
+  @override
+  String get consentWithdraw => 'Withdraw consent';
+
+  @override
+  String get consentWithdrawBody =>
+      'After withdrawing, AI and class/parent features can\'t be used. To delete data on our server, leave classes and delete shares, or contact us using the details in the privacy policy.';
+
+  @override
+  String get privacyPolicy => 'Privacy policy';
 }

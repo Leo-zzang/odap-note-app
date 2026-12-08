@@ -966,4 +966,84 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get classServerNotReady =>
       '반 기능 서버가 아직 준비되지 않았어요. 서버 업데이트 후에 쓸 수 있어요.';
+
+  @override
+  String get consentAgeTitle => '만 14세 이상인가요?';
+
+  @override
+  String get consentAgeBody =>
+      '만 14세 미만이면 AI 기능과 반 기능을 쓰기 전에 보호자(부모님)의 동의가 필요해요. 사진 찍기와 폴더 정리는 바로 쓸 수 있어요.';
+
+  @override
+  String get consentOver14 => '만 14세 이상이에요';
+
+  @override
+  String get consentUnder14 => '만 14세 미만이에요';
+
+  @override
+  String get consentGuardianTitle => '보호자님께';
+
+  @override
+  String get consentGuardianLead =>
+      '자녀가 이 앱을 쓰려면 보호자님의 동의가 필요해요. 아래 내용을 읽고 직접 동의해 주세요.';
+
+  @override
+  String get consentItemDevice => '찍은 사진과 노트는 휴대폰 안에만 저장돼요.';
+
+  @override
+  String get consentItemAi =>
+      'AI 정리·해설·유사문제: 문제 사진과 글이 서울의 서버를 거쳐 AI 회사(Anthropic, 미국)로 보내지고, 처리 후 서버에 남기지 않아요.';
+
+  @override
+  String get consentItemClass =>
+      '반·보호자 연결: 반에서 쓰는 이름(별명도 돼요)과 자녀가 고른 오답·숙제 사진이 서버에 저장되어, 그 반 선생님과 연결된 보호자만 봐요.';
+
+  @override
+  String get consentItemStats =>
+      '사용 통계: 앱을 연 횟수 같은 숫자만 모아요(문제 내용·사진·이름 없음). 메뉴에서 끌 수 있어요.';
+
+  @override
+  String get consentItemNoAds => '광고와 추적은 없고, 이메일·전화번호·위치는 받지 않아요.';
+
+  @override
+  String get consentReadPolicy => '개인정보 처리방침 전체 보기';
+
+  @override
+  String get consentCheck => '저는 이 학생의 보호자(법정대리인)이며, 위 내용과 개인정보 처리방침에 동의합니다.';
+
+  @override
+  String get consentAgree => '보호자 동의하기';
+
+  @override
+  String get consentSkip => '나중에\n(AI·반 기능 없이 쓰기)';
+
+  @override
+  String get consentNeeded => '보호자 동의가 필요해요. 왼쪽 위 언어 버튼 › 보호자 동의에서 할 수 있어요.';
+
+  @override
+  String get consentMenu => '보호자 동의 (만 14세 미만)';
+
+  @override
+  String get consentStatusNone => '아직 동의하지 않았어요';
+
+  @override
+  String get consentStatusOver14 => '만 14세 이상';
+
+  @override
+  String get consentStatusAgreed => '보호자가 동의했어요';
+
+  @override
+  String consentAgreedOn(String date) {
+    return '보호자가 $date에 동의했어요.';
+  }
+
+  @override
+  String get consentWithdraw => '동의 철회하기';
+
+  @override
+  String get consentWithdrawBody =>
+      '철회하면 AI 기능과 반·보호자 연결 기능을 쓸 수 없어요. 서버에 있는 정보는 반에서 나가기·공유 지우기로 지우거나, 개인정보 처리방침의 연락처로 삭제를 요청해 주세요.';
+
+  @override
+  String get privacyPolicy => '개인정보 처리방침';
 }

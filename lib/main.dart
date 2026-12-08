@@ -12,6 +12,7 @@ import 'move_folder_sheet.dart';
 import 'note_store.dart';
 import 'plan.dart';
 import 'plan_sheet.dart';
+import 'consent.dart';
 import 'role.dart';
 import 'silent_camera_screen.dart';
 
@@ -20,6 +21,7 @@ Future<void> main() async {
   await Plan.instance.load();
   await AppLang.load();
   await AppRole.load();
+  await Consent.load();
   await AiService.instance.init();
   // 구독 확인은 기다리지 않아요 (인터넷이 느려도 앱이 바로 켜지게).
   Billing.instance.init();
@@ -48,12 +50,18 @@ class OdapNoteApp extends StatelessWidget {
           scaffoldBackgroundColor: Colors.white,
         ),
         // 처음 열면 학생 / 선생님 / 학부모를 골라요.
-        // 역할을 고른 다음에는 결제 안내를 한 번 보여 줘요 ([나중에]로 건너뛰기).
+        // 학생이면 나이를 묻고, 만 14세 미만이면 보호자 동의 화면을 보여 줘요.
+        // 그다음 결제 안내를 한 번 보여 줘요 ([나중에]로 건너뛰기).
         home: ListenableBuilder(
-          listenable: Listenable.merge([AppRole.role, AppRole.payIntroSeen]),
+          listenable: Listenable.merge([
+            AppRole.role,
+            Consent.decided,
+            AppRole.payIntroSeen,
+          ]),
           builder: (context, _) {
             final role = AppRole.role.value;
             if (role == null) return const RoleScreen();
+            if (Consent.needsScreen) return const ConsentScreen();
             if (!AppRole.payIntroSeen.value) return const PaymentIntroScreen();
             return HomeScreen(key: ValueKey(role));
           },
@@ -422,6 +430,19 @@ Future<void> _pickLanguage(BuildContext context) async {
               ),
               onTap: () => Navigator.pop(context, '__role'),
             ),
+            if (AppRole.isStudent)
+              ListTile(
+                leading: const Icon(Icons.family_restroom),
+                title: Text(context.l10n.consentMenu),
+                subtitle: Text(consentStatus(context)),
+                onTap: () => Navigator.pop(context, '__consent'),
+              ),
+            ListTile(
+              leading: const Icon(Icons.privacy_tip_outlined),
+              title: Text(context.l10n.privacyPolicy),
+              trailing: const Icon(Icons.open_in_new, size: 18),
+              onTap: () => Navigator.pop(context, '__privacy'),
+            ),
             const SizedBox(height: 8),
           ],
         ),
@@ -431,6 +452,18 @@ Future<void> _pickLanguage(BuildContext context) async {
   if (picked == null) return;
   if (picked == '__role') {
     await AppRole.set(null);
+    return;
+  }
+  if (picked == '__consent') {
+    if (!context.mounted) return;
+    await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const ConsentScreen(fromMenu: true)),
+    );
+    return;
+  }
+  if (picked == '__privacy') {
+    await Consent.openPolicy();
     return;
   }
   await AppLang.set(picked.isEmpty ? null : picked);
