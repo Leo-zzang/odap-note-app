@@ -35,6 +35,29 @@ Future<void> showMonthlyLimitDialog(BuildContext context) {
   );
 }
 
+/// 한 쪽 채점(프리미엄)을 무료에서 누를 때: 안내하고 요금제 창을 열어요.
+Future<void> showGradePremiumDialog(BuildContext context) async {
+  final t = context.l10n;
+  final go = await showDialog<bool>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: Text(t.gradePremiumTitle),
+      content: Text(t.gradePremiumBody),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context, false),
+          child: Text(t.later),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.pop(context, true),
+          child: Text(t.seePremium),
+        ),
+      ],
+    ),
+  );
+  if (go == true && context.mounted) await showPlanSheet(context);
+}
+
 /// 무료 하루 등록 수를 다 썼을 때: 안내하고 요금제 창을 열어요.
 Future<void> showFreeLimitDialog(BuildContext context) async {
   final t = context.l10n;
@@ -109,8 +132,10 @@ class _PlanSheetState extends State<_PlanSheet> {
             children: [
               Text(
                 t.planCurrent(premium ? t.planPremium : t.planFree),
-                style:
-                    const TextStyle(fontSize: 19, fontWeight: FontWeight.w700),
+                style: const TextStyle(
+                  fontSize: 19,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
               const SizedBox(height: 14),
               _PlanCard(
@@ -156,7 +181,10 @@ class _PlanSheetState extends State<_PlanSheet> {
                 Text(
                   t.subscriptionNote,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(fontSize: 12, color: Color(0xFF6B7280)),
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: Color(0xFF6B7280),
+                  ),
                 ),
                 TextButton(
                   onPressed: busy ? null : _billing.restore,
@@ -276,13 +304,19 @@ class _PlanCard extends StatelessWidget {
             children: [
               Text(
                 title,
-                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
               const Spacer(),
               if (selected)
                 Text(
                   context.l10n.inUse,
-                  style: const TextStyle(fontSize: 13, color: Color(0xFF7A5612)),
+                  style: const TextStyle(
+                    fontSize: 13,
+                    color: Color(0xFF7A5612),
+                  ),
                 ),
             ],
           ),
@@ -290,7 +324,10 @@ class _PlanCard extends StatelessWidget {
           for (final l in lines)
             Padding(
               padding: const EdgeInsets.only(top: 3),
-              child: Text('· $l', style: const TextStyle(fontSize: 14, height: 1.5)),
+              child: Text(
+                '· $l',
+                style: const TextStyle(fontSize: 14, height: 1.5),
+              ),
             ),
         ],
       ),

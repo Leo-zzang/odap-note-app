@@ -966,4 +966,96 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get classServerNotReady =>
       '반 기능 서버가 아직 준비되지 않았어요. 서버 업데이트 후에 쓸 수 있어요.';
+
+  @override
+  String get modeOneProblem => '한 문제';
+
+  @override
+  String get modePageGrade => '한 쪽 채점';
+
+  @override
+  String get cameraHintPage => '다 푼 쪽이 전부 들어오게 찍어 주세요';
+
+  @override
+  String get gradeTitle => '채점 결과';
+
+  @override
+  String get grading => 'AI가 채점하고 있어요. 30초쯤 걸려요.';
+
+  @override
+  String gradeSummary(int total, String list, int count) {
+    return '$total문제 중 $list, 총 $count개 틀렸어요';
+  }
+
+  @override
+  String get gradeCheckHint => 'AI도 가끔 틀려요. 결과가 다르면 문제를 눌러서 바꿔 주세요.';
+
+  @override
+  String get gradeCorrect => '맞음';
+
+  @override
+  String get gradeWrong => '틀림';
+
+  @override
+  String get gradeBlank => '안 풂';
+
+  @override
+  String gradeMyAnswer(String answer) {
+    return '내 답: $answer';
+  }
+
+  @override
+  String gradeRightAnswer(String answer) {
+    return '정답: $answer';
+  }
+
+  @override
+  String gradeProblemNo(String number) {
+    return '$number번';
+  }
+
+  @override
+  String gradeSave(int count) {
+    return '틀린 $count문제 오답하기';
+  }
+
+  @override
+  String get gradeAllCorrect => '모두 맞았어요! 저장할 오답이 없어요.';
+
+  @override
+  String gradeFailed(String error) {
+    return '채점하지 못했어요: $error';
+  }
+
+  @override
+  String get gradeNoProblems => '문제를 찾지 못했어요. 쪽 전체가 잘 보이게 다시 찍어 주세요.';
+
+  @override
+  String get gradeMarked => '채점 표시 읽음';
+
+  @override
+  String get gradeUnsure => 'AI가 헷갈려요';
+
+  @override
+  String get gradePremiumTitle => '한 쪽 채점은 프리미엄 기능이에요';
+
+  @override
+  String get gradePremiumBody =>
+      '다 푼 쪽을 찍으면 AI가 채점하고, 틀린 문제만 골라 오답노트에 넣어 줘요. 답지가 없어도 돼요.';
+
+  @override
+  String get gradeRetry => '다시 채점';
+
+  @override
+  String gradeAllCorrectSummary(int total) {
+    return '$total문제 모두 맞았어요!';
+  }
+
+  @override
+  String get gradeReviewTitle => '오늘 숙제 오답';
+
+  @override
+  String gradeReviewHint(String list) {
+    return '$list 틀렸어요. 한 문제씩 정답·해설을 보고 유사문제로 다시 풀어 봐요.';
+  }
 }

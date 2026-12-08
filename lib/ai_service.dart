@@ -42,8 +42,9 @@ class AiService {
     try {
       final bytes = await File(note.imagePath).readAsBytes();
       final ctx = note.contextPath == null ? null : File(note.contextPath!);
-      final ctxBytes =
-          ctx != null && await ctx.exists() ? await ctx.readAsBytes() : null;
+      final ctxBytes = ctx != null && await ctx.exists()
+          ? await ctx.readAsBytes()
+          : null;
       final callable = FirebaseFunctions.instanceFor(region: 'asia-northeast3')
           .httpsCallable(
             'analyzeProblem',
@@ -105,6 +106,37 @@ class AiService {
       return note;
     } on FirebaseFunctionsException catch (e) {
       throw e.message ?? AppLang.t.explainError;
+    }
+  }
+
+  /// 다 푼 문제집 한 쪽 사진([jpeg])을 채점해요 (gradePage).
+  /// 돌려주는 값: level, subject, levelKind, problems(문제별 위치·학생 답·정답·채점·해설).
+  Future<Map<String, dynamic>> gradePage(
+    List<int> jpeg,
+    NoteStore store,
+  ) async {
+    if (!available) throw AppLang.t.aiNotConnected;
+    try {
+      final callable = FirebaseFunctions.instanceFor(region: 'asia-northeast3')
+          .httpsCallable(
+            'gradePage',
+            options: HttpsCallableOptions(timeout: const Duration(minutes: 5)),
+          );
+      // 이미 있는 폴더 이름을 알려줘서 같은 과목은 같은 폴더에 쌓이게 해요.
+      final folders = [
+        for (final (l, s) in await store.folders()) {'level': l, 'subject': s},
+      ];
+      final res = await callable.call<Map<String, dynamic>>({
+        'imageBase64': base64Encode(jpeg),
+        'existingFolders': folders,
+        'lang': AppLang.code,
+      });
+      final data = Map<String, dynamic>.from(res.data);
+      final left = (data['creditsLeft'] as num?)?.toInt();
+      if (left != null) creditsLeft = left;
+      return data;
+    } on FirebaseFunctionsException catch (e) {
+      throw e.message ?? AppLang.t.organizeError;
     }
   }
 

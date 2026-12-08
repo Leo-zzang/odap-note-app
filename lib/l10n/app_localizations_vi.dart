@@ -988,4 +988,98 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get classServerNotReady =>
       'Máy chủ cho tính năng lớp chưa sẵn sàng. Sẽ dùng được sau khi cập nhật máy chủ.';
+
+  @override
+  String get modeOneProblem => 'Một bài';
+
+  @override
+  String get modePageGrade => 'Chấm cả trang';
+
+  @override
+  String get cameraHintPage => 'Chụp sao cho cả trang đã làm nằm trong khung';
+
+  @override
+  String get gradeTitle => 'Kết quả chấm';
+
+  @override
+  String get grading => 'AI đang chấm bài. Mất khoảng 30 giây.';
+
+  @override
+  String gradeSummary(int total, String list, int count) {
+    return 'Sai $count/$total bài: $list';
+  }
+
+  @override
+  String get gradeCheckHint =>
+      'AI cũng có thể nhầm. Chạm vào bài để đổi kết quả.';
+
+  @override
+  String get gradeCorrect => 'Đúng';
+
+  @override
+  String get gradeWrong => 'Sai';
+
+  @override
+  String get gradeBlank => 'Bỏ trống';
+
+  @override
+  String gradeMyAnswer(String answer) {
+    return 'Đáp án của em: $answer';
+  }
+
+  @override
+  String gradeRightAnswer(String answer) {
+    return 'Đáp án: $answer';
+  }
+
+  @override
+  String gradeProblemNo(String number) {
+    return 'Bài $number';
+  }
+
+  @override
+  String gradeSave(int count) {
+    return 'Ôn $count bài sai';
+  }
+
+  @override
+  String get gradeAllCorrect => 'Đúng hết! Không có bài sai để lưu.';
+
+  @override
+  String gradeFailed(String error) {
+    return 'Không chấm được: $error';
+  }
+
+  @override
+  String get gradeNoProblems =>
+      'Không tìm thấy bài nào. Hãy chụp lại rõ cả trang.';
+
+  @override
+  String get gradeMarked => 'Đọc dấu chấm';
+
+  @override
+  String get gradeUnsure => 'AI chưa chắc';
+
+  @override
+  String get gradePremiumTitle => 'Chấm cả trang là tính năng Premium';
+
+  @override
+  String get gradePremiumBody =>
+      'Chụp trang đã làm, AI sẽ chấm và chỉ đưa bài sai vào sổ. Không cần đáp án.';
+
+  @override
+  String get gradeRetry => 'Chấm lại';
+
+  @override
+  String gradeAllCorrectSummary(int total) {
+    return 'Đúng cả $total bài!';
+  }
+
+  @override
+  String get gradeReviewTitle => 'Bài sai hôm nay';
+
+  @override
+  String gradeReviewHint(String list) {
+    return 'Em sai $list. Xem đáp án, lời giải từng bài rồi làm bài tương tự nhé.';
+  }
 }

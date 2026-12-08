@@ -55,6 +55,9 @@ class Note {
   /// 선생님에게 공유했는지 (선생님 반에 들어간 학생만 켤 수 있어요).
   bool sharedWithTeacher = false;
 
+  /// 한 쪽 채점으로 저장한 문제: 학생이 숙제에 쓴 답.
+  String? myAnswer;
+
   /// 학생이 직접 "복습 완료"로 표시한 때.
   DateTime? reviewedAt;
 
@@ -122,6 +125,7 @@ class Note {
     'similar': similar.map((p) => p.toJson()).toList(),
     'sharedWithTeacher': sharedWithTeacher,
     'reviewedAt': reviewedAt?.toIso8601String(),
+    'myAnswer': myAnswer,
   };
 
   factory Note.fromJson(Map<String, dynamic> json) =>
@@ -137,6 +141,7 @@ class Note {
         ..explainImagePath = json['explainImagePath'] as String?
         ..sharedWithTeacher = json['sharedWithTeacher'] as bool? ?? false
         ..reviewedAt = DateTime.tryParse(json['reviewedAt'] as String? ?? '')
+        ..myAnswer = json['myAnswer'] as String?
         ..similar = [
           for (final p in (json['similar'] as List?) ?? const [])
             SimilarProblem.fromJson(Map<String, dynamic>.from(p as Map)),

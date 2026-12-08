@@ -963,4 +963,96 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get classServerNotReady => 'クラス機能のサーバーがまだ準備できていません。サーバー更新後に使えます。';
+
+  @override
+  String get modeOneProblem => '1問';
+
+  @override
+  String get modePageGrade => '1ページ採点';
+
+  @override
+  String get cameraHintPage => '解き終えたページ全体が入るように撮ってください';
+
+  @override
+  String get gradeTitle => '採点結果';
+
+  @override
+  String get grading => 'AIが採点しています。30秒ほどかかります。';
+
+  @override
+  String gradeSummary(int total, String list, int count) {
+    return '$total問中 $list、計$count問まちがい';
+  }
+
+  @override
+  String get gradeCheckHint => 'AIもまちがえることがあります。違っていたら問題をタップして直してください。';
+
+  @override
+  String get gradeCorrect => '正解';
+
+  @override
+  String get gradeWrong => 'まちがい';
+
+  @override
+  String get gradeBlank => '未回答';
+
+  @override
+  String gradeMyAnswer(String answer) {
+    return '自分の答え: $answer';
+  }
+
+  @override
+  String gradeRightAnswer(String answer) {
+    return '正答: $answer';
+  }
+
+  @override
+  String gradeProblemNo(String number) {
+    return '$number番';
+  }
+
+  @override
+  String gradeSave(int count) {
+    return 'まちがい$count問を復習';
+  }
+
+  @override
+  String get gradeAllCorrect => '全問正解！保存するまちがいはありません。';
+
+  @override
+  String gradeFailed(String error) {
+    return '採点できませんでした: $error';
+  }
+
+  @override
+  String get gradeNoProblems => '問題が見つかりませんでした。ページ全体がよく見えるように撮り直してください。';
+
+  @override
+  String get gradeMarked => '採点マークを読み取り';
+
+  @override
+  String get gradeUnsure => 'AI自信なし';
+
+  @override
+  String get gradePremiumTitle => 'ページ採点はプレミアム機能です';
+
+  @override
+  String get gradePremiumBody =>
+      '解き終えたページを撮るとAIが採点し、まちがえた問題だけノートに入れます。答えがなくても大丈夫。';
+
+  @override
+  String get gradeRetry => 'もう一度採点';
+
+  @override
+  String gradeAllCorrectSummary(int total) {
+    return '$total問全問正解！';
+  }
+
+  @override
+  String get gradeReviewTitle => '今日の宿題のまちがい';
+
+  @override
+  String gradeReviewHint(String list) {
+    return '$listをまちがえました。1問ずつ正答・解説を見て、類題で解き直しましょう。';
+  }
 }
