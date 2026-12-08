@@ -963,4 +963,84 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get classServerNotReady => 'クラス機能のサーバーがまだ準備できていません。サーバー更新後に使えます。';
+
+  @override
+  String get consentAgeTitle => '14歳以上ですか？';
+
+  @override
+  String get consentAgeBody =>
+      '14歳未満の場合、AI機能とクラス機能を使う前に保護者の同意が必要です。写真の撮影やフォルダ整理はすぐに使えます。';
+
+  @override
+  String get consentOver14 => '14歳以上です';
+
+  @override
+  String get consentUnder14 => '14歳未満です';
+
+  @override
+  String get consentGuardianTitle => '保護者の方へ';
+
+  @override
+  String get consentGuardianLead =>
+      'お子さまがこのアプリを使うには保護者の方の同意が必要です。以下をお読みのうえ、保護者ご本人が同意してください。';
+
+  @override
+  String get consentItemDevice => '撮った写真とノートはスマートフォンの中だけに保存されます。';
+
+  @override
+  String get consentItemAi =>
+      'AI整理・解説・類似問題：問題の写真と文章がソウルのサーバーを経由してAI企業（Anthropic、米国）に送られ、処理後はサーバーに残しません。';
+
+  @override
+  String get consentItemClass =>
+      'クラス・保護者連携：クラスで使う名前（ニックネーム可）と、お子さまが選んだ問題・宿題の写真がサーバーに保存され、そのクラスの先生と連携した保護者だけが見られます。';
+
+  @override
+  String get consentItemStats =>
+      '利用統計：アプリを開いた回数などの数字だけを集めます（問題の内容・写真・名前は含みません）。メニューでオフにできます。';
+
+  @override
+  String get consentItemNoAds => '広告や追跡はなく、メール・電話番号・位置情報は集めません。';
+
+  @override
+  String get consentReadPolicy => 'プライバシーポリシー全文を見る';
+
+  @override
+  String get consentCheck => '私はこの生徒の保護者（法定代理人）であり、上記の内容とプライバシーポリシーに同意します。';
+
+  @override
+  String get consentAgree => '保護者として同意する';
+
+  @override
+  String get consentSkip => 'あとで\n（AI・クラスなしで使う）';
+
+  @override
+  String get consentNeeded => '保護者の同意が必要です。左上の言語ボタン › 保護者の同意 から行えます。';
+
+  @override
+  String get consentMenu => '保護者の同意（14歳未満）';
+
+  @override
+  String get consentStatusNone => 'まだ同意していません';
+
+  @override
+  String get consentStatusOver14 => '14歳以上';
+
+  @override
+  String get consentStatusAgreed => '保護者が同意済み';
+
+  @override
+  String consentAgreedOn(String date) {
+    return '保護者が$dateに同意しました。';
+  }
+
+  @override
+  String get consentWithdraw => '同意を撤回する';
+
+  @override
+  String get consentWithdrawBody =>
+      '撤回するとAI機能とクラス・保護者連携機能は使えません。サーバーの情報は、クラスを退出・共有を削除するか、プライバシーポリシーの連絡先に削除を依頼してください。';
+
+  @override
+  String get privacyPolicy => 'プライバシーポリシー';
 }

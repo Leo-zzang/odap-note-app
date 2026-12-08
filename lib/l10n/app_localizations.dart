@@ -1792,6 +1792,150 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'반 기능 서버가 아직 준비되지 않았어요. 서버 업데이트 후에 쓸 수 있어요.'**
   String get classServerNotReady;
+
+  /// No description provided for @consentAgeTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'만 14세 이상인가요?'**
+  String get consentAgeTitle;
+
+  /// No description provided for @consentAgeBody.
+  ///
+  /// In ko, this message translates to:
+  /// **'만 14세 미만이면 AI 기능과 반 기능을 쓰기 전에 보호자(부모님)의 동의가 필요해요. 사진 찍기와 폴더 정리는 바로 쓸 수 있어요.'**
+  String get consentAgeBody;
+
+  /// No description provided for @consentOver14.
+  ///
+  /// In ko, this message translates to:
+  /// **'만 14세 이상이에요'**
+  String get consentOver14;
+
+  /// No description provided for @consentUnder14.
+  ///
+  /// In ko, this message translates to:
+  /// **'만 14세 미만이에요'**
+  String get consentUnder14;
+
+  /// No description provided for @consentGuardianTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'보호자님께'**
+  String get consentGuardianTitle;
+
+  /// No description provided for @consentGuardianLead.
+  ///
+  /// In ko, this message translates to:
+  /// **'자녀가 이 앱을 쓰려면 보호자님의 동의가 필요해요. 아래 내용을 읽고 직접 동의해 주세요.'**
+  String get consentGuardianLead;
+
+  /// No description provided for @consentItemDevice.
+  ///
+  /// In ko, this message translates to:
+  /// **'찍은 사진과 노트는 휴대폰 안에만 저장돼요.'**
+  String get consentItemDevice;
+
+  /// No description provided for @consentItemAi.
+  ///
+  /// In ko, this message translates to:
+  /// **'AI 정리·해설·유사문제: 문제 사진과 글이 서울의 서버를 거쳐 AI 회사(Anthropic, 미국)로 보내지고, 처리 후 서버에 남기지 않아요.'**
+  String get consentItemAi;
+
+  /// No description provided for @consentItemClass.
+  ///
+  /// In ko, this message translates to:
+  /// **'반·보호자 연결: 반에서 쓰는 이름(별명도 돼요)과 자녀가 고른 오답·숙제 사진이 서버에 저장되어, 그 반 선생님과 연결된 보호자만 봐요.'**
+  String get consentItemClass;
+
+  /// No description provided for @consentItemStats.
+  ///
+  /// In ko, this message translates to:
+  /// **'사용 통계: 앱을 연 횟수 같은 숫자만 모아요(문제 내용·사진·이름 없음). 메뉴에서 끌 수 있어요.'**
+  String get consentItemStats;
+
+  /// No description provided for @consentItemNoAds.
+  ///
+  /// In ko, this message translates to:
+  /// **'광고와 추적은 없고, 이메일·전화번호·위치는 받지 않아요.'**
+  String get consentItemNoAds;
+
+  /// No description provided for @consentReadPolicy.
+  ///
+  /// In ko, this message translates to:
+  /// **'개인정보 처리방침 전체 보기'**
+  String get consentReadPolicy;
+
+  /// No description provided for @consentCheck.
+  ///
+  /// In ko, this message translates to:
+  /// **'저는 이 학생의 보호자(법정대리인)이며, 위 내용과 개인정보 처리방침에 동의합니다.'**
+  String get consentCheck;
+
+  /// No description provided for @consentAgree.
+  ///
+  /// In ko, this message translates to:
+  /// **'보호자 동의하기'**
+  String get consentAgree;
+
+  /// No description provided for @consentSkip.
+  ///
+  /// In ko, this message translates to:
+  /// **'나중에\n(AI·반 기능 없이 쓰기)'**
+  String get consentSkip;
+
+  /// No description provided for @consentNeeded.
+  ///
+  /// In ko, this message translates to:
+  /// **'보호자 동의가 필요해요. 왼쪽 위 언어 버튼 › 보호자 동의에서 할 수 있어요.'**
+  String get consentNeeded;
+
+  /// No description provided for @consentMenu.
+  ///
+  /// In ko, this message translates to:
+  /// **'보호자 동의 (만 14세 미만)'**
+  String get consentMenu;
+
+  /// No description provided for @consentStatusNone.
+  ///
+  /// In ko, this message translates to:
+  /// **'아직 동의하지 않았어요'**
+  String get consentStatusNone;
+
+  /// No description provided for @consentStatusOver14.
+  ///
+  /// In ko, this message translates to:
+  /// **'만 14세 이상'**
+  String get consentStatusOver14;
+
+  /// No description provided for @consentStatusAgreed.
+  ///
+  /// In ko, this message translates to:
+  /// **'보호자가 동의했어요'**
+  String get consentStatusAgreed;
+
+  /// No description provided for @consentAgreedOn.
+  ///
+  /// In ko, this message translates to:
+  /// **'보호자가 {date}에 동의했어요.'**
+  String consentAgreedOn(String date);
+
+  /// No description provided for @consentWithdraw.
+  ///
+  /// In ko, this message translates to:
+  /// **'동의 철회하기'**
+  String get consentWithdraw;
+
+  /// No description provided for @consentWithdrawBody.
+  ///
+  /// In ko, this message translates to:
+  /// **'철회하면 AI 기능과 반·보호자 연결 기능을 쓸 수 없어요. 서버에 있는 정보는 반에서 나가기·공유 지우기로 지우거나, 개인정보 처리방침의 연락처로 삭제를 요청해 주세요.'**
+  String get consentWithdrawBody;
+
+  /// No description provided for @privacyPolicy.
+  ///
+  /// In ko, this message translates to:
+  /// **'개인정보 처리방침'**
+  String get privacyPolicy;
 }
 
 class _AppLocalizationsDelegate

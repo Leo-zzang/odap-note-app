@@ -988,4 +988,88 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get classServerNotReady =>
       'Máy chủ cho tính năng lớp chưa sẵn sàng. Sẽ dùng được sau khi cập nhật máy chủ.';
+
+  @override
+  String get consentAgeTitle => 'Bạn đã đủ 14 tuổi chưa?';
+
+  @override
+  String get consentAgeBody =>
+      'Nếu bạn dưới 14 tuổi, cần có sự đồng ý của cha mẹ hoặc người giám hộ trước khi dùng tính năng AI và lớp học. Bạn có thể chụp ảnh và sắp xếp thư mục ngay.';
+
+  @override
+  String get consentOver14 => 'Tôi từ 14 tuổi trở lên';
+
+  @override
+  String get consentUnder14 => 'Tôi dưới 14 tuổi';
+
+  @override
+  String get consentGuardianTitle => 'Gửi phụ huynh';
+
+  @override
+  String get consentGuardianLead =>
+      'Con bạn cần sự đồng ý của bạn để dùng ứng dụng này. Vui lòng đọc nội dung dưới đây và tự mình đồng ý.';
+
+  @override
+  String get consentItemDevice =>
+      'Ảnh và ghi chú chỉ được lưu trên điện thoại.';
+
+  @override
+  String get consentItemAi =>
+      'Sắp xếp, giải thích và bài tương tự bằng AI: ảnh và nội dung bài được gửi qua máy chủ ở Seoul đến công ty AI (Anthropic, Mỹ) và không được giữ lại trên máy chủ sau khi xử lý.';
+
+  @override
+  String get consentItemClass =>
+      'Lớp học và liên kết phụ huynh: tên dùng trong lớp (có thể là biệt danh) và các bài, ảnh bài tập con bạn chọn chia sẻ được lưu trên máy chủ, chỉ giáo viên lớp đó và phụ huynh đã liên kết mới xem được.';
+
+  @override
+  String get consentItemStats =>
+      'Thống kê sử dụng: chỉ thu thập các con số như số lần mở ứng dụng (không có nội dung bài, ảnh hay tên). Có thể tắt trong menu.';
+
+  @override
+  String get consentItemNoAds =>
+      'Không có quảng cáo hay theo dõi. Chúng tôi không thu thập email, số điện thoại hay vị trí.';
+
+  @override
+  String get consentReadPolicy => 'Xem toàn bộ chính sách quyền riêng tư';
+
+  @override
+  String get consentCheck =>
+      'Tôi là cha mẹ hoặc người giám hộ hợp pháp của học sinh này và đồng ý với nội dung trên cùng chính sách quyền riêng tư.';
+
+  @override
+  String get consentAgree => 'Tôi đồng ý (phụ huynh)';
+
+  @override
+  String get consentSkip => 'Để sau\n(dùng không có AI và lớp)';
+
+  @override
+  String get consentNeeded =>
+      'Cần sự đồng ý của phụ huynh. Mở nút ngôn ngữ (góc trên bên trái) › Đồng ý của phụ huynh.';
+
+  @override
+  String get consentMenu => 'Đồng ý của phụ huynh (dưới 14 tuổi)';
+
+  @override
+  String get consentStatusNone => 'Chưa đồng ý';
+
+  @override
+  String get consentStatusOver14 => 'Từ 14 tuổi trở lên';
+
+  @override
+  String get consentStatusAgreed => 'Phụ huynh đã đồng ý';
+
+  @override
+  String consentAgreedOn(String date) {
+    return 'Phụ huynh đã đồng ý vào $date.';
+  }
+
+  @override
+  String get consentWithdraw => 'Rút lại sự đồng ý';
+
+  @override
+  String get consentWithdrawBody =>
+      'Sau khi rút lại, không thể dùng tính năng AI và lớp học/liên kết phụ huynh. Để xóa dữ liệu trên máy chủ, hãy rời lớp và xóa chia sẻ, hoặc liên hệ theo thông tin trong chính sách quyền riêng tư.';
+
+  @override
+  String get privacyPolicy => 'Chính sách quyền riêng tư';
 }

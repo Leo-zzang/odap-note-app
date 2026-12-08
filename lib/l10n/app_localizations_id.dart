@@ -997,4 +997,87 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get classServerNotReady =>
       'Server fitur kelas belum siap. Bisa dipakai setelah server diperbarui.';
+
+  @override
+  String get consentAgeTitle => 'Apakah kamu berusia 14 tahun ke atas?';
+
+  @override
+  String get consentAgeBody =>
+      'Jika kamu di bawah 14 tahun, orang tua atau wali harus setuju sebelum kamu memakai fitur AI dan kelas. Memotret dan mengatur folder bisa langsung dipakai.';
+
+  @override
+  String get consentOver14 => 'Saya 14 tahun ke atas';
+
+  @override
+  String get consentUnder14 => 'Saya di bawah 14 tahun';
+
+  @override
+  String get consentGuardianTitle => 'Untuk orang tua dan wali';
+
+  @override
+  String get consentGuardianLead =>
+      'Anak Anda memerlukan persetujuan Anda untuk memakai aplikasi ini. Silakan baca hal berikut dan setujui sendiri.';
+
+  @override
+  String get consentItemDevice => 'Foto dan catatan hanya disimpan di ponsel.';
+
+  @override
+  String get consentItemAi =>
+      'Pengaturan, penjelasan, dan soal serupa dengan AI: foto dan teks soal dikirim lewat server kami di Seoul ke perusahaan AI (Anthropic, AS) dan tidak disimpan di server setelah diproses.';
+
+  @override
+  String get consentItemClass =>
+      'Kelas dan tautan orang tua: nama yang dipakai di kelas (boleh nama panggilan) serta soal dan foto PR yang dipilih anak untuk dibagikan disimpan di server, hanya bisa dilihat guru kelas itu dan orang tua yang tertaut.';
+
+  @override
+  String get consentItemStats =>
+      'Statistik penggunaan: hanya angka seperti berapa kali aplikasi dibuka (tanpa isi soal, foto, atau nama). Bisa dimatikan di menu.';
+
+  @override
+  String get consentItemNoAds =>
+      'Tanpa iklan atau pelacakan. Kami tidak mengumpulkan email, nomor telepon, atau lokasi.';
+
+  @override
+  String get consentReadPolicy => 'Baca kebijakan privasi lengkap';
+
+  @override
+  String get consentCheck =>
+      'Saya adalah orang tua atau wali sah siswa ini, dan saya menyetujui hal di atas serta kebijakan privasi.';
+
+  @override
+  String get consentAgree => 'Setuju sebagai wali';
+
+  @override
+  String get consentSkip => 'Nanti\n(pakai tanpa AI dan kelas)';
+
+  @override
+  String get consentNeeded =>
+      'Perlu persetujuan orang tua. Buka tombol bahasa (kiri atas) › Persetujuan orang tua.';
+
+  @override
+  String get consentMenu => 'Persetujuan orang tua (di bawah 14)';
+
+  @override
+  String get consentStatusNone => 'Belum disetujui';
+
+  @override
+  String get consentStatusOver14 => '14 tahun ke atas';
+
+  @override
+  String get consentStatusAgreed => 'Wali sudah setuju';
+
+  @override
+  String consentAgreedOn(String date) {
+    return 'Wali setuju pada $date.';
+  }
+
+  @override
+  String get consentWithdraw => 'Tarik persetujuan';
+
+  @override
+  String get consentWithdrawBody =>
+      'Setelah ditarik, fitur AI dan kelas/tautan orang tua tidak bisa dipakai. Untuk menghapus data di server, keluar dari kelas dan hapus bagikan, atau hubungi kami lewat kontak di kebijakan privasi.';
+
+  @override
+  String get privacyPolicy => 'Kebijakan privasi';
 }
