@@ -1014,8 +1014,8 @@ class AppLocalizationsId extends AppLocalizations {
   String get grading => 'AI sedang mengoreksi. Sekitar 30 detik.';
 
   @override
-  String gradeSummary(int total, int wrong) {
-    return '$wrong dari $total salah';
+  String gradeSummary(int total, String list, int count) {
+    return '$count dari $total salah: $list';
   }
 
   @override
@@ -1048,12 +1048,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String gradeSave(int count) {
-    return 'Simpan $count soal salah';
-  }
-
-  @override
-  String gradeSaved(int count) {
-    return '$count soal disimpan';
+    return 'Ulangi $count soal salah';
   }
 
   @override
@@ -1083,4 +1078,17 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get gradeRetry => 'Coba lagi';
+
+  @override
+  String gradeAllCorrectSummary(int total) {
+    return 'Semua $total soal benar!';
+  }
+
+  @override
+  String get gradeReviewTitle => 'Kesalahan PR hari ini';
+
+  @override
+  String gradeReviewHint(String list) {
+    return 'Salah: $list. Lihat kunci dan pembahasan tiap soal, lalu coba soal serupa.';
+  }
 }

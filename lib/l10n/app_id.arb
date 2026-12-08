@@ -287,7 +287,7 @@
   "cameraHintPage": "Foto seluruh halaman yang sudah dikerjakan",
   "gradeTitle": "Hasil koreksi",
   "grading": "AI sedang mengoreksi. Sekitar 30 detik.",
-  "gradeSummary": "{wrong} dari {total} salah",
+  "gradeSummary": "{count} dari {total} salah: {list}",
   "gradeCheckHint": "AI bisa keliru. Ketuk soal untuk mengubah hasilnya.",
   "gradeCorrect": "Benar",
   "gradeWrong": "Salah",
@@ -295,8 +295,7 @@
   "gradeMyAnswer": "Jawabanku: {answer}",
   "gradeRightAnswer": "Kunci: {answer}",
   "gradeProblemNo": "No. {number}",
-  "gradeSave": "Simpan {count} soal salah",
-  "gradeSaved": "{count} soal disimpan",
+  "gradeSave": "Ulangi {count} soal salah",
   "gradeAllCorrect": "Semua benar! Tidak ada yang perlu disimpan.",
   "gradeFailed": "Gagal mengoreksi: {error}",
   "gradeNoProblems": "Soal tidak ditemukan. Foto ulang seluruh halaman dengan jelas.",
@@ -304,5 +303,8 @@
   "gradeUnsure": "AI ragu",
   "gradePremiumTitle": "Koreksi halaman adalah fitur Premium",
   "gradePremiumBody": "Foto halaman yang sudah dikerjakan, AI mengoreksi dan menyimpan soal yang salah saja. Tanpa kunci jawaban.",
-  "gradeRetry": "Coba lagi"
+  "gradeRetry": "Coba lagi",
+  "gradeAllCorrectSummary": "Semua {total} soal benar!",
+  "gradeReviewTitle": "Kesalahan PR hari ini",
+  "gradeReviewHint": "Salah: {list}. Lihat kunci dan pembahasan tiap soal, lalu coba soal serupa."
 }

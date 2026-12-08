@@ -1016,8 +1016,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get grading => 'AI is grading. This takes about 30 seconds.';
 
   @override
-  String gradeSummary(int total, int wrong) {
-    return '$wrong of $total wrong';
+  String gradeSummary(int total, String list, int count) {
+    return '$count of $total wrong: $list';
   }
 
   @override
@@ -1050,12 +1050,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String gradeSave(int count) {
-    return 'Save $count wrong to my notebook';
-  }
-
-  @override
-  String gradeSaved(int count) {
-    return 'Saved $count problems to your notebook';
+    return 'Review $count wrong';
   }
 
   @override
@@ -1085,4 +1080,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get gradeRetry => 'Try again';
+
+  @override
+  String gradeAllCorrectSummary(int total) {
+    return 'All $total correct!';
+  }
+
+  @override
+  String get gradeReviewTitle => 'Today\'s homework mistakes';
+
+  @override
+  String gradeReviewHint(String list) {
+    return 'You missed $list. Check each answer and explanation, then try similar problems.';
+  }
 }

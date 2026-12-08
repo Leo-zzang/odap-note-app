@@ -1005,8 +1005,8 @@ class AppLocalizationsVi extends AppLocalizations {
   String get grading => 'AI đang chấm bài. Mất khoảng 30 giây.';
 
   @override
-  String gradeSummary(int total, int wrong) {
-    return 'Sai $wrong trên $total bài';
+  String gradeSummary(int total, String list, int count) {
+    return 'Sai $count/$total bài: $list';
   }
 
   @override
@@ -1039,12 +1039,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String gradeSave(int count) {
-    return 'Lưu $count bài sai vào sổ';
-  }
-
-  @override
-  String gradeSaved(int count) {
-    return 'Đã lưu $count bài vào sổ';
+    return 'Ôn $count bài sai';
   }
 
   @override
@@ -1074,4 +1069,17 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get gradeRetry => 'Chấm lại';
+
+  @override
+  String gradeAllCorrectSummary(int total) {
+    return 'Đúng cả $total bài!';
+  }
+
+  @override
+  String get gradeReviewTitle => 'Bài sai hôm nay';
+
+  @override
+  String gradeReviewHint(String list) {
+    return 'Em sai $list. Xem đáp án, lời giải từng bài rồi làm bài tương tự nhé.';
+  }
 }

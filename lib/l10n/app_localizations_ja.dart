@@ -980,8 +980,8 @@ class AppLocalizationsJa extends AppLocalizations {
   String get grading => 'AIが採点しています。30秒ほどかかります。';
 
   @override
-  String gradeSummary(int total, int wrong) {
-    return '$total問中$wrong問まちがい';
+  String gradeSummary(int total, String list, int count) {
+    return '$total問中 $list、計$count問まちがい';
   }
 
   @override
@@ -1013,12 +1013,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String gradeSave(int count) {
-    return 'まちがい$count問をノートに保存';
-  }
-
-  @override
-  String gradeSaved(int count) {
-    return '$count問をノートに保存しました';
+    return 'まちがい$count問を復習';
   }
 
   @override
@@ -1047,4 +1042,17 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get gradeRetry => 'もう一度採点';
+
+  @override
+  String gradeAllCorrectSummary(int total) {
+    return '$total問全問正解！';
+  }
+
+  @override
+  String get gradeReviewTitle => '今日の宿題のまちがい';
+
+  @override
+  String gradeReviewHint(String list) {
+    return '$listをまちがえました。1問ずつ正答・解説を見て、類題で解き直しましょう。';
+  }
 }

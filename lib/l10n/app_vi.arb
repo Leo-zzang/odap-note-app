@@ -287,7 +287,7 @@
   "cameraHintPage": "Chụp sao cho cả trang đã làm nằm trong khung",
   "gradeTitle": "Kết quả chấm",
   "grading": "AI đang chấm bài. Mất khoảng 30 giây.",
-  "gradeSummary": "Sai {wrong} trên {total} bài",
+  "gradeSummary": "Sai {count}/{total} bài: {list}",
   "gradeCheckHint": "AI cũng có thể nhầm. Chạm vào bài để đổi kết quả.",
   "gradeCorrect": "Đúng",
   "gradeWrong": "Sai",
@@ -295,8 +295,7 @@
   "gradeMyAnswer": "Đáp án của em: {answer}",
   "gradeRightAnswer": "Đáp án: {answer}",
   "gradeProblemNo": "Bài {number}",
-  "gradeSave": "Lưu {count} bài sai vào sổ",
-  "gradeSaved": "Đã lưu {count} bài vào sổ",
+  "gradeSave": "Ôn {count} bài sai",
   "gradeAllCorrect": "Đúng hết! Không có bài sai để lưu.",
   "gradeFailed": "Không chấm được: {error}",
   "gradeNoProblems": "Không tìm thấy bài nào. Hãy chụp lại rõ cả trang.",
@@ -304,5 +303,8 @@
   "gradeUnsure": "AI chưa chắc",
   "gradePremiumTitle": "Chấm cả trang là tính năng Premium",
   "gradePremiumBody": "Chụp trang đã làm, AI sẽ chấm và chỉ đưa bài sai vào sổ. Không cần đáp án.",
-  "gradeRetry": "Chấm lại"
+  "gradeRetry": "Chấm lại",
+  "gradeAllCorrectSummary": "Đúng cả {total} bài!",
+  "gradeReviewTitle": "Bài sai hôm nay",
+  "gradeReviewHint": "Em sai {list}. Xem đáp án, lời giải từng bài rồi làm bài tương tự nhé."
 }

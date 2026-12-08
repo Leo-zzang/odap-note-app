@@ -287,7 +287,7 @@
   "cameraHintPage": "解き終えたページ全体が入るように撮ってください",
   "gradeTitle": "採点結果",
   "grading": "AIが採点しています。30秒ほどかかります。",
-  "gradeSummary": "{total}問中{wrong}問まちがい",
+  "gradeSummary": "{total}問中 {list}、計{count}問まちがい",
   "gradeCheckHint": "AIもまちがえることがあります。違っていたら問題をタップして直してください。",
   "gradeCorrect": "正解",
   "gradeWrong": "まちがい",
@@ -295,8 +295,7 @@
   "gradeMyAnswer": "自分の答え: {answer}",
   "gradeRightAnswer": "正答: {answer}",
   "gradeProblemNo": "{number}番",
-  "gradeSave": "まちがい{count}問をノートに保存",
-  "gradeSaved": "{count}問をノートに保存しました",
+  "gradeSave": "まちがい{count}問を復習",
   "gradeAllCorrect": "全問正解！保存するまちがいはありません。",
   "gradeFailed": "採点できませんでした: {error}",
   "gradeNoProblems": "問題が見つかりませんでした。ページ全体がよく見えるように撮り直してください。",
@@ -304,5 +303,8 @@
   "gradeUnsure": "AI自信なし",
   "gradePremiumTitle": "ページ採点はプレミアム機能です",
   "gradePremiumBody": "解き終えたページを撮るとAIが採点し、まちがえた問題だけノートに入れます。答えがなくても大丈夫。",
-  "gradeRetry": "もう一度採点"
+  "gradeRetry": "もう一度採点",
+  "gradeAllCorrectSummary": "{total}問全問正解！",
+  "gradeReviewTitle": "今日の宿題のまちがい",
+  "gradeReviewHint": "{list}をまちがえました。1問ずつ正答・解説を見て、類題で解き直しましょう。"
 }

@@ -655,13 +655,16 @@
   "cameraHintPage": "다 푼 쪽이 전부 들어오게 찍어 주세요",
   "gradeTitle": "채점 결과",
   "grading": "AI가 채점하고 있어요. 30초쯤 걸려요.",
-  "gradeSummary": "{total}문제 중 {wrong}문제 틀렸어요",
+  "gradeSummary": "{total}문제 중 {list}, 총 {count}개 틀렸어요",
   "@gradeSummary": {
     "placeholders": {
       "total": {
         "type": "int"
       },
-      "wrong": {
+      "list": {
+        "type": "String"
+      },
+      "count": {
         "type": "int"
       }
     }
@@ -694,16 +697,8 @@
       }
     }
   },
-  "gradeSave": "틀린 {count}문제 오답노트에 저장",
+  "gradeSave": "틀린 {count}문제 오답하기",
   "@gradeSave": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "gradeSaved": "{count}문제를 오답노트에 저장했어요",
-  "@gradeSaved": {
     "placeholders": {
       "count": {
         "type": "int"
@@ -724,5 +719,22 @@
   "gradeUnsure": "AI가 헷갈려요",
   "gradePremiumTitle": "한 쪽 채점은 프리미엄 기능이에요",
   "gradePremiumBody": "다 푼 쪽을 찍으면 AI가 채점하고, 틀린 문제만 골라 오답노트에 넣어 줘요. 답지가 없어도 돼요.",
-  "gradeRetry": "다시 채점"
+  "gradeRetry": "다시 채점",
+  "gradeAllCorrectSummary": "{total}문제 모두 맞았어요!",
+  "@gradeAllCorrectSummary": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "gradeReviewTitle": "오늘 숙제 오답",
+  "gradeReviewHint": "{list} 틀렸어요. 한 문제씩 정답·해설을 보고 유사문제로 다시 풀어 봐요.",
+  "@gradeReviewHint": {
+    "placeholders": {
+      "list": {
+        "type": "String"
+      }
+    }
+  }
 }

@@ -6,6 +6,7 @@ import 'package:image/image.dart' as img;
 import 'package:material_ui/material_ui.dart';
 
 import 'ai_service.dart';
+import 'folder_screen.dart';
 import 'lang.dart';
 import 'math_text.dart';
 import 'note_store.dart';
@@ -14,11 +15,17 @@ import 'note_store.dart';
 const gradeRetake = -1;
 
 /// 다 푼 문제집 한 쪽 사진 → AI 채점 → 학생이 확인·수정 → 틀린 문제만 오답노트에 저장.
-/// 저장한 문제 수를 돌려줘요 (다시 찍기면 [gradeRetake], 그냥 닫으면 null).
+/// [오답하기]를 누르면 틀린 문제를 저장하고, 그 문제들만 쭉 보여주는 화면으로 넘어가요.
+/// 다시 찍기면 [gradeRetake]를 돌려줘요.
 class GradeScreen extends StatefulWidget {
-  const GradeScreen({super.key, required this.photoPath});
+  const GradeScreen({
+    super.key,
+    required this.photoPath,
+    required this.onOrganize,
+  });
 
   final String photoPath;
+  final Future<void> Function(Note) onOrganize;
 
   @override
   State<GradeScreen> createState() => _GradeScreenState();
@@ -143,6 +150,9 @@ class _GradeScreenState extends State<GradeScreen> {
     final res = _result!;
     final page = _page!;
     final picked = _problems.where((p) => p.wrong).toList();
+    final t = context.l10n;
+    final header = t.gradeReviewHint(_numbers(context, picked));
+    final ids = <String>{};
     setState(() => _saving = true);
     try {
       for (final p in picked) {
@@ -175,8 +185,22 @@ class _GradeScreenState extends State<GradeScreen> {
         });
         note.myAnswer = p.studentAnswer.isEmpty ? null : p.studentAnswer;
         await _store.update(note);
+        ids.add(note.id);
       }
-      if (mounted) Navigator.pop(context, picked.length);
+      if (!mounted) return;
+      // 틀린 문제만 쭉: 문제마다 정답·해설·유사문제로 바로 오답해요.
+      await Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(
+          builder: (_) => FolderScreen(
+            folder: null,
+            onOrganize: widget.onOrganize,
+            onlyIds: ids,
+            title: t.gradeReviewTitle,
+            header: header,
+          ),
+        ),
+      );
     } catch (e) {
       if (!mounted) return;
       setState(() => _saving = false);
@@ -281,12 +305,18 @@ class _GradeScreenState extends State<GradeScreen> {
         ),
       );
     }
-    final wrong = _problems.where((p) => p.wrong).length;
+    final wrong = _problems.where((p) => p.wrong).toList();
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
       children: [
         Text(
-          t.gradeSummary(_problems.length, wrong),
+          wrong.isEmpty
+              ? t.gradeAllCorrectSummary(_problems.length)
+              : t.gradeSummary(
+                  _problems.length,
+                  _numbers(context, wrong),
+                  wrong.length,
+                ),
           style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
         ),
         const SizedBox(height: 4),
@@ -316,6 +346,10 @@ class _GradeScreenState extends State<GradeScreen> {
       ],
     );
   }
+
+  /// "3번, 5번, 9번"
+  String _numbers(BuildContext context, List<_Problem> list) =>
+      list.map((p) => context.l10n.gradeProblemNo(p.number)).join(', ');
 
   Widget _tile(BuildContext context, _Problem p) {
     final t = context.l10n;

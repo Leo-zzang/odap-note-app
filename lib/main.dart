@@ -118,16 +118,13 @@ class _HomeScreenState extends State<HomeScreen> {
           ).showSnackBar(SnackBar(content: Text(context.l10n.aiNotConnected)));
           return;
         }
-        final saved = await Navigator.push<int>(
+        final res = await Navigator.push<int>(
           context,
-          MaterialPageRoute(builder: (_) => GradeScreen(photoPath: shot)),
+          MaterialPageRoute(
+            builder: (_) => GradeScreen(photoPath: shot, onOrganize: _organize),
+          ),
         );
-        if (saved == gradeRetake) continue;
-        if (saved != null && saved > 0 && mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(context.l10n.gradeSaved(saved))),
-          );
-        }
+        if (res == gradeRetake) continue;
         return;
       }
 

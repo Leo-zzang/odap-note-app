@@ -1826,8 +1826,8 @@ abstract class AppLocalizations {
   /// No description provided for @gradeSummary.
   ///
   /// In ko, this message translates to:
-  /// **'{total}문제 중 {wrong}문제 틀렸어요'**
-  String gradeSummary(int total, int wrong);
+  /// **'{total}문제 중 {list}, 총 {count}개 틀렸어요'**
+  String gradeSummary(int total, String list, int count);
 
   /// No description provided for @gradeCheckHint.
   ///
@@ -1874,14 +1874,8 @@ abstract class AppLocalizations {
   /// No description provided for @gradeSave.
   ///
   /// In ko, this message translates to:
-  /// **'틀린 {count}문제 오답노트에 저장'**
+  /// **'틀린 {count}문제 오답하기'**
   String gradeSave(int count);
-
-  /// No description provided for @gradeSaved.
-  ///
-  /// In ko, this message translates to:
-  /// **'{count}문제를 오답노트에 저장했어요'**
-  String gradeSaved(int count);
 
   /// No description provided for @gradeAllCorrect.
   ///
@@ -1930,6 +1924,24 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'다시 채점'**
   String get gradeRetry;
+
+  /// No description provided for @gradeAllCorrectSummary.
+  ///
+  /// In ko, this message translates to:
+  /// **'{total}문제 모두 맞았어요!'**
+  String gradeAllCorrectSummary(int total);
+
+  /// No description provided for @gradeReviewTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'오늘 숙제 오답'**
+  String get gradeReviewTitle;
+
+  /// No description provided for @gradeReviewHint.
+  ///
+  /// In ko, this message translates to:
+  /// **'{list} 틀렸어요. 한 문제씩 정답·해설을 보고 유사문제로 다시 풀어 봐요.'**
+  String gradeReviewHint(String list);
 }
 
 class _AppLocalizationsDelegate

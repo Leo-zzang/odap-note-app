@@ -287,7 +287,7 @@
   "cameraHintPage": "Fit the whole solved page in the frame",
   "gradeTitle": "Grading result",
   "grading": "AI is grading. This takes about 30 seconds.",
-  "gradeSummary": "{wrong} of {total} wrong",
+  "gradeSummary": "{count} of {total} wrong: {list}",
   "gradeCheckHint": "AI can make mistakes. Tap a problem to change its result.",
   "gradeCorrect": "Correct",
   "gradeWrong": "Wrong",
@@ -295,8 +295,7 @@
   "gradeMyAnswer": "My answer: {answer}",
   "gradeRightAnswer": "Answer: {answer}",
   "gradeProblemNo": "No. {number}",
-  "gradeSave": "Save {count} wrong to my notebook",
-  "gradeSaved": "Saved {count} problems to your notebook",
+  "gradeSave": "Review {count} wrong",
   "gradeAllCorrect": "All correct! Nothing to save.",
   "gradeFailed": "Couldn't grade: {error}",
   "gradeNoProblems": "No problems found. Retake with the whole page clearly visible.",
@@ -304,5 +303,8 @@
   "gradeUnsure": "AI unsure",
   "gradePremiumTitle": "Page grading is a Premium feature",
   "gradePremiumBody": "Snap a solved page and AI grades it, then puts only the wrong ones in your notebook. No answer key needed.",
-  "gradeRetry": "Try again"
+  "gradeRetry": "Try again",
+  "gradeAllCorrectSummary": "All {total} correct!",
+  "gradeReviewTitle": "Today's homework mistakes",
+  "gradeReviewHint": "You missed {list}. Check each answer and explanation, then try similar problems."
 }

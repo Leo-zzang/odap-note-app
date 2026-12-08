@@ -27,9 +27,19 @@ class FolderScreen extends StatefulWidget {
     super.key,
     required this.folder,
     required this.onOrganize,
+    this.onlyIds,
+    this.title,
+    this.header,
   });
 
   final String? folder;
+
+  /// 한 쪽 채점 뒤 "오답하기": 이 문제들만 쭉 보여줘요 (폴더와 상관없이).
+  final Set<String>? onlyIds;
+  final String? title;
+
+  /// 목록 맨 위 안내 문장.
+  final String? header;
   final Future<void> Function(Note) onOrganize;
 
   @override
@@ -114,8 +124,16 @@ class _FolderScreenState extends State<FolderScreen> {
     if (!mounted) return;
     final first = _notes.isEmpty;
     setState(() {
-      _notes = all.where((n) => n.folder == widget.folder).toList()
-        ..sort((a, b) => a.createdAt.compareTo(b.createdAt));
+      final only = widget.onlyIds;
+      _notes =
+          all
+              .where(
+                (n) => only != null
+                    ? only.contains(n.id)
+                    : n.folder == widget.folder,
+              )
+              .toList()
+            ..sort((a, b) => a.createdAt.compareTo(b.createdAt));
     });
     if (first) _refreshComments();
   }
@@ -396,7 +414,7 @@ class _FolderScreenState extends State<FolderScreen> {
   @override
   Widget build(BuildContext context) {
     final t = context.l10n;
-    final title = widget.folder ?? t.unsorted;
+    final title = widget.title ?? widget.folder ?? t.unsorted;
     final ai = AiService.instance;
     return Scaffold(
       backgroundColor: Colors.white,
@@ -443,7 +461,21 @@ class _FolderScreenState extends State<FolderScreen> {
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(22, 0, 22, 40),
                 children: [
+                  if (widget.header != null)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 18),
+                      child: Text(
+                        widget.header!,
+                        style: const TextStyle(
+                          fontSize: 15,
+                          height: 1.5,
+                          fontWeight: FontWeight.w600,
+                          color: _ink,
+                        ),
+                      ),
+                    ),
                   if (widget.folder == null &&
+                      widget.onlyIds == null &&
                       ai.available &&
                       Plan.instance.premium.value &&
                       _notes.isNotEmpty)
@@ -461,7 +493,9 @@ class _FolderScreenState extends State<FolderScreen> {
                         ),
                       ),
                     ),
-                  if (_notes.isEmpty && widget.folder != null)
+                  if (_notes.isEmpty &&
+                      widget.folder != null &&
+                      widget.onlyIds == null)
                     Padding(
                       padding: const EdgeInsets.only(top: 40),
                       child: Column(

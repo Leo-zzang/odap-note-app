@@ -983,8 +983,8 @@ class AppLocalizationsKo extends AppLocalizations {
   String get grading => 'AI가 채점하고 있어요. 30초쯤 걸려요.';
 
   @override
-  String gradeSummary(int total, int wrong) {
-    return '$total문제 중 $wrong문제 틀렸어요';
+  String gradeSummary(int total, String list, int count) {
+    return '$total문제 중 $list, 총 $count개 틀렸어요';
   }
 
   @override
@@ -1016,12 +1016,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String gradeSave(int count) {
-    return '틀린 $count문제 오답노트에 저장';
-  }
-
-  @override
-  String gradeSaved(int count) {
-    return '$count문제를 오답노트에 저장했어요';
+    return '틀린 $count문제 오답하기';
   }
 
   @override
@@ -1050,4 +1045,17 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get gradeRetry => '다시 채점';
+
+  @override
+  String gradeAllCorrectSummary(int total) {
+    return '$total문제 모두 맞았어요!';
+  }
+
+  @override
+  String get gradeReviewTitle => '오늘 숙제 오답';
+
+  @override
+  String gradeReviewHint(String list) {
+    return '$list 틀렸어요. 한 문제씩 정답·해설을 보고 유사문제로 다시 풀어 봐요.';
+  }
 }
