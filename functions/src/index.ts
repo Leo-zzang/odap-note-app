@@ -34,6 +34,7 @@ const anthropicKey = defineSecret("ANTHROPIC_API_KEY");
 
 // 선생님 모드 (반). AI를 쓰지 않아서 비용이 거의 없어요.
 export { classroom } from "./classes";
+import { requireClassOnWeb } from "./classes";
 
 /** 새 사용자에게 주는 무료 해설 횟수 */
 const FREE_CREDITS = 20; // 테스트 기간: 넉넉하게. 출시 전 3회로 되돌리기
@@ -455,6 +456,7 @@ export const analyzeProblem = onCall(
     const lang = langOf(data?.lang);
     const uid = request.auth?.uid;
     if (!uid) throw new HttpsError("unauthenticated", msg("login", lang));
+    await requireClassOnWeb(request, uid, lang);
     if (!data?.imageBase64) throw new HttpsError("invalid-argument", msg("needPhoto", lang));
     if (data.imageBase64.length > 7_000_000 || (data.contextImageBase64?.length ?? 0) > 7_000_000) {
       throw new HttpsError("invalid-argument", msg("photoTooBig", lang));
@@ -616,6 +618,7 @@ export const explainProblem = onCall(
     const lang = langOf(data?.lang);
     const uid = request.auth?.uid;
     if (!uid) throw new HttpsError("unauthenticated", msg("login", lang));
+    await requireClassOnWeb(request, uid, lang);
     const stem = typeof data?.stem === "string" ? data.stem.slice(0, 6000) : "";
     if (stem.trim().length < 2) throw new HttpsError("invalid-argument", msg("needText", lang));
     const choices = (Array.isArray(data.choices) ? data.choices : [])
@@ -836,6 +839,7 @@ export const similarProblems = onCall(
     const stage: SimilarStage = data?.stage === "easy" ? "easy" : "core";
     const uid = request.auth?.uid;
     if (!uid) throw new HttpsError("unauthenticated", msg("login", lang));
+    await requireClassOnWeb(request, uid, lang);
     const stem = typeof data?.stem === "string" ? data.stem.slice(0, 6000) : "";
     if (stem.trim().length < 2) throw new HttpsError("invalid-argument", msg("needText", lang));
     const choices = (Array.isArray(data.choices) ? data.choices : [])

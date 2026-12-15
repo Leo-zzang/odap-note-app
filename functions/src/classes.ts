@@ -445,6 +445,33 @@ async function myClassList(uid: string) {
     .map((s) => ({ id: s.id, name: String(s.get("name") ?? ""), subject: String(s.get("subject") ?? ""), teacherName: String(s.get("teacherName") ?? "") }));
 }
 
+/**
+ * 웹 버전(아이폰 학생용)에서 온 요청인지. 브라우저는 Origin 헤더를 꼭 붙이고, 안드로이드 앱은 붙이지 않아요.
+ */
+export function fromWeb(request: { rawRequest?: { headers?: Record<string, unknown> } }): boolean {
+  return Boolean(request.rawRequest?.headers?.origin);
+}
+
+/**
+ * 웹 주소는 누구나 열 수 있어서, 선생님 반에 들어온 학생만 AI를 쓸 수 있게 해요 (AI 비용 지키기).
+ * 안드로이드 앱은 예전처럼 반 없이도 써요.
+ */
+export async function requireClassOnWeb(
+  request: { rawRequest?: { headers?: Record<string, unknown> } },
+  uid: string,
+  lang: Lang,
+): Promise<void> {
+  if (!fromWeb(request)) return;
+  for (const c of await myClassList(uid)) {
+    const member = await db().doc(`classes/${c.id}/members/${uid}`).get();
+    if (member.exists) return;
+  }
+  throw err("permission-denied", "joinFirst", lang);
+}
+
+/** 웹에서는 학생이 쓰는 기능만 열어요. (웹에서 스스로 반을 만들어 AI를 쓰는 것을 막아요) */
+const WEB_ACTIONS = new Set(["joinClass", "leaveClass", "myClasses", "shareNote", "unshareNote", "myShared"]);
+
 async function myClasses(uid: string) {
   return { classes: await myClassList(uid) };
 }
@@ -905,6 +932,7 @@ export const classroom = onCall({ region: "asia-northeast3", memory: "256MiB" },
   const uid = request.auth?.uid;
   if (!uid) throw err("unauthenticated", "login", lang);
   const handler = ACTIONS[String(data.action)];
+  if (fromWeb(request) && !WEB_ACTIONS.has(String(data.action))) throw err("permission-denied", "notAllowed", lang);
   if (!handler) throw err("invalid-argument", "badInput", lang);
   try {
     return await handler(uid, data, lang);
