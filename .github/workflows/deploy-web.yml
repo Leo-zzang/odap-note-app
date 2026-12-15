@@ -1,0 +1,32 @@
+name: 웹 버전 배포 (아이폰 학생용)
+# webapp/ 폴더를 Firebase Hosting에 올려요. 서버 함수와 안드로이드 앱은 건드리지 않아요.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "webapp/**"
+      - "firebase.json"
+      - ".github/workflows/deploy-web.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: 배포
+        env:
+          SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          if [ -z "$SA" ]; then echo "::error::FIREBASE_SERVICE_ACCOUNT 시크릿이 없어요."; exit 1; fi
+          echo "$SA" > "$RUNNER_TEMP/sa.json"
+          trap 'rm -f "$RUNNER_TEMP/sa.json"' EXIT
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
+          npx --yes firebase-tools@latest deploy --only hosting \
+            --project "$(jq -r .project_info.project_id android/app/google-services.json)" --non-interactive

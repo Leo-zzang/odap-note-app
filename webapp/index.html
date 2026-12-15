@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>오답노트</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="오답노트">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0b4a78">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<link rel="stylesheet" href="katex/katex.min.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="app"></main>
+
+<input id="cam" class="vh" type="file" accept="image/*" capture="environment" tabindex="-1" aria-hidden="true">
+<input id="album" class="vh" type="file" accept="image/*" tabindex="-1" aria-hidden="true">
+
+<section id="crop" class="crop" hidden role="dialog" aria-modal="true" aria-label="문제 범위 고르기">
+  <p class="crop-tip">틀린 문제 하나만 들어가게 모서리를 끌어 주세요</p>
+  <div class="crop-stage" id="stage">
+    <img id="cropImg" alt="찍은 사진">
+    <div class="crop-box" id="box">
+      <i data-h="nw"></i><i data-h="ne"></i><i data-h="sw"></i><i data-h="se"></i>
+    </div>
+  </div>
+  <div class="crop-acts">
+    <button type="button" class="btn ghost-light" id="cropNo">취소</button>
+    <button type="button" class="btn gold" id="cropYes">오답노트에 저장</button>
+  </div>
+</section>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="katex/katex.min.js"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
